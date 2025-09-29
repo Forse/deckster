@@ -1,3 +1,5 @@
+#nullable enable
+
 using Deckster.Core.Games.Yaniv;
 using Deckster.Core.Games.Common;
 using System.Diagnostics;

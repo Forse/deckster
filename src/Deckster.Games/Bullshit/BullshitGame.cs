@@ -3,7 +3,6 @@ using Deckster.Core.Collections;
 using Deckster.Core.Games.Bullshit;
 using Deckster.Core.Games.Common;
 
-
 namespace Deckster.Games.Bullshit;
 
 public class BullshitGame : GameObject
@@ -68,7 +67,7 @@ public class BullshitGame : GameObject
         if (!TryGetCurrentPlayer(request.PlayerId, out var player))
         {
             response = new EmptyResponse("It is not your turn");
-            await RespondAsync(player.Id, response);
+            await RespondAsync(request.PlayerId, response);
             return response;
         }
 

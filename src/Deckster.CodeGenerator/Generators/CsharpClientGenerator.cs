@@ -12,6 +12,10 @@ public class CsharpClientGenerator : ClientGenerator
     {
         ClientName = $"{meta.Name}Client";
 
+        Source
+            .AppendLine("#nullable enable")
+            .AppendLine();
+        
         var usings = new HashSet<string>(meta.Usings.Concat([
             "System.Diagnostics",
             "Deckster.Core.Communication",

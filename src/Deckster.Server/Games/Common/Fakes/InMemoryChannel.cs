@@ -12,7 +12,7 @@ public partial class InMemoryChannel : IClientChannel
     public event Action<string>? OnDisconnected;
     private readonly AsyncMessageQueue<byte[]> _requests = new();
     private readonly AsyncMessageQueue<byte[]> _responses = new();
-    private Task _readNotificationsTask;
+    private Task? _readNotificationsTask;
     private readonly CancellationTokenSource _cts = new();
     
     public async Task<TResponse> SendAsync<TResponse>(object request, JsonSerializerOptions options, CancellationToken cancellationToken = default)
@@ -50,6 +50,7 @@ public partial class InMemoryChannel : IClientChannel
     public ValueTask DisposeAsync()
     {
         _cts.Dispose();
+        _readNotificationsTask?.Dispose();
         return ValueTask.CompletedTask;
     }
 
@@ -59,13 +60,13 @@ public partial class InMemoryChannel : IClientChannel
     }
 }
 
-public partial class InMemoryChannel : IServerChannel
+public sealed partial class InMemoryChannel : IServerChannel
 {
     public event Action<IServerChannel, DisconnectReason>? Disconnected;
-    public PlayerData Player { get; init; }
+    public required PlayerData Player { get; init; }
     
 
-    private Task _readRequestsTask;
+    private Task? _readRequestsTask;
     private readonly AsyncMessageQueue<byte[]> _notifications = new();
 
     public void StartReading<TRequest>(Action<IServerChannel, TRequest> handle, JsonSerializerOptions options, CancellationToken cancellationToken) where TRequest : DecksterRequest
@@ -111,6 +112,6 @@ public partial class InMemoryChannel : IServerChannel
     
     public void Dispose()
     {
-        
+        _readRequestsTask?.Dispose();
     }
 }

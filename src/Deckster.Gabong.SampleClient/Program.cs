@@ -13,10 +13,13 @@ class Program
             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
             .AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true)            ;
         var config = builder.Build();
-        var settings = config.GetSection("Deckster").Get<DecksterSettings>();
-        if (settings == null)
+
+        
+        var serverUrl = config.GetSection("Deckster")["ServerUrl"];
+
+        if (string.IsNullOrWhiteSpace(serverUrl))
         {
-            throw new Exception("OMG APPSETTINGS IZ NULLZ");
+            throw new Exception($"{nameof(serverUrl)} is required in appsettings.json or appsettings.local.json. {nameof(serverUrl)}: {serverUrl}");
         }
         
         try
@@ -24,7 +27,7 @@ class Program
             using var cts = new CancellationTokenSource();
             Console.CancelKeyPress += (_, _) => cts.Cancel();
             
-            var deckster = await DecksterClient.LogInOrRegisterAsync(settings.ServerUrl, "Kamuf Larsen", "hest");
+            var deckster = await DecksterClient.LogInOrRegisterAsync(serverUrl, "Kamuf Larsen", "hest");
             
             string? gamename = null;
             while (gamename == null)

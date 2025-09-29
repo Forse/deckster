@@ -4,6 +4,6 @@ namespace Deckster.Games.Idiot;
 
 public class IdiotGameCreatedEvent : GameCreatedEvent
 {
-    public List<PlayerData> Players { get; init; } = [];
-    public List<Card> Deck { get; init; }
+    public required List<PlayerData> Players { get; init; }
+    public required List<Card> Deck { get; init; }
 }

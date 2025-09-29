@@ -44,9 +44,9 @@ public class GameStartedNotification : DecksterNotification
 
 public class GameEndedNotification : DecksterNotification
 {
-    public List<PlayerData> Players { get; init; }
+    public required List<PlayerData> Players { get; init; }
     public Guid LoserId { get; set; }
-    public string LoserName { get; set; }
+    public required string LoserName { get; set; }
 }
 
 public class PlayerIsDoneNotification : DecksterNotification

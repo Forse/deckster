@@ -5,7 +5,7 @@ namespace Deckster.Core.Games.Uno;
 public class PlayerViewOfGame : DecksterResponse
 {
     public List<UnoCard> Cards { get; init; } = [];
-    public UnoCard TopOfPile { get; init; }
+    public UnoCard TopOfPile { get; init; } = new(UnoValue.Zero, UnoColor.Red);
     public UnoColor CurrentColor { get; init; }
     public int StockPileCount { get; init; }
     public int DiscardPileCount { get; init; }

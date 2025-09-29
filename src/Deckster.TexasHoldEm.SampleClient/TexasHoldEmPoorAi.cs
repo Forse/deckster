@@ -10,7 +10,6 @@ public class TexasHoldEmPoorAi
     private readonly ILogger _logger;
     private int _turn;
     private PlayerViewOfGame _view = new();
-    private GameStartedNotification _game;
     private readonly TexasHoldEmClient _client;
     private readonly TaskCompletionSource _tcs = new();
 
@@ -35,7 +34,6 @@ public class TexasHoldEmPoorAi
     private void GameStarted(GameStartedNotification notification)
     {
         _logger.LogInformation("Game started. GameId: {id}", notification.GameId);
-        _game = notification;
         _view = notification.PlayerViewOfGame;
     }
 

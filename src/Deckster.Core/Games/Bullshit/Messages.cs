@@ -12,16 +12,11 @@ public class OtherBullshitPlayer
 
 public class PlayerViewOfGame
 {
-    public List<Card> Cards { get; init; }
+    public List<Card> Cards { get; init; } = [];
     public Card? ClaimedTopOfPile { get; init; }
     public int StockPileCount { get; init; }
     public int DiscardPileCount { get; init; }
-    public List<OtherBullshitPlayer> OtherPlayers { get; init; }
-    
-    public PlayerViewOfGame()
-    {
-        
-    }
+    public List<OtherBullshitPlayer> OtherPlayers { get; init; } = [];
 }
 
 public class PutCardRequest : DecksterRequest
@@ -90,9 +85,9 @@ public class GameStartedNotification : DecksterNotification
 
 public class GameEndedNotification : DecksterNotification
 {
-    public List<PlayerData> Players { get; init; }
+    public List<PlayerData> Players { get; init; } = [];
     public Guid LoserId { get; set; }
-    public string LoserName { get; set; }
+    public string LoserName { get; set; } = "";
 }
 
 public class PlayerIsDoneNotification : DecksterNotification
@@ -115,5 +110,5 @@ public class BullshitPlayerNotification : DecksterNotification
 {
     public Guid CalledByPlayerId { get; init; }
     public Card Card { get; init; }
-    public Card[] PunishmentCards { get; init; }
+    public Card[] PunishmentCards { get; init; } = [];
 }

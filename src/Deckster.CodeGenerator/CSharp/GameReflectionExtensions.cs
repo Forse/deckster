@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using Deckster.Core;
 using Deckster.Core.Extensions;
 using Deckster.Core.Protocol;
 using Deckster.Games.CodeGeneration.Meta;
@@ -45,7 +44,7 @@ public static class GameReflectionExtensions
             return true;
         }
 
-        extension = default;
+        extension = null;
         return false;
     }
 
@@ -71,7 +70,7 @@ public static class GameReflectionExtensions
             return true;
         }
 
-        parameters = default;
+        parameters = null;
         return false;
 
     }
@@ -86,7 +85,7 @@ public static class GameReflectionExtensions
             return true;
         }
 
-        gameMethod = default;
+        gameMethod = null;
         return false;
     }
 
@@ -101,7 +100,7 @@ public static class GameReflectionExtensions
             return true;
         }
 
-        parameter = default;
+        parameter = null;
         return false;
     }
 
@@ -113,7 +112,7 @@ public static class GameReflectionExtensions
             return true;
         }
 
-        responseType = default;
+        responseType = null;
         return false;
     }
 }

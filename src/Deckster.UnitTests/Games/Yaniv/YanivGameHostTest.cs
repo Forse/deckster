@@ -13,7 +13,7 @@ public class YanivGameHostTest
     public async ValueTask Play()
     {
         var repo = new InMemoryRepo();
-        var host = new YanivGameHost(repo, new NullLoggerFactory());
+        var host = new YanivGameHost(repo, new NullLoggerFactory()) { Name = Some.Name };
 
         for (var ii = 0; ii < 4; ii++)
         {

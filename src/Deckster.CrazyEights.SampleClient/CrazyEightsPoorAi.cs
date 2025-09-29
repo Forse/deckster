@@ -11,7 +11,6 @@ public class CrazyEightsPoorAi
     private readonly ILogger _logger;
     private int _turn;
     private PlayerViewOfGame _view = new();
-    private GameStartedNotification _game;
     private readonly CrazyEightsClient _client;
     private readonly TaskCompletionSource _tcs = new();
     
@@ -32,7 +31,6 @@ public class CrazyEightsPoorAi
     private void GameStarted(GameStartedNotification notification)
     {
         _logger.LogInformation("Game started. GameId: {id}", notification.GameId);
-        _game = notification;
         _view = notification.PlayerViewOfGame;
     }
     
@@ -44,59 +42,28 @@ public class CrazyEightsPoorAi
 
     private async void ItsMyTurn(ItsYourTurnNotification notification)
     {
-        var turn = _turn++;
         try
         {
-            var cards = notification.PlayerViewOfGame.Cards;
-            
-            _logger.LogDebug("It's my turn. Top: {top} ({suit}). I have: {cards} ({turn})",
-                notification.PlayerViewOfGame.TopOfPile,
-                notification.PlayerViewOfGame.CurrentSuit.Display(),
-                string.Join(", ", cards),
-                turn);
-            
-            _view = notification.PlayerViewOfGame;
-
-            if (TryGetCard(out var card))
+            var turn = _turn++;
+            try
             {
-                try
-                {
-                    _logger.LogInformation("Putting card: {card} ({turn})", card, turn);
-                    var r = await _client.PutCardAsync(card);
-                    _logger.LogDebug("Result: {result}", r.GetType().Name);
-                }
-                catch (Exception e)
-                {
-                    _logger.LogError("{message} ({turn})", e.Message, turn);
-                    throw;
-                }
+                var cards = notification.PlayerViewOfGame.Cards;
+            
+                _logger.LogDebug("It's my turn. Top: {top} ({suit}). I have: {cards} ({turn})",
+                    notification.PlayerViewOfGame.TopOfPile,
+                    notification.PlayerViewOfGame.CurrentSuit.Display(),
+                    string.Join(", ", cards),
+                    turn);
+            
+                _view = notification.PlayerViewOfGame;
 
-                return;
-            }
-
-            for (var ii = 0; ii < 3; ii++)
-            {
-                _logger.LogTrace("ii:{ii}, ({turn})", ii, turn);
-                try
-                {
-                    card = await _client.DrawCardOrThrowAsync();
-                }
-                catch (Exception e)
-                {
-                    var hest = e.Message;
-                    throw;
-                }
-                
-                _logger.LogInformation("Drawing card: {card} ({turn})", card, turn);
-                _view.Cards.Add(card);
-                if (TryGetCard(out card))
+                if (TryGetCard(out var card))
                 {
                     try
                     {
                         _logger.LogInformation("Putting card: {card} ({turn})", card, turn);
                         var r = await _client.PutCardAsync(card);
                         _logger.LogDebug("Result: {result}", r.GetType().Name);
-                        return;
                     }
                     catch (Exception e)
                     {
@@ -106,17 +73,46 @@ public class CrazyEightsPoorAi
 
                     return;
                 }
-            }
 
-            _logger.LogInformation("Passing ({turn})", turn);
-            await _client.PassAsync();
+                for (var ii = 0; ii < 3; ii++)
+                {
+                    _logger.LogTrace("ii:{ii}, ({turn})", ii, turn);
+                    card = await _client.DrawCardOrThrowAsync();
+                
+                    _logger.LogInformation("Drawing card: {card} ({turn})", card, turn);
+                    _view.Cards.Add(card);
+                    if (TryGetCard(out card))
+                    {
+                        try
+                        {
+                            _logger.LogInformation("Putting card: {card} ({turn})", card, turn);
+                            var r = await _client.PutCardAsync(card);
+                            _logger.LogDebug("Result: {result}", r.GetType().Name);
+                        }
+                        catch (Exception e)
+                        {
+                            _logger.LogError("{message} ({turn})", e.Message, turn);
+                            throw;
+                        }
+
+                        return;
+                    }
+                }
+
+                _logger.LogInformation("Passing ({turn})", turn);
+                await _client.PassAsync();
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "Argh ({turn})", turn);
+                throw;
+            }
+            _logger.LogDebug("Done ({turn})", turn);
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Argh ({turn})", turn);
-            throw;
+            _logger.LogError(e, "Argh");
         }
-        _logger.LogDebug("Done ({turn})", turn);
     }
 
     private bool TryGetCard(out Card card)

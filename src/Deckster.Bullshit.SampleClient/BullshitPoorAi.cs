@@ -51,7 +51,7 @@ public class BullshitPoorAi
         {
             return;
         }
-        _logger.LogInformation("{player}'s bullshit: claimed: {claimed}, actual: {actual}", n.ClaimedToBeCard, n.ActualCard);
+        _logger.LogInformation("{player}'s bullshit: claimed: {claimed}, actual: {actual}", player.Name,  n.ClaimedToBeCard, n.ActualCard);
         player.KnownCards.Add(n.ActualCard);
         player.CardCount += n.PunishmentCardCount + 1;
         _state.DiscardPile.Remove(n.ClaimedToBeCard);

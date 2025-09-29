@@ -1,5 +1,4 @@
 using Deckster.Client.Games.Uno;
-using Deckster.Core.Games.Common;
 using Deckster.Core.Games.Uno;
 
 namespace Deckster.Uno.SampleClient;
@@ -122,7 +121,7 @@ public class UnoInteractive
                 _ => throw new Exception("Invalid color")
             };
             var wildResult = await _client.PutWildAsync(cardToPlay, colorEnum);
-            if (wildResult is EmptyResponse)
+            if (!wildResult.HasError)
             {
                 await DoSomethingInteractive(obj);
             }
@@ -130,7 +129,7 @@ public class UnoInteractive
         else
         {
             var putResult = await _client.PutCardAsync(cardToPlay);
-            if (putResult is EmptyResponse)
+            if (!putResult.HasError)
             {
                 await DoSomethingInteractive(obj);
             }

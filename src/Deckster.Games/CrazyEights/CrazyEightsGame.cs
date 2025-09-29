@@ -304,7 +304,9 @@ public class CrazyEightsGame : GameObject
             case 0:
                 await GameEnded.InvokeOrDefault(() => new GameEndedNotification
                 {
-                    LoserId = default // ¯\_(ツ)_/¯
+                    Players = [],
+                    LoserId = Guid.Empty, // ¯\_(ツ)_/¯
+                    LoserName = ""
                 });
                 break;
             case 1:
@@ -445,11 +447,5 @@ public class CrazyEightsGame : GameObject
 public class CrazyEightsSpectator
 {
     public Guid Id { get; init; }
-    public string Name { get; init; } = "";
-
-    public static readonly CrazyEightsSpectator Null = new()
-    {
-        Id = Guid.Parse("6D31A8DA-5766-458A-B113-8D0444BBEDBD"),
-        Name = "PST"
-    };
+    public required string Name { get; init; }
 }

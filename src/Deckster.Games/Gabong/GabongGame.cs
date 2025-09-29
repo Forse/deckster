@@ -7,17 +7,10 @@ namespace Deckster.Games.Gabong;
 
 public partial class GabongGame : GameObject
 {
-   
     public const int INITIAL_HAND_SIZE = 7;
     public const int MAX_CARDS_IN_HAND = 20;
     public const int MAX_MILLIS_PER_TURN = 5_000;
     public const int MAX_SECONDS_BEFORE_STARTING_ROUND = 60;
-
-    private void InfoLog(string msg)
-    {
-        
-    }
-
 
     private int _lastPlayMadeByPlayerIndex = 0;
     public int LastPlayMadeByPlayerIndex
@@ -43,11 +36,6 @@ public partial class GabongGame : GameObject
         }
         return GameState.Running;
     }
-
-
- 
-
-
 
     public static GabongGame Instantiate(GabongGameCreatedEvent created)
     {
@@ -105,15 +93,11 @@ public partial class GabongGame : GameObject
         IsBetweenRounds = false;
     }
 
-
-
-   
-
     private async Task<PlayerViewOfGame?> HandleMaybeRoundEnded(bool outsideFactorsSaysItsFinished = false)
     {
         if (State == GameState.RoundFinished || outsideFactorsSaysItsFinished)
         {
-            await EndRound();
+            EndRound();
             if (State == GameState.Finished)
             {
                 await GameEnded.InvokeOrDefault(() => new GameEndedNotification
@@ -150,10 +134,8 @@ public partial class GabongGame : GameObject
             });
         }
     }
-
     
-    
-    private async Task EndRound()
+    private void EndRound()
     {
         IsBetweenRounds = true;
         Players.ForEach(p => p.ScoreRound());
@@ -215,7 +197,7 @@ public partial class GabongGame : GameObject
         return Players.FirstOrDefault(x => x.Id == playerId);
     }
 
-    private PlayerViewOfGame GetPlayerViewOfGame(GabongPlayer player, string errorString = null)
+    private PlayerViewOfGame GetPlayerViewOfGame(GabongPlayer player, string? errorString = null)
     {
         return new PlayerViewOfGame
         {
@@ -239,7 +221,7 @@ public partial class GabongGame : GameObject
         var p = CurrentPlayer;
         if (p.Id != playerId)
         {
-            player = default;
+            player = null;
             return false;
         }
 
@@ -252,10 +234,6 @@ public partial class GabongGame : GameObject
         player = Players.FirstOrDefault(x => x.Id == playerId);
         return player != null;
     }
-
- 
-
-  
 
     private static SlimGabongPlayer ToSlimPlayer(GabongPlayer player)
     {

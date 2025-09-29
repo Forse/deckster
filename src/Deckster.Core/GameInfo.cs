@@ -2,5 +2,5 @@ namespace Deckster.Core;
 
 public class GameInfo
 {
-    public string Id { get; init; }
+    public required string Id { get; init; }
 }

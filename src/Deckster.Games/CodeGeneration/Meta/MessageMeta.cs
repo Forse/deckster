@@ -4,8 +4,8 @@ namespace Deckster.Games.CodeGeneration.Meta;
 
 public class MessageMeta
 {
-    public string Name { get; init; }
-    public string Type { get; init; }
+    public required string Name { get; init; }
+    public required string Type { get; init; }
 
     public override string ToString()
     {

@@ -20,7 +20,7 @@ public abstract class GameHost : IGameHost
     protected readonly SemaphoreSlim _endSemaphore = new(1, 1);
     
     public abstract string GameType { get; }
-    public string Name { get; set; }
+    public required string Name { get; set; }
     public abstract GameState State { get; }
     private readonly TaskCompletionSource<Guid?> _tcs = new();
     
@@ -122,11 +122,10 @@ public abstract class GameHost : IGameHost
                 await player.DisconnectAsync();
                 player.Dispose();
             }
-            catch (Exception e)
+            catch
             {
-                
+                // ¯\_(ツ)_/¯
             }
-            
         }
         if (!Cts.IsCancellationRequested)
         {

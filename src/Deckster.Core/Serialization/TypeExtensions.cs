@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Deckster.Core.Serialization;
 
 public static class TypeExtensions
@@ -34,7 +36,7 @@ public static class TypeExtensions
         return fullName[start..];
     }
 
-    public static bool IsNullable(this Type type, out Type inner)
+    public static bool IsNullable(this Type type, [MaybeNullWhen(false)] out Type inner)
     {
         if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Nullable<>))
         {
@@ -42,7 +44,7 @@ public static class TypeExtensions
             return true;
         }
 
-        inner = default;
+        inner = null;
         return false;
     }
 

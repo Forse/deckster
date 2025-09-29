@@ -75,7 +75,7 @@ public class GameApi<TClient>
                 case HttpStatusCode.OK:
                 {
                     var gameInfo = await response.Content.ReadFromJsonAsync<TResponse>(DecksterJson.Options, cancellationToken: cancellationToken);
-                    return gameInfo;
+                    return gameInfo ?? throw new Exception("OMG GOT NULLZ GAEMINFO!");
                 }
                 default:
                 {

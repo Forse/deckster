@@ -3,7 +3,7 @@
 public class OtherPokerPlayers
 {
     public Guid PlayerId { get; init; }
-    public string Name { get; init; }
+    public required string Name { get; init; }
     public int StackSize { get; init; }
     public int CurrentBet { get; init; }
     public bool HasChecked { get; init; }

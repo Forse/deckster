@@ -133,48 +133,46 @@ public class WebSocketServerChannel : IServerChannel
                 _logger.LogError(e, "Error closing notification socket");
             }
         }
-
-        return;
         
-        switch (reason)
-        {
-            case ClosingReasons.ClientDisconnected:
-                if (_notificationSocket.State == WebSocketState.Open)
-                {
-                    try
-                    {
-                        await _notificationSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, reason, default);
-                    }
-                    catch (WebSocketException e)
-                    {
-                        _logger.LogError(e, "Error closing notification socket");
-                    }
-                }
-
-                break;
-            default:
-                if (_notificationSocket.State == WebSocketState.Open)
-                {
-                    await _notificationSocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, ClosingReasons.ServerDisconnected, default);
-                }
-                
-                var buffer = new byte[512];
-
-                if (_actionSocket.State < WebSocketState.Closed)
-                {
-                    if (_actionSocket.State == WebSocketState.CloseReceived)
-                    {
-                        await _actionSocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, ClosingReasons.ServerDisconnected, default);
-                    }
-                }
-
-                if (_notificationSocket.State == WebSocketState.CloseSent)
-                {
-                    _ = await _notificationSocket.ReceiveAsync(buffer, default);
-                }
-
-                break;
-        }
+        // switch (reason)
+        // {
+        //     case ClosingReasons.ClientDisconnected:
+        //         if (_notificationSocket.State == WebSocketState.Open)
+        //         {
+        //             try
+        //             {
+        //                 await _notificationSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, reason, default);
+        //             }
+        //             catch (WebSocketException e)
+        //             {
+        //                 _logger.LogError(e, "Error closing notification socket");
+        //             }
+        //         }
+        //
+        //         break;
+        //     default:
+        //         if (_notificationSocket.State == WebSocketState.Open)
+        //         {
+        //             await _notificationSocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, ClosingReasons.ServerDisconnected, default);
+        //         }
+        //         
+        //         var buffer = new byte[512];
+        //
+        //         if (_actionSocket.State < WebSocketState.Closed)
+        //         {
+        //             if (_actionSocket.State == WebSocketState.CloseReceived)
+        //             {
+        //                 await _actionSocket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, ClosingReasons.ServerDisconnected, default);
+        //             }
+        //         }
+        //
+        //         if (_notificationSocket.State == WebSocketState.CloseSent)
+        //         {
+        //             _ = await _notificationSocket.ReceiveAsync(buffer, default);
+        //         }
+        //
+        //         break;
+        // }
     }
 
     private async Task WaitForActionSocketToCloseAsync()

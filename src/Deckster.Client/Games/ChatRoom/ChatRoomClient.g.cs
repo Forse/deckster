@@ -1,3 +1,5 @@
+#nullable enable
+
 using Deckster.Core.Games.ChatRoom;
 using System;
 using System.Diagnostics;

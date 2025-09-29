@@ -11,13 +11,13 @@ public class YanivGame : GameObject
     private const int PointLimit = 100;
     public const int Penalty = 30;
     
-    public event NotifyAll<PlayerPutCardsNotification> PlayerPutCards;
-    public event NotifyPlayer<ItsYourTurnNotification> ItsYourTurn;
-    public event NotifyPlayer<RoundStartedNotification> RoundStarted;
-    public event NotifyAll<RoundEndedNotification> RoundEnded;
-    public event NotifyAll<GameEndedNotification> GameEnded;
+    public event NotifyAll<PlayerPutCardsNotification>? PlayerPutCards;
+    public event NotifyPlayer<ItsYourTurnNotification>? ItsYourTurn;
+    public event NotifyPlayer<RoundStartedNotification>? RoundStarted;
+    public event NotifyAll<RoundEndedNotification>? RoundEnded;
+    public event NotifyAll<GameEndedNotification>? GameEnded;
     
-    public event NotifyAll<DiscardPileShuffledNotification> DiscardPileShuffled;
+    public event NotifyAll<DiscardPileShuffledNotification>? DiscardPileShuffled;
 
     protected override GameState GetState() => GameOver ? GameState.Finished : GameState.Running;
     
