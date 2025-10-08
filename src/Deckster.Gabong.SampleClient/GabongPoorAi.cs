@@ -127,28 +127,38 @@ public class GabongPoorAi
             _roundLog.Add($"==> {GetPlayer(evt.PlayerId).Name} Played {evt.Card} {newSuitText}");
         }
     }
+    SemaphoreSlim _concurrentDoingStopper = new(1,1);
 
     private async Task ThinkAboutDoingSomething(PlayerViewOfGame? obj)
     {
         try
         {
-            
-        if (!_weArePlaying)
-        {
-            return;
+            await _concurrentDoingStopper.WaitAsync();
+
+            if (!_weArePlaying)
+            {
+                return;
+            }
+
+            if (obj == null)
+            {
+                return;
+            }
+
+            if (IBelieveItsMyTurn(obj))
+            {
+                _roundLog.Add(
+                    $"i believe it's my turn. Top: {_view.TopOfPile} ({_view.CurrentSuit}). I have: {string.Join(", ", _view.Cards)}");
+                await DoSomePlay(obj);
+            }
         }
-        if (obj == null)
-        {
-            return;
-        }
-        if(IBelieveItsMyTurn(obj))
-        {
-            _roundLog.Add($"i believe it's my turn. Top: {_view.TopOfPile} ({_view.CurrentSuit}). I have: {string.Join(", ", _view.Cards)}");
-            await DoSomePlay(obj);
-        }
-        }catch(Exception e)
+        catch (Exception e)
         {
             _logger.LogError(e, "Argh");
+        }
+        finally
+        {
+            _concurrentDoingStopper.Release();
         }
     }
 
@@ -158,8 +168,7 @@ public class GabongPoorAi
             if (viewOfGame.CardDebtToDraw > 0)
             {
                 viewOfGame.CardDebtToDraw--;
-                var result = await _client.DrawCardAsync(new DrawCardRequest());
-                UpdateView(result);
+                UpdateView(await _client.DrawCardAsync(new DrawCardRequest()));
                 return;
             }
             
@@ -171,23 +180,15 @@ public class GabongPoorAi
                     ? viewOfGame.Cards.GroupBy(x => x.Suit).OrderByDescending(x => x.Count()).First().Key
                     : (Suit?)null;
                 _logger.LogInformation("Trying to play card {card}", cardToPlay.Value);
-                _view.Cards.Remove(cardToPlay.Value);
-                _view.TopOfPile = cardToPlay.Value;
-                _view.LastPlayMadeByPlayerId = _client.PlayerData.Id;
-                _view.LastPlay = GabongPlay.CardPlayed;
-                _view = await _client.PutCardAsync(new PutCardRequest { Card = cardToPlay.Value, NewSuit = newSuit });
-                
+                UpdateView(await _client.PutCardAsync(new PutCardRequest { Card = cardToPlay.Value, NewSuit = newSuit }));
             }
             else
             {
-                _view = await _client.DrawCardAsync(new DrawCardRequest());   
-                
+                UpdateView(await _client.DrawCardAsync(new DrawCardRequest()));   
                 var cardToPlayAfterDraw = FindCardToPlay(viewOfGame);
                 if (cardToPlayAfterDraw == null)
                 {
-                    _view.LastPlayMadeByPlayerId = _client.PlayerData.Id;
-                    _view.LastPlay = GabongPlay.TurnLost;
-                    await _client.PassAsync(new PassRequest()); 
+                   UpdateView(await _client.PassAsync(new PassRequest())); 
                 }//else next iteration will have something to do
             }
         }

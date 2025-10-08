@@ -63,7 +63,7 @@ public enum PlayerLostTurnReason
     TookTooLong,
     FinishedDrawingCardDebt
 }
-
+-
 public enum PenaltyReason
 {
     PlayOutOfTurn,
