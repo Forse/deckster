@@ -24,7 +24,7 @@ class Program
             using var cts = new CancellationTokenSource();
             Console.CancelKeyPress += (_, _) => cts.Cancel();
             
-            var deckster = await DecksterClient.LogInOrRegisterAsync(settings.ServerUrl, "Kamuf Larsen", "hest");
+            var deckster = await DecksterClient.LogInOrRegisterAsync(settings.ServerUrl ?? throw new ArgumentException($"{nameof(settings.ServerUrl)} is required"), "Kamuf Larsen", "hest");
             
             string? gamename = null;
             while (gamename == null)

@@ -13,7 +13,7 @@ public class CrazyEightsGameHostTest
     public async ValueTask RunGame()
     {
         var repo = new InMemoryRepo();
-        var host = new CrazyEightsGameHost(repo, new NullLoggerFactory());
+        var host = new CrazyEightsGameHost(repo, new NullLoggerFactory()) { Name = Some.Name };
 
         for (var ii = 0; ii < 4; ii++)
         {
@@ -46,7 +46,7 @@ public class CrazyEightsGameHostTest
     public async ValueTask ReplayAsync()
     {
         var repo = new InMemoryRepo();
-        var host = new CrazyEightsGameHost(repo, new NullLoggerFactory());
+        var host = new CrazyEightsGameHost(repo, new NullLoggerFactory()) { Name = Some.Name };
 
         for (var ii = 0; ii < 4; ii++)
         {

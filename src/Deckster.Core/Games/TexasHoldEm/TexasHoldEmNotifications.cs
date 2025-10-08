@@ -47,7 +47,7 @@ public class NewRoundStartedNotification : DecksterNotification
 
 public class NewCardsRevealed : DecksterNotification
 {
-    public List<Card> Cards { get; init; }
+    public List<Card> Cards { get; init; } = [];
 }
 
 public class RoundEndedNotification : DecksterNotification

@@ -1,16 +1,17 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 namespace Deckster.Games.CodeGeneration.Meta;
 
 public class GameMeta
 {
-    public string Name { get; init; }
-    public List<NotificationMeta> Notifications { get; init; }
-    public List<MethodMeta> Methods { get; init; }
+    public required string Name { get; init; }
+    public required List<NotificationMeta> Notifications { get; init; }
+    public required List<MethodMeta> Methods { get; init; }
     
-    public static bool TryGetFor(Type type, out GameMeta meta)
+    public static bool TryGetFor(Type type, [MaybeNullWhen(false)] out GameMeta meta)
     {
-        meta = default;
+        meta = null;
         if (!type.InheritsFrom<GameObject>())
         {
             return false;
@@ -47,6 +48,6 @@ public class GameMeta
 
 public class NotificationMeta
 {
-    public string Name { get; set; }
-    public MessageMeta Message { get; set; }
+    public required string Name { get; init; }
+    public required MessageMeta Message { get; init; }
 }

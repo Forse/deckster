@@ -174,10 +174,7 @@ public class OpenApiSchemaGenerator
                 {
                     parentSchema.Discriminator.Mapping[discriminatorValue] = discriminatorReference;
                 }
-                else
-                {
-                    var hest = "pølse";
-                }
+                // ¯\_(ツ)_/¯
             }
         }
         
@@ -194,14 +191,14 @@ public class OpenApiSchemaGenerator
         {
             schema.AllOf = new List<OpenApiSchema>
             {
-                new OpenApiSchema
+                new()
                 {
                     Reference = new OpenApiReference
                     {
                         ExternalResource = $"#/components/schemas/{type.BaseType.GetGameNamespacedName()}"
                     }
                 },
-                new OpenApiSchema
+                new()
                 {
                     Type = "object",
                     Properties = type.GetOwnProperties().ToDictionary(p => p.Name.ToCamelCase(), p => GetSchema(p.PropertyType)) 

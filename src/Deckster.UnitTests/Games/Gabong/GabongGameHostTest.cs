@@ -14,7 +14,7 @@ public class GabongGameHostTest
     public async ValueTask RunGame()
     {
         var repo = new InMemoryRepo();
-        var host = new UnoGameHost(repo, new NullLoggerFactory());
+        var host = new UnoGameHost(repo, new NullLoggerFactory()){ Name = Some.Name };
 
         for (var ii = 0; ii < 4; ii++)
         {

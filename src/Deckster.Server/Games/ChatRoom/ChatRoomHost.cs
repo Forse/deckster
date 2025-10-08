@@ -43,23 +43,32 @@ public class ChatRoomHost : GameHost
 
     protected override async void RequestReceived(IServerChannel channel, DecksterRequest request)
     {
-        Console.WriteLine($"Received: {request.Pretty()}");
-
-        switch (request)
+        try
         {
-            case SendChatRequest message:
-                try
-                {
-                    await _chatRoom.ChatAsync(message);
-                    _events.Append(message);
-                    await _events.FlushAsync();
-                }
-                catch (Exception e)
-                {
-                    
-                }
-                return;
+            Console.WriteLine($"Received: {request.Pretty()}");
+            
+            switch (request)
+            {
+                case SendChatRequest message:
+                    try
+                    {
+                        await _chatRoom.ChatAsync(message);
+                        _events.Append(message);
+                        await _events.FlushAsync();
+                    }
+                    catch
+                    {
+                        // ¯\_(ツ)_/¯
+                    }
+                    return;
+            }
         }
+        catch
+        {
+            // ¯\_(ツ)_/¯
+            return;
+        }
+        
     }
 
     public override bool TryAddBot([MaybeNullWhen(true)] out string error)
@@ -79,13 +88,19 @@ public class ChatRoomHost : GameHost
 
     protected override async void ChannelDisconnected(IServerChannel channel, DisconnectReason reason)
     {
-        
-        Console.WriteLine($"{channel.Player.Name} disconnected");
-        Players.Remove(channel.Player.Id, out _);
-        await NotifyAllAsync(new ChatNotification
+        try
         {
-            Sender = channel.Player.Name,
-            Message = "Disconnected"
-        });
+            Console.WriteLine($"{channel.Player.Name} disconnected");
+            Players.Remove(channel.Player.Id, out _);
+            await NotifyAllAsync(new ChatNotification
+            {
+                Sender = channel.Player.Name,
+                Message = "Disconnected"
+            });
+        }
+        catch
+        {
+             // ¯\_(ツ)_/¯
+        }
     }
 }

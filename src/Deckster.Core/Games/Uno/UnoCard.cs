@@ -1,15 +1,9 @@
 namespace Deckster.Core.Games.Uno;
 
-public class UnoCard
+public class UnoCard(UnoValue value, UnoColor color)
 {
-    public UnoColor Color { get; }
-    public UnoValue Value { get; }
-
-    public UnoCard(UnoValue value, UnoColor color)
-    {
-        Color = color;
-        Value = value;
-    }
+    public UnoColor Color { get; } = color;
+    public UnoValue Value { get; } = value;
 
     public override bool Equals(object? obj)
     {
@@ -38,11 +32,9 @@ public class UnoCard
     
     public override string ToString()
     {
-        if(Value is UnoValue.Wild or UnoValue.WildDrawFour)
-        {
-            return $"{Value}";
-        }
-        return $"{Value} {Color}";
+        return Value is UnoValue.Wild or UnoValue.WildDrawFour
+            ? $"{Value}"
+            : $"{Value} {Color}";
     }
 }
 

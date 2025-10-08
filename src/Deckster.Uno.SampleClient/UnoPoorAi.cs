@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Deckster.Client.Games.Uno;
 using Deckster.Client.Logging;
 using Deckster.Core.Games.Uno;
@@ -38,8 +39,6 @@ public class UnoPoorAi
     {
         _view = obj.PlayerViewOfGame;
     }
-
-    public Task PlayAsync() => _tcs.Task;
 
     private void OnGameEnded(GameEndedNotification obj)
     {
@@ -123,8 +122,6 @@ public class UnoPoorAi
                     _logger.LogError("{message}", e.Message);
                     throw;
                 }
-
-                return;
             }
         
             _logger.LogInformation("Passing");
@@ -138,10 +135,10 @@ public class UnoPoorAi
         _logger.LogDebug("Done");
     }
     
-    private bool TryGetCard(out UnoCard card)
+    private bool TryGetCard([MaybeNullWhen(false)] out UnoCard card)
     {
         _logger.LogTrace("Try get card");
-        card = default;
+        card = null;
         foreach (var c in _view.Cards.Where(c => c.Color == _view.TopOfPile.Color || c.Color == _view.CurrentColor))
         {
             card = c;

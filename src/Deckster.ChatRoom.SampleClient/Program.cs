@@ -20,7 +20,6 @@ class Program
             
             Console.CancelKeyPress += (s, e) =>
             {
-                chatRoom.Dispose();
                 cts.Cancel();
             };
           
@@ -39,13 +38,12 @@ class Program
                 switch (message)
                 {
                     case "quit":
-                        await chatRoom.DisposeAsync();
                         return 0;
                     default:
                         Console.WriteLine($"Sending '{message}'");
                         var response = await chatRoom.ChatAsync(new SendChatRequest
                         {
-                            Message = message
+                            Message = message ?? ""
                         }, cts.Token);
                 
                         Console.WriteLine("Response:");

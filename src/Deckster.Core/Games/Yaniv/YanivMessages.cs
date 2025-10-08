@@ -5,7 +5,7 @@ namespace Deckster.Core.Games.Yaniv;
 
 public class PutCardsRequest : DecksterRequest
 {
-    public Card[] Cards { get; init; }
+    public Card[] Cards { get; init; } = [];
     public DrawCardFrom DrawCardFrom { get; init; }
 }
 
@@ -25,7 +25,7 @@ public class PutCardsResponse : DecksterResponse
 public class PlayerPutCardsNotification : DecksterNotification
 {
     public Guid PlayerId { get; init; }
-    public Card[] Cards { get; init; }
+    public Card[] Cards { get; init; } = [];
     public DrawCardFrom DrewCardFrom { get; init; }
 }
 
@@ -33,7 +33,7 @@ public class PlayerViewOfGame
 {
     public int DeckSize { get; init; }
     public Card TopOfPile { get; init; }
-    public List<Card> CardsOnHand { get; init; }
+    public List<Card> CardsOnHand { get; init; } = [];
     public OtherYanivPlayer[] OtherPlayers { get; init; } = [];
 }
 
@@ -41,12 +41,12 @@ public class OtherYanivPlayer
 {
     public Guid Id { get; init; }
     public int NumberOfCards { get; init; }
-    public string Name { get; init; }
+    public string Name { get; init; } = "";
 }
 
 public class RoundStartedNotification : DecksterNotification
 {
-    public PlayerViewOfGame PlayerViewOfGame { get; init; }
+    public PlayerViewOfGame PlayerViewOfGame { get; init; } = new();
 }
 
 public class ItsYourTurnNotification : DecksterNotification;
@@ -60,7 +60,7 @@ public class DiscardPileShuffledNotification : DecksterNotification
 public class PlayerRoundScore
 {
     public Guid PlayerId { get; init; }
-    public Card[] Cards { get; init; }
+    public Card[] Cards { get; init; } = [];
     public int Points { get; set; }
     public int Penalty { get; set; }
     public int TotalPoints => Points + Penalty;
@@ -69,7 +69,7 @@ public class PlayerRoundScore
 public class RoundEndedNotification : DecksterNotification
 {
     public Guid WinnerPlayerId { get; init; }
-    public PlayerRoundScore[] PlayerScores { get; init; }
+    public PlayerRoundScore[] PlayerScores { get; init; } = [];
 }
 
 public class PlayerFinalScore
@@ -84,5 +84,5 @@ public class PlayerFinalScore
 public class GameEndedNotification : DecksterNotification
 {
     public Guid WinnerPlayerId { get; init; }
-    public PlayerFinalScore[] PlayerScores { get; init; }
+    public PlayerFinalScore[] PlayerScores { get; init; } = [];
 }

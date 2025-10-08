@@ -2,7 +2,7 @@ namespace Deckster.Gabong.SampleClient;
 
 public static class StringExtensions
 {
-    public static int? TryParseToInt(this string input)
+    public static int? TryParseToInt(this string? input)
     {
         if (int.TryParse(input, out var result))
         {

@@ -19,7 +19,7 @@ public class GabongGameTest
         });
         
         var card = 8.OfClubs();
-        var result = await game.PutCard(new PutCardRequest(){ PlayerId = game.CurrentPlayer.Id, Card = card, NewSuit = Suit.Hearts});
+        var result = await game.PutCard(new PutCardRequest{ PlayerId = game.CurrentPlayer.Id, Card = card, NewSuit = Suit.Hearts});
         Asserts.Success(result);
     }
 
@@ -131,7 +131,6 @@ public class GabongGameTest
     [Test]
     public async ValueTask MakeSureThatRoundEndsWhenOnePlayerIsDoneWithHand()
     {
-        bool ended = false;
         var game = await SetUpGame(TweakToControlledGame);
         game.Players[1].Cards.Clear();
         game.Players[1].Cards.Add(4.OfClubs());
@@ -177,9 +176,9 @@ public class GabongGameTest
     }
 
 
-    private async ValueTask<PlayerViewOfGame?> PlayUntilError(GabongGame game, List<(int playerIndex, Card card)> plays)
+    private static async ValueTask<PlayerViewOfGame> PlayUntilError(GabongGame game, List<(int playerIndex, Card card)> plays)
     {
-        PlayerViewOfGame result = null;
+        PlayerViewOfGame? result = null;
         foreach (var (playerIndex, card) in plays)
         {
             result = await game.PutCard(new PutCardRequest
@@ -189,7 +188,8 @@ public class GabongGameTest
                 return result;
             }
         }
-        return result;
+
+        return result ?? throw new Exception("OMG CANT HAZ NULL RESULTS");
     }
 
 
@@ -219,7 +219,7 @@ public class GabongGameTest
         g.GabongMasterId = g.Players[0].Id;
     }
 
-    private void AssignCardsToPlayers(GabongGame gabongGame, List<List<Card>> cardSetup)
+    private static void AssignCardsToPlayers(GabongGame gabongGame, List<List<Card>> cardSetup)
     {
         if (cardSetup.Count != gabongGame.Players.Count)
         {

@@ -13,7 +13,7 @@ public static class GameTypeExtensions
 
     public static bool TryGetNotification(this EventInfo e, [MaybeNullWhen(false)] out NotificationMeta meta)
     {
-        meta = default;
+        meta = null;
         var handlerType = e.EventHandlerType;
         if (handlerType == null)
         {
@@ -35,13 +35,13 @@ public static class GameTypeExtensions
 
     public static bool IsNotifyAll(this EventInfo e, [MaybeNullWhen(false)] out Type argument)
     {
-        argument = default;
+        argument = null;
         return e.EventHandlerType != null && e.EventHandlerType.IsNotifyAll(out argument);
     }
     
     public static bool IsNotifyPlayer(this EventInfo e, [MaybeNullWhen(false)] out Type argument)
     {
-        argument = default;
+        argument = null;
         return e.EventHandlerType != null && e.EventHandlerType.IsNotifyPlayer(out argument);
     }
 
@@ -53,7 +53,7 @@ public static class GameTypeExtensions
             return true;
         }
 
-        argument = default;
+        argument = null;
         return false;
     }
 
@@ -65,7 +65,7 @@ public static class GameTypeExtensions
             return true;
         }
 
-        argument = default;
+        argument = null;
         return false;
     }
     
@@ -83,7 +83,7 @@ public static class GameTypeExtensions
             return true;
         }
 
-        meta = default;
+        meta = null;
         return false;
     }
 
@@ -96,19 +96,19 @@ public static class GameTypeExtensions
             var parameter = parameters[0];
             meta = new ParameterMeta
             {
-                Name = parameter.Name,
+                Name = parameter.Name ?? throw new InvalidOperationException("OMG CANT HAZ PEARAMEETER NAME"),
                 Type = MessageMeta.ForType(parameter.ParameterType)
             };
             return true;
         }
 
-        meta = default;
+        meta = null;
         return false;
     }
 
     private static bool TryGetTaskOfDecksterResponse(this Type type, [MaybeNullWhen(false)] out MessageMeta meta)
     {
-        meta = default;
+        meta = null;
         if (!type.IsGenericType)
         {
             return false;
@@ -124,8 +124,7 @@ public static class GameTypeExtensions
             return true;
         }
 
-        meta = default;
+        meta = null;
         return false;
-
     }
 }

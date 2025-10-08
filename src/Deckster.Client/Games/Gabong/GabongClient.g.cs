@@ -1,3 +1,5 @@
+#nullable enable
+
 using Deckster.Core.Games.Gabong;
 using Deckster.Core.Games.Common;
 using System;

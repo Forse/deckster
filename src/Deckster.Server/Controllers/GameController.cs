@@ -19,15 +19,14 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     where TGameHost : IGameHost
     where TGame : GameObject
 {
-    protected readonly GameHostRegistry HostRegistry;
-    protected readonly IRepo Repo;
-
-    protected static readonly string GameType = typeof(TGame).Name.Replace("Game", "");
+    private readonly GameHostRegistry _hostRegistry;
+    private readonly IRepo _repo;
+    private static readonly string GameType = typeof(TGame).Name.Replace("Game", "");
 
     protected GameController(GameHostRegistry hostRegistry, IRepo repo)
     {
-        HostRegistry = hostRegistry;
-        Repo = repo;
+        _hostRegistry = hostRegistry;
+        _repo = repo;
     }
 
     [HttpGet("description")]
@@ -38,7 +37,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     }
 
     [HttpGet("metadata")]
-    public GameMeta Meta()
+    public GameMeta? Meta()
     {
         var meta = GameMeta.TryGetFor(typeof(TGame), out var m) ? m : null;
         return meta;
@@ -48,7 +47,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     public GameOverviewVm Overview()
     {
         HttpContext.SetTitle(GameType);
-        var games = HostRegistry.GetHosts<TGameHost>().Select(h => new GameVm
+        var games = _hostRegistry.GetHosts<TGameHost>().Select(h => new GameVm
         {
             GameType = h.GameType,
             Name = h.Name,
@@ -65,8 +64,9 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     public IEnumerable<GameVm> Games()
     {
         HttpContext.SetTitle($"{GameType} games");
-        var games = HostRegistry.GetHosts<TGameHost>().Select(h => new GameVm
+        var games = _hostRegistry.GetHosts<TGameHost>().Select(h => new GameVm
         {
+            GameType = h.GameType,
             Name = h.Name,
             Players = h.GetPlayers()
         });
@@ -79,7 +79,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     public object GameState(string name)
     {
         HttpContext.SetTitle($"{GameType} state");
-        if (!HostRegistry.TryGet<TGameHost>(name, out var host))
+        if (!_hostRegistry.TryGet<TGameHost>(name, out var host))
         {
             return StatusCode(404, new ResponseMessage($"Game not found: '{name}'"));
         }
@@ -100,7 +100,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     [ProducesResponseType<ResponseMessage>(404)]
     public async Task<object> CancelGame(string name)
     {
-        if (!HostRegistry.TryGet<TGameHost>(name, out var host))
+        if (!_hostRegistry.TryGet<TGameHost>(name, out var host))
         {
             return StatusCode(404, new ResponseMessage($"Game not found: '{name}'"));
         }
@@ -109,8 +109,9 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
         
         var vm = new GameVm
         {
+            GameType = host.GameType,
             Name = host.Name,
-            Players = host.GetPlayers()
+            Players = host.GetPlayers(),
         };
 
         return Request.AcceptsJson() ? vm : View(vm);
@@ -119,7 +120,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     [HttpPost("games/{name}/bot")]
     public ResponseMessage AddBot(string name)
     {
-        if (!HostRegistry.TryGet<TGameHost>(name, out var host))
+        if (!_hostRegistry.TryGet<TGameHost>(name, out var host))
         {
             Response.StatusCode = 404;
             return new ResponseMessage($"Game not found: '{name}'");
@@ -138,7 +139,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     public async Task<IEnumerable<TGame>> PreviousGames()
     {
         HttpContext.SetTitle(GameType);
-        var games = await Repo.Query<TGame>().ToListAsync();
+        var games = await _repo.Query<TGame>().ToListAsync();
 
         return games;
     }
@@ -146,7 +147,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     [HttpGet("previousgames/{id:guid}")]
     public async Task<Historic<TGame>?> PreviousGame(Guid id)
     {
-        var game = await Repo.GetGameAsync<TGame>(id);
+        var game = await _repo.GetGameAsync<TGame>(id);
         if (game == null)
         {
             Response.StatusCode = 404;
@@ -160,7 +161,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     [HttpGet("previousgames/{id:guid}/{version:long}")]
     public async Task<Historic<TGame>?> PreviousGames(Guid id, long version)
     {
-        var game = await Repo.GetGameAsync<TGame>(id, version);
+        var game = await _repo.GetGameAsync<TGame>(id, version);
         if (game == null)
         {
             Response.StatusCode = 404;
@@ -182,7 +183,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
         
         var host = HttpContext.RequestServices.GetRequiredService<TGameHost>();
         host.Name = name;
-        HostRegistry.Add(host);
+        _hostRegistry.Add(host);
         return new GameInfo
         {
             Id = host.Name
@@ -201,7 +202,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     [ProducesResponseType<ResponseMessage>(404)]
     public async Task<object> Start(string name)
     {
-        if (!HostRegistry.TryGet<TGameHost>(name, out var host))
+        if (!_hostRegistry.TryGet<TGameHost>(name, out var host))
         {
             return StatusCode(404, new ResponseMessage($"Game not found: '{name}'"));
         }
@@ -230,7 +231,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
         }
         using var actionSocket = await HttpContext.WebSockets.AcceptWebSocketAsync(WebSocketDefaults.AcceptContext);
         
-        if (!await HostRegistry.StartJoinAsync<TGameHost>(decksterUser, actionSocket, gameName))
+        if (!await _hostRegistry.StartJoinAsync<TGameHost>(decksterUser, actionSocket, gameName))
         {
             HttpContext.Response.StatusCode = 400;
             await HttpContext.Response.WriteAsJsonAsync(new ResponseMessage("Could not connect"));
@@ -257,7 +258,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
         
         using var eventSocket = await HttpContext.WebSockets.AcceptWebSocketAsync(WebSocketDefaults.AcceptContext);
 
-        if (!await HostRegistry.FinishJoinAsync(connectionId, eventSocket, joinAsPlayer))
+        if (!await _hostRegistry.FinishJoinAsync(connectionId, eventSocket, joinAsPlayer))
         {
             if (!HttpContext.Response.HasStarted)
             {

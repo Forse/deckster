@@ -28,7 +28,11 @@ public static class GameProjectionExtensions
             return false;
         }
 
-        await (Task)del.Invoke(projection, [request, game]);
+        var t = del.Invoke(projection, [request, game]);
+        if (t is Task task)
+        {
+            await task;
+        }
         return true;
     }
 

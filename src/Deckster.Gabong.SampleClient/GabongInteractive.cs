@@ -59,11 +59,12 @@ public class GabongInteractive
 
     private async Task DoSomethingInteractive(PlayerViewOfGame? obj)
     {
-        if (obj != null)
+        if (obj == null)
         {
-            _playerViewOfGame = obj;
-            _messages = new List<string>();
+            return;
         }
+        _playerViewOfGame = obj;
+        _messages = [];
        
         Console.WriteLine("----");
         Console.WriteLine($"Top card id {_playerViewOfGame.TopOfPile}");

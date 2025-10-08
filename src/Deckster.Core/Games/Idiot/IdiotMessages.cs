@@ -15,7 +15,7 @@ public class PlayerViewOfGame
 public class OtherIdiotPlayer
 {
     public Guid Id { get; init; }
-    public string Name { get; init; }
+    public required string Name { get; init; }
     public int CardsOnHandCount { get; init; }
     public List<Card> CardsFacingUp { get; init; } = [];
     public int CardsFacingDownCount { get; init; }
@@ -31,12 +31,12 @@ public class SwapCardsRequest : DecksterRequest
 
 public class PutCardsFromHandRequest : DecksterRequest
 {
-    public Card[] Cards { get; init; }
+    public Card[] Cards { get; init; } = [];
 }
 
 public class PutCardsFacingUpRequest : DecksterRequest
 {
-    public Card[] Cards { get; init; }
+    public Card[] Cards { get; init; } = [];
 }
 
 public class PutCardFacingDownRequest : DecksterRequest
@@ -61,18 +61,18 @@ public class SwapCardsResponse : DecksterResponse
 
 public class PullInResponse : DecksterResponse
 {
-    public Card[] Cards { get; init; }
+    public Card[] Cards { get; init; } = [];
 }
 
 public class DrawCardsResponse : DecksterResponse
 {
-    public Card[] Cards { get; init; }
+    public Card[] Cards { get; init; } = [];
 }
 
 public class PutBlindCardResponse : DecksterResponse
 {
     public Card AttemptedCard { get; init; }
-    public Card[] PullInCards { get; init; }
+    public Card[] PullInCards { get; init; } = [];
 }
 
 
@@ -93,7 +93,7 @@ public enum PutCardFrom
 public class PlayerPutCardsNotification : DecksterNotification
 {
     public Guid PlayerId { get; init; }
-    public Card[] Cards { get; init; }
+    public Card[] Cards { get; init; } = [];
     public PutCardFrom From { get; init; }
 }
 
@@ -140,5 +140,5 @@ public class GameEndedNotification : DecksterNotification
 
 public class ItsTimeToSwapCardsNotification : DecksterNotification
 {
-    public PlayerViewOfGame PlayerViewOfGame { get; init; } 
+    public required PlayerViewOfGame PlayerViewOfGame { get; init; } 
 }

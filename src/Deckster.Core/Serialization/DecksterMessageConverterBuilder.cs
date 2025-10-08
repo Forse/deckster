@@ -45,11 +45,8 @@ public class DecksterMessageConverterBuilder
         return (JsonConverter?) Activator.CreateInstance(converterType, _typeMap);
     }
 
-    public JsonConverter[] GetConverters()
+    public IEnumerable<JsonConverter> GetConverters()
     {
-        return _abstractTypes
-            .Select(Create)
-            .Where(h => h != null)
-            .ToArray();
+        return _abstractTypes.Select(Create).OfType<JsonConverter>();
     } 
 }

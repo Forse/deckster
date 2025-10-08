@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Deckster.Gabong.SampleClient;
 
-public class GabongPoorAi
+public sealed class GabongPoorAi
 {
     private readonly ILogger _logger;
     
@@ -20,7 +20,7 @@ public class GabongPoorAi
     private Task _playTask = Task.CompletedTask;
     private int _kingsPlayed  = 0;
 
-    private List<string> _roundLog = new();
+    private List<string> _roundLog = [];
     public GabongPoorAi(GabongClient client)
     {
         _client = client;
@@ -97,9 +97,9 @@ public class GabongPoorAi
 
     }
 
-    private SlimGabongPlayer? GetPlayer(Guid playerId)
+    private SlimGabongPlayer GetPlayer(Guid playerId)
     {
-        return _view.Players.FirstOrDefault(p => p.Id == playerId);
+        return _view.Players.First(p => p.Id == playerId);
     }
 
     private void OnPlayerDrewCard(PlayerDrewCardNotification obj)
@@ -249,5 +249,4 @@ public class GabongPoorAi
         }
         return null;
     }
-
 }

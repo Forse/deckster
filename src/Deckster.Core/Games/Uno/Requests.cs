@@ -4,12 +4,12 @@ namespace Deckster.Core.Games.Uno;
 
 public class PutCardRequest : DecksterRequest
 {
-    public UnoCard Card { get; set; }
+    public required UnoCard Card { get; set; }
 }
 
 public class PutWildRequest : DecksterRequest
 {
-    public UnoCard Card { get; set; }
+    public required UnoCard Card { get; set; }
     public UnoColor NewColor { get; set; }
 }
 

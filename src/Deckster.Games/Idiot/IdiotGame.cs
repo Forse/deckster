@@ -8,19 +8,19 @@ namespace Deckster.Games.Idiot;
 
 public class IdiotGame : GameObject
 {
-    public event NotifyPlayer<ItsTimeToSwapCardsNotification> ItsTimeToSwapCards; 
-    public event NotifyAll<PlayerIsReadyNotification> PlayerIsReady;
-    public event NotifyAll<GameStartedNotification> GameHasStarted; 
+    public event NotifyPlayer<ItsTimeToSwapCardsNotification>? ItsTimeToSwapCards; 
+    public event NotifyAll<PlayerIsReadyNotification>? PlayerIsReady;
+    public event NotifyAll<GameStartedNotification>? GameHasStarted; 
     public event NotifyAll<GameEndedNotification>? GameEnded;
     public event NotifyPlayer<ItsYourTurnNotification>? ItsYourTurn;
     public event NotifyAll<PlayerDrewCardsNotification>? PlayerDrewCards;
     public event NotifyAll<PlayerPutCardsNotification>? PlayerPutCards;
     public event NotifyAll<DiscardPileFlushedNotification>? DiscardPileFlushed;
     public event NotifyAll<PlayerIsDoneNotification>? PlayerIsDone;
-    public event NotifyAll<PlayerSwappedCardsNotification> PlayerSwappedCards;
+    public event NotifyAll<PlayerSwappedCardsNotification>? PlayerSwappedCards;
     
-    public event NotifyAll<PlayerAttemptedPuttingCardNotification> PlayerAttemptedPuttingCard;
-    public event NotifyAll<PlayerPulledInDiscardPileNotification> PlayerPulledInDiscardPile;
+    public event NotifyAll<PlayerAttemptedPuttingCardNotification>? PlayerAttemptedPuttingCard;
+    public event NotifyAll<PlayerPulledInDiscardPileNotification>? PlayerPulledInDiscardPile;
     
     public bool HasStarted { get; set; }
     protected override GameState GetState() => Players.Count(p => p.IsStillPlaying()) > 1 ? GameState.Running : GameState.Finished;

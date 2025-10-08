@@ -23,7 +23,7 @@ public class IdiotGameHostTest
     public async Task DoRunGameAsync()
     {
         var repo = new InMemoryRepo();
-        var host = new IdiotGameHost(repo, new NullLoggerFactory());
+        var host = new IdiotGameHost(repo, new NullLoggerFactory()) { Name = Some.Name };
     
         for (var ii = 0; ii < 4; ii++)
         {
@@ -43,7 +43,7 @@ public class IdiotGameHostTest
                 throw new Exception("Timeout!");
             }
         }
-        catch (Exception e)
+        catch
         {
             var thing = repo.EventThings.Values.Cast<InMemoryEventQueue<IdiotGame>>().SingleOrDefault();
             if (thing != null)

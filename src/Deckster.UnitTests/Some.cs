@@ -1,4 +1,3 @@
-using Deckster.Client.Games.Uno;
 using Deckster.Core.Games.Common;
 using Deckster.Core.Games.Uno;
 
@@ -20,7 +19,8 @@ public static class Some
     public const int Seed = 42;
     
     public const UnoColor UnoColor = Core.Games.Uno.UnoColor.Blue;
-    
+    public const string Name = "name";
+
     public static List<PlayerData> FourPlayers() =>
     [
         new()

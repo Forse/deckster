@@ -34,18 +34,18 @@ public class GameStartedNotification : GabongGameNotification
 
 public class GameEndedNotification : GabongGameNotification
 {
-    public List<PlayerData> Players { get; init; }
+    public List<PlayerData> Players { get; init; } = [];
 }
 
 public class RoundStartedNotification : GabongGameNotification
 {
-    public PlayerViewOfGame PlayerViewOfGame { get; init; }
+    public required PlayerViewOfGame PlayerViewOfGame { get; init; }
     public Guid StartingPlayerId { get; set; }
 }
 
 public class RoundEndedNotification : GabongGameNotification
 {
-    public List<PlayerData> Players { get; init; }
+    public List<PlayerData> Players { get; init; } = [];
 }
 public class PlayerLostTheirTurnNotification : GabongPlayerNotification
 {

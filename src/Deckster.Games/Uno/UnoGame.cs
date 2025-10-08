@@ -14,8 +14,6 @@ public class UnoGame : GameObject
     public event NotifyAll<PlayerPassedNotification>? PlayerPassed;
     public event NotifyAll<GameEndedNotification>? GameEnded;
     public event NotifyPlayer<ItsYourTurnNotification>? ItsYourTurn;
-    public event NotifyPlayer<RoundStartedNotification>? RoundStarted;
-    public event NotifyPlayer<RoundEndedNotification>? RoundEnded; 
     
     private readonly int _initialCardsPerPlayer = 7;
 
@@ -257,14 +255,15 @@ public class UnoGame : GameObject
         UnoCardResponse response;
         if (!TryGetCurrentPlayer(playerId, out var player))
         {
-            response = new UnoCardResponse{ Error = "It is not your turn" };
+            
+            response = UnoCardResponse.CreateError("It is not your turn");
             await RespondAsync(playerId, response);
             return response;
         }
   
         if (CardsDrawn == 1)
         {
-            response = new UnoCardResponse{ Error = "You can only draw 1 card, then pass if you can't play" };
+            response = UnoCardResponse.CreateError("You can only draw 1 card, then pass if you can't play");
             await RespondAsync(playerId, response);
             return response;
         }
@@ -272,7 +271,7 @@ public class UnoGame : GameObject
         ShufflePileIfNecessary();
         if (!StockPile.Any())
         {
-            response = new UnoCardResponse{ Error = "No more cards" };
+            response = UnoCardResponse.CreateError("No more cards");
             await RespondAsync(playerId, response);
             return response;
         }

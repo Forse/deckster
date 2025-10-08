@@ -116,7 +116,7 @@ public class GabongCalculator
             return $"[{string.Join(",", Numbers.OrderByDescending(x => x))}]";
         }
 
-        public List<int> Numbers { get; set; }
+        public required List<int> Numbers { get; init; }
         public string StringRepresentation => string.Join(",", Numbers.OrderByDescending(x => x).Select(i=>i.ToString("00")));
     }
 }
