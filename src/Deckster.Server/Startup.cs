@@ -15,6 +15,7 @@ using JasperFx.Events.Projections;
 using Marten;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.AspNetCore.WebSockets;
+using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using Weasel.Core;
 
@@ -123,10 +124,9 @@ public static class Startup
     public static void Configure(IApplicationBuilder app)
     {
         app.UseStaticFiles();
-        app.UseSwagger();
+        app.UseSwagger(o => o.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0);
         app.UseSwaggerUI(o =>
         {
-            // o.SwaggerEndpoint("/swagger/deckster/swagger.json", "deckster");
             o.DocumentTitle = "Deckster";
             o.RoutePrefix = "swagger";
         });
