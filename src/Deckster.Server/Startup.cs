@@ -10,8 +10,9 @@ using Deckster.Server.DrMartens;
 using Deckster.Server.Games;
 using Deckster.Server.Middleware;
 using Deckster.Server.Swagger;
+using JasperFx;
+using JasperFx.Events.Projections;
 using Marten;
-using Marten.Events.Projections;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.AspNetCore.WebSockets;
 using Swashbuckle.AspNetCore.SwaggerGen;
@@ -46,7 +47,7 @@ public static class Startup
                     o.DisableNpgsqlLogging = !config.Repo.Marten.EnableNpsqlLogging;
                     foreach (var projectionType in AppDomain.CurrentDomain.GetAssemblies()
                                  .SelectMany(a => a.GetTypes())
-                                 .Where(t => t is {IsClass: true, IsAbstract: false} && typeof(IGameProjection).IsAssignableFrom(t) && typeof(GeneratedProjection).IsAssignableFrom(t)))
+                                 .Where(t => t is {IsClass: true, IsAbstract: false} && typeof(IGameProjection).IsAssignableFrom(t)))
                     {
                         logger.LogInformation("Adding {type}", projectionType.Name);
                         o.Projections.AddType(projectionType, ProjectionLifecycle.Inline);
