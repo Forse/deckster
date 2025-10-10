@@ -21,10 +21,23 @@ public class CardsAgainstHumanityPoorAi
     {
         _client = client;
         _logger = Log.Factory.CreateLogger(client.PlayerData.Name);
+        
+        // Prioritize Copilot, then OpenAI, then random
+        var githubToken = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
         var openAiApiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
-        _aiJudgeService = string.IsNullOrWhiteSpace(openAiApiKey)
-            ? new RandomJudgeService()
-            : new OpenAiJudgeService(openAiApiKey, _logger);
+        
+        if (!string.IsNullOrWhiteSpace(githubToken))
+        {
+            _aiJudgeService = new CopilotJudgeService(githubToken, _logger);
+        }
+        else if (!string.IsNullOrWhiteSpace(openAiApiKey))
+        {
+            _aiJudgeService = new OpenAiJudgeService(openAiApiKey, _logger);
+        }
+        else
+        {
+            _aiJudgeService = new RandomJudgeService();
+        }
         
         client.GameStarted += GameStarted;
         client.GameEnded += GameEnded;

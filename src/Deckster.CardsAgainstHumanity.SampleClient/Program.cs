@@ -38,6 +38,24 @@ class Program
             logger.LogInformation("Joining game {name}", gameName);
             await using var game = await client.JoinAsync(gameName, cts.Token);
             
+            // Check for AI tokens and log which service will be used
+            var githubToken = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
+            var openAiApiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+            
+            if (!string.IsNullOrEmpty(githubToken))
+            {
+                logger.LogInformation("GitHub token found - you can modify CardsAgainstHumanityPoorAi to use CopilotJudgeService");
+            }
+            else if (!string.IsNullOrEmpty(openAiApiKey))
+            {
+                logger.LogInformation("OpenAI API key found - using OpenAI for card selection");
+            }
+            else
+            {
+                logger.LogInformation("No AI tokens found, using random selection");
+                logger.LogInformation("Set GITHUB_TOKEN or OPENAI_API_KEY environment variable to use AI");
+            }
+            
             logger.LogInformation("Using ai");
             var ai = new CardsAgainstHumanityPoorAi(game);
             logger.LogInformation("Starting game");
