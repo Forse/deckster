@@ -38,4 +38,19 @@ public class DecksterClientWrapper
 
         return gameInfo.Id;
     }
+
+    public async Task AddBotAsync(string gameType, string gameId)
+    {
+        ArgumentNullException.ThrowIfNull(gameType);
+        ArgumentNullException.ThrowIfNull(gameId);
+
+        switch (gameType)
+        {
+            case "CrazyEights":
+                await _client.CrazyEights().AddBotAsync(gameId);
+                break;
+            default:
+                throw new ArgumentException($"Unknown game type: {gameType}", nameof(gameType));
+        }
+    }
 }

@@ -41,4 +41,16 @@ public class DecksterGameTools
 
         return await _clientWrapper.CreateGameAsync(gameType, gameName);
     }
+
+    [McpTool]
+    [Description("Adds an AI bot player to an existing game")]
+    public async Task AddBotAsync(string gameType, string gameId)
+    {
+        if (_clientWrapper == null)
+        {
+            throw new InvalidOperationException("Client wrapper is not configured");
+        }
+
+        await _clientWrapper.AddBotAsync(gameType, gameId);
+    }
 }
