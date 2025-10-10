@@ -8,7 +8,7 @@ public class PlayerPassedNotification : DecksterNotification
     public Guid PlayerId { get; set; }
 }
 
-public class PlayerPutCardNotification : DecksterNotification
+public class PlayerPutCardsNotification : DecksterNotification
 {
     public Guid PlayerId { get; set; }
     public List<Card> Cards { get; set; } = [];
