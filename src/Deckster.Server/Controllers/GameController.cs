@@ -153,7 +153,6 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
             Response.StatusCode = 404;
             return null;
         }
-        
 
         return game;
     }

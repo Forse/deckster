@@ -131,7 +131,7 @@ public class CrazyEightsGame : GameObject
         player.Cards.Remove(card);
         DiscardPile.Push(card);
         NewSuit = null;
-        if (!player.Cards.Any())
+        if (player.Cards.Count == 0)
         {
             DonePlayers.Add(player);
         }
@@ -379,7 +379,7 @@ public class CrazyEightsGame : GameObject
         var p = CurrentPlayer;
         if (p.Id != playerId)
         {
-            player = default;
+            player = null;
             return false;
         }
 
@@ -396,7 +396,7 @@ public class CrazyEightsGame : GameObject
     
     private bool ShufflePileIfNecessary()
     {
-        if (StockPile.Any())
+        if (StockPile.Count != 0)
         {
             return false;
         }
