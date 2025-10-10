@@ -1,5 +1,7 @@
 using Deckster.McpServer.Tools;
 using FluentAssertions;
+using System.Reflection;
+using ModelContextProtocol.Server;
 
 namespace Deckster.McpServer.Tests.Tools;
 
@@ -17,5 +19,42 @@ public class DecksterGameToolsTests
 
         // Assert
         result.Should().Contain("CrazyEights");
+    }
+
+    [Test]
+    public void ListAvailableGames_HasMcpToolAttribute()
+    {
+        // Arrange
+        var method = typeof(DecksterGameTools).GetMethod(nameof(DecksterGameTools.ListAvailableGames));
+
+        // Act
+        var attribute = method?.GetCustomAttribute<McpToolAttribute>();
+
+        // Assert
+        attribute.Should().NotBeNull("the method should be marked as an MCP tool");
+    }
+
+    [Test]
+    public void ListAvailableGames_HasDescriptionAttribute()
+    {
+        // Arrange
+        var method = typeof(DecksterGameTools).GetMethod(nameof(DecksterGameTools.ListAvailableGames));
+
+        // Act
+        var attribute = method?.GetCustomAttribute<System.ComponentModel.DescriptionAttribute>();
+
+        // Assert
+        attribute.Should().NotBeNull("the method should have a description");
+        attribute?.Description.Should().NotBeNullOrEmpty();
+    }
+
+    [Test]
+    public void DecksterGameTools_HasMcpToolTypeAttribute()
+    {
+        // Arrange & Act
+        var attribute = typeof(DecksterGameTools).GetCustomAttribute<McpToolTypeAttribute>();
+
+        // Assert
+        attribute.Should().NotBeNull("the class should be marked as an MCP tool type");
     }
 }
