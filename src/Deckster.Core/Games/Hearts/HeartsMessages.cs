@@ -15,5 +15,5 @@ public class PlayCardRequest : DecksterRequest
 
 public class PassCardsResponse : DecksterResponse
 {
-    public List<Card>? ReceivedCards { get; init; }
+    public List<Card> ReceivedCards { get; init; } = [];
 }

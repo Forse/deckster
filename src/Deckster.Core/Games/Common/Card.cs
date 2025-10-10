@@ -1,6 +1,6 @@
 namespace Deckster.Core.Games.Common;
 
-public readonly struct Card
+public readonly struct Card : IComparable<Card>
 {
     public int Rank { get; init; }
     public Suit Suit { get; init; }
@@ -43,6 +43,13 @@ public readonly struct Card
     public override int GetHashCode()
     {
         return HashCode.Combine(Rank, (int) Suit);
+    }
+
+    public int CompareTo(Card other)
+    {
+        // Sort by suit first, then by rank
+        var suitComparison = Suit.CompareTo(other.Suit);
+        return suitComparison != 0 ? suitComparison : Rank.CompareTo(other.Rank);
     }
 
     public override string ToString()

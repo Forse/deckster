@@ -5100,13 +5100,14 @@ components:
     Hearts.PassCardsResponse:
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterResponse'
-        - type: object
+        - required:
+            - receivedCards
+          type: object
           properties:
             receivedCards:
               type: array
               items:
                 $ref: '#/components/schemas/Common.Card'
-              nullable: true
           additionalProperties: false
     Hearts.PassDirection:
       enum:

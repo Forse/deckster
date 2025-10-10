@@ -140,11 +140,11 @@ public class HeartsPoorAi
         var cardsToPass = new List<Card>();
 
         // Pass Queen of Spades if we have it
-        var queenOfSpades = cards.FirstOrDefault(c => c.Suit == Suit.Spades && c.Rank == 12);
-        if (queenOfSpades != null)
+        var queenOfSpades = cards.Where(c => c.Suit == Suit.Spades && c.Rank == 12).ToList();
+        if (queenOfSpades.Any())
         {
-            cardsToPass.Add(queenOfSpades);
-            cards.Remove(queenOfSpades);
+            cardsToPass.Add(queenOfSpades.First());
+            cards.Remove(queenOfSpades.First());
         }
 
         // Pass highest hearts
@@ -175,10 +175,10 @@ public class HeartsPoorAi
         if (currentTrick.Count == 0)
         {
             // Must lead with 2 of clubs if we have it (first trick)
-            var twoOfClubs = cards.FirstOrDefault(c => c.Suit == Suit.Clubs && c.Rank == 2);
-            if (twoOfClubs != null)
+            var twoOfClubs = cards.Where(c => c.Suit == Suit.Clubs && c.Rank == 2).ToList();
+            if (twoOfClubs.Any())
             {
-                return twoOfClubs;
+                return twoOfClubs.First();
             }
 
             // Try to lead with a safe card (not hearts unless broken, low cards preferred)
@@ -204,10 +204,10 @@ public class HeartsPoorAi
         }
 
         // Can't follow suit - try to dump Queen of Spades or high hearts
-        var queenOfSpades = cards.FirstOrDefault(c => c.Suit == Suit.Spades && c.Rank == 12);
-        if (queenOfSpades != null)
+        var queenOfSpades = cards.Where(c => c.Suit == Suit.Spades && c.Rank == 12).ToList();
+        if (queenOfSpades.Any())
         {
-            return queenOfSpades;
+            return queenOfSpades.First();
         }
 
         var highHearts = cards.Where(c => c.Suit == Suit.Hearts).OrderByDescending(c => c.Rank).ToList();

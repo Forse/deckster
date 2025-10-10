@@ -549,6 +549,14 @@ public class HeartsGame : GameObject
             {
                 PassDirection = CurrentPassDirection
             });
+
+            foreach (var player in Players)
+            {
+                await ItsYourTurn.InvokeOrDefault(player.Id, () => new ItsYourTurnNotification
+                {
+                    PlayerViewOfGame = GetPlayerViewOfGame(player)
+                });
+            }
         }
     }
 }
