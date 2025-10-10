@@ -33,6 +33,7 @@ class BigTwoViewModel(
     private val _uiState = MutableStateFlow(
         BigTwoUiState(
             playerHand = emptyList(),
+            topOfPile = emptyList(),
             isYourTurn = false,
             gameState = GameState.WAITING,
             error = null
@@ -48,8 +49,9 @@ class BigTwoViewModel(
     private fun List<Card>.getRank(rank: Int) = this.firstOrNull { it.rank == rank }
     private var lockCardPlay = false
 
-    private fun determineCardToPut(topOfPile: List<Card>, currentSuit: Suit, cards: List<Card>): Card? {
-        return cards.getSuit(currentSuit) ?: cards.getRank(topOfPile.rank)
+    private fun determineCardToPut(topOfPile: List<Card>, cards: List<Card>): Card? {
+        // TODO: currently puts random card
+        return cards.firstOrNull()
     }
 
     suspend fun initialize() {
@@ -102,7 +104,7 @@ class BigTwoViewModel(
         delay(1000)
 
         val cardToPut =
-            determineCardToPut(playerView.cards, playerView.currentSuit, playerView.cards)
+            determineCardToPut(playerView.cards, playerView.cards)
         if (cardToPut != null) {
 
             println("XXX put card: $cardToPut")
