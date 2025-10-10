@@ -89,6 +89,10 @@ fun main() = application {
                 })
             }
 
+            composable("bigtwolobby") {
+
+            }
+
             composable("crazyeightLobby") {
                 val gameRoomVm = viewModel(
                     modelClass = GamesLobbyViewModel::class,

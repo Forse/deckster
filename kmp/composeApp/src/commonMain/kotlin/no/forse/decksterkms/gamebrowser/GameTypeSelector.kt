@@ -16,6 +16,9 @@ fun GameTypeSelector(onBackpressed: () -> Unit, onGameSelected: (String) -> Unit
         onBackpressed.invoke()
     }) {
         Column(modifier = Modifier.padding(32.dp)) {
+            Button(onClick = { onGameSelected("bigtwolobby") }) {
+                Text("Big Two")
+            }
             Button(onClick = { onGameSelected("crazyeightLobby") }) {
                 Text("Crazy Eight")
             }

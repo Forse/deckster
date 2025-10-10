@@ -65,7 +65,7 @@ class AppRepository() {
         //return LoginDetails(
         //
         //)
-        return LoginDetails("192.168.0.178", "", "")
+        return LoginDetails("banana.local:13992", "kjetil", "123456")
     }
 }
 
