@@ -32,6 +32,20 @@ cd src/Deckster.<GameName>.SampleClient
 dotnet run [args]
 ```
 
+### Web Client
+```bash
+# Run web client (from root)
+./webclient.sh              # Start dev server
+./webclient.sh --install    # Install dependencies
+./webclient.sh --build      # Build for production
+./webclient.sh --preview    # Preview production build
+
+# Or run directly:
+cd web-client
+npm install
+npm run dev                 # Development server at http://localhost:3000
+```
+
 ### Tests
 ```bash
 # Run all tests
@@ -97,6 +111,7 @@ The solution is organized into folders:
 - **15. Sample clients**: Example client implementations for each game
 - **30. Code generation**: `Deckster.CodeGenerator` - Generates clients and OpenAPI specs
 - **90. Tests**: `Deckster.UnitTests` - NUnit test suite
+- **web-client/**: JavaScript web client with Three.js for 3D rendering
 
 ### Key Components
 
@@ -130,6 +145,15 @@ The solution is organized into folders:
 - Generates type-safe clients with request/notification handling
 - Generates OpenAPI schemas from ASP.NET TestHost
 - C# clients use `CSharpGameMeta`, Kotlin uses `GameMeta`
+
+**Web Client** (`web-client/`)
+- Built with Vite, Three.js, and vanilla JavaScript
+- Implements dual WebSocket communication pattern in the browser
+- `src/deckster-client.js`: WebSocket connection and game client classes
+- `src/three-scene.js`: 3D card rendering with Three.js
+- `src/main.js`: Application entry point and UI logic
+- Supports all Deckster games with extensible architecture
+- ChatRoom game fully implemented as reference
 
 ### Important Patterns
 
