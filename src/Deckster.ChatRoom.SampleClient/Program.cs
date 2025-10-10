@@ -12,7 +12,7 @@ class Program
         try
         {
             using var cts = new CancellationTokenSource();
-            var deckster = await DecksterClient.LogInOrRegisterAsync("http://localhost:13992", "Kamuf Larsen", "hest");
+            var deckster = await DecksterClient.LogInOrRegisterAsync("http://localhost:13992", "per", "forert");
             await using var chatRoom = await deckster.ChatRoom().CreateAndJoinAsync("my-room", cts.Token);
             
             Console.WriteLine("Connected");

@@ -125,7 +125,7 @@ body {
   line-height: 1.6;
   font-weight: 400;
   font-family: "Raleway", "HelveticaNeue", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color: #222; }
+  color: light-dark(#222, #ccc); }
 
 
 /* Typography
@@ -173,7 +173,7 @@ input[type="button"] {
   display: inline-block;
   height: 38px;
   padding: 0 30px;
-  color: #555;
+  color: light-dark(#555, #888);
   text-align: center;
   font-size: 11px;
   font-weight: 600;
@@ -184,7 +184,7 @@ input[type="button"] {
   white-space: nowrap;
   background-color: transparent;
   border-radius: 4px;
-  border: 1px solid #bbb;
+  border: 1px solid light-dark(#bbb, #444);
   cursor: pointer;
   box-sizing: border-box; }
 .button:hover,
@@ -198,7 +198,7 @@ input[type="submit"]:focus,
 input[type="reset"]:focus,
 input[type="button"]:focus {
   color: #333;
-  border-color: #888;
+  border-color: light-dark(#888, #444);
   outline: 0; }
 .button.button-primary,
 button.button-primary,
@@ -206,8 +206,8 @@ input[type="submit"].button-primary,
 input[type="reset"].button-primary,
 input[type="button"].button-primary {
   color: #FFF;
-  background-color: #33C3F0;
-  border-color: #33C3F0; }
+  background-color: light-dark(#33C3F0, #416d96);
+  border-color: light-dark(#33C3F0, #416d96); }
 .button.button-primary:hover,
 button.button-primary:hover,
 input[type="submit"].button-primary:hover,
@@ -219,8 +219,8 @@ input[type="submit"].button-primary:focus,
 input[type="reset"].button-primary:focus,
 input[type="button"].button-primary:focus {
   color: #FFF;
-  background-color: #1EAEDB;
-  border-color: #1EAEDB; }
+  background-color: light-dark(#1EAEDB, #2c455e);
+  border-color: light-dark(#1EAEDB, #2c455e); }
 
 
 /* Forms
@@ -236,8 +236,8 @@ textarea,
 select {
   height: 38px;
   padding: 6px 10px; /* The 6px vertically centers text on FF, ignored by Webkit */
-  background-color: #fff;
-  border: 1px solid #D1D1D1;
+  background-color: light-dark(#fff, #222);
+  border: 1px solid light-dark(#D1D1D1, #444);
   border-radius: 4px;
   box-shadow: none;
   box-sizing: border-box; }
@@ -266,7 +266,7 @@ input[type="url"]:focus,
 input[type="password"]:focus,
 textarea:focus,
 select:focus {
-  border: 1px solid #33C3F0;
+  border: 1px solid light-dark(#33C3F0, #416d96);
   outline: 0; }
 label,
 legend {
@@ -311,8 +311,8 @@ code {
   margin: 0 .2rem;
   font-size: 90%;
   white-space: nowrap;
-  background: #F1F1F1;
-  border: 1px solid #E1E1E1;
+  background: light-dark(#F1F1F1, #222);
+  border: 1px solid light-dark(#E1E1E1, #444);
   border-radius: 4px; }
 pre > code {
   display: block;
@@ -326,7 +326,7 @@ th,
 td {
   padding: 12px 15px;
   text-align: left;
-  border-bottom: 1px solid #E1E1E1; }
+  border-bottom: 1px solid light-dark(#E1E1E1, #444); }
 th:first-child,
 td:first-child {
   padding-left: 0; }
@@ -377,7 +377,7 @@ hr {
   margin-top: 3rem;
   margin-bottom: 3.5rem;
   border-width: 0;
-  border-top: 1px solid #E1E1E1; }
+  border-top: 1px solid light-dark(#E1E1E1, #444); }
 
 
 /* Clearing

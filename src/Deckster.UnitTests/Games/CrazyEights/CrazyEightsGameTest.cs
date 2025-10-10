@@ -1,11 +1,9 @@
-using Deckster.Client.Games.CrazyEights;
 using Deckster.Core.Collections;
 using Deckster.Core.Games.Common;
 using Deckster.Core.Games.CrazyEights;
 using Deckster.Core.Serialization;
 using Deckster.Games.Collections;
 using Deckster.Games.CrazyEights;
-using Deckster.Server.Games.CrazyEights;
 using NUnit.Framework;
 
 namespace Deckster.UnitTests.Games.CrazyEights;
