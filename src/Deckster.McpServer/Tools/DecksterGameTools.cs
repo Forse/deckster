@@ -53,4 +53,16 @@ public class DecksterGameTools
 
         await _clientWrapper.AddBotAsync(gameType, gameId);
     }
+
+    [McpTool]
+    [Description("Starts an existing game that has enough players")]
+    public async Task StartGameAsync(string gameType, string gameId)
+    {
+        if (_clientWrapper == null)
+        {
+            throw new InvalidOperationException("Client wrapper is not configured");
+        }
+
+        await _clientWrapper.StartGameAsync(gameType, gameId);
+    }
 }

@@ -52,4 +52,15 @@ public class DecksterClientWrapperTests
         method.Should().NotBeNull("AddBotAsync method should exist");
         method?.ReturnType.Should().Be(typeof(Task), "should return Task");
     }
+
+    [Test]
+    public void StartGameAsync_MethodExists()
+    {
+        // Arrange
+        var method = typeof(DecksterClientWrapper).GetMethod(nameof(DecksterClientWrapper.StartGameAsync));
+
+        // Assert
+        method.Should().NotBeNull("StartGameAsync method should exist");
+        method?.ReturnType.Should().Be(typeof(Task), "should return Task");
+    }
 }

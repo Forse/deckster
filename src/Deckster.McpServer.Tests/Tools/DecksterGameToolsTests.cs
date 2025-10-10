@@ -111,4 +111,31 @@ public class DecksterGameToolsTests
         attribute.Should().NotBeNull("the method should have a description");
         attribute?.Description.Should().Contain("bot");
     }
+
+    [Test]
+    public void StartGameAsync_HasMcpToolAttribute()
+    {
+        // Arrange
+        var method = typeof(DecksterGameTools).GetMethod(nameof(DecksterGameTools.StartGameAsync));
+
+        // Act
+        var attribute = method?.GetCustomAttribute<McpToolAttribute>();
+
+        // Assert
+        attribute.Should().NotBeNull("the method should be marked as an MCP tool");
+    }
+
+    [Test]
+    public void StartGameAsync_HasDescriptionAttribute()
+    {
+        // Arrange
+        var method = typeof(DecksterGameTools).GetMethod(nameof(DecksterGameTools.StartGameAsync));
+
+        // Act
+        var attribute = method?.GetCustomAttribute<System.ComponentModel.DescriptionAttribute>();
+
+        // Assert
+        attribute.Should().NotBeNull("the method should have a description");
+        attribute?.Description.Should().Contain("Start");
+    }
 }

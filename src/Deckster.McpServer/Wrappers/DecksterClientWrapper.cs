@@ -53,4 +53,19 @@ public class DecksterClientWrapper
                 throw new ArgumentException($"Unknown game type: {gameType}", nameof(gameType));
         }
     }
+
+    public async Task StartGameAsync(string gameType, string gameId)
+    {
+        ArgumentNullException.ThrowIfNull(gameType);
+        ArgumentNullException.ThrowIfNull(gameId);
+
+        switch (gameType)
+        {
+            case "CrazyEights":
+                await _client.CrazyEights().StartGameAsync(gameId);
+                break;
+            default:
+                throw new ArgumentException($"Unknown game type: {gameType}", nameof(gameType));
+        }
+    }
 }
