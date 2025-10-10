@@ -231,6 +231,15 @@ public class TexasHoldEmGame : GameObject
             return GameState.Finished;
         }
 
+        var playersStillInGame = Players.Where(p => p.IsStillInRound()).ToList();
+
+        // If only one player left (all others folded), round is finished
+        if (playersStillInGame.Count == 1)
+        {
+            return GameState.RoundFinished;
+        }
+
+        // Otherwise, round is finished when betting is done and all cards are revealed
         if (IsBettingDone() && CardsInPlay.Count == 5)
         {
             return GameState.RoundFinished;
@@ -316,10 +325,51 @@ public class TexasHoldEmGame : GameObject
 
         if (gameState == GameState.RoundFinished)
         {
-            var winner = Winner();
-            var allWinnings = Players.Sum(i => i.CurrentRoundBet);
-            winner.GiveWinnings(allWinnings);
-            await RoundEnded.InvokeOrDefault(new RoundEndedNotification { WinnerId = winner.Id, Winnings = allWinnings });
+            var winners = Winners();
+            var totalPot = Players.Sum(i => i.CurrentRoundBet);
+            var winningsPerPlayer = totalPot / winners.Count;
+            var remainder = totalPot % winners.Count;
+
+            // Distribute winnings evenly among winners
+            foreach (var winner in winners)
+            {
+                winner.GiveWinnings(winningsPerPlayer);
+            }
+
+            // Give remainder to first winner (arbitrary but fair over time)
+            if (remainder > 0)
+            {
+                winners[0].GiveWinnings(remainder);
+            }
+
+            // Collect all player hands for showdown with rankings
+            var allPlayerHands = Players.Select(p => new PlayerHand
+            {
+                PlayerId = p.Id,
+                PlayerName = p.Name,
+                Cards = p.Cards.ToList(),
+                HandDescription = p.HandDescription(CardsInPlay),
+                HandRank = p.HandScore(CardsInPlay),
+                HasFolded = p.HasFolded
+            }).ToList();
+
+            // For notification, use first winner (or show all winners in future)
+            var primaryWinner = winners[0];
+            var winnerNames = winners.Count > 1
+                ? string.Join(" & ", winners.Select(w => w.Name))
+                : primaryWinner.Name;
+
+            await RoundEnded.InvokeOrDefault(new RoundEndedNotification
+            {
+                WinnerId = primaryWinner.Id,
+                WinnerName = winnerNames,
+                Winnings = winningsPerPlayer + (remainder > 0 ? remainder : 0),
+                HandDescription = primaryWinner.HandDescription(CardsInPlay),
+                AllPlayerHands = allPlayerHands
+            });
+
+            // Give players time to see the winner announcement (8 seconds)
+            await Task.Delay(8000);
 
             StartNewRound();
             var updatedGameState = GetState();
@@ -428,14 +478,20 @@ public class TexasHoldEmGame : GameObject
         return true;
     }
 
-    private TexasHoldEmPlayer Winner()
+    private List<TexasHoldEmPlayer> Winners()
     {
         var playersStillInGame = Players.Where(p => p.IsStillInRound()).ToList();
         if (playersStillInGame.Count == 1)
         {
-            return playersStillInGame.Single();
+            return playersStillInGame;
         }
 
-        return playersStillInGame.OrderBy(i => i.HandScore()).First();
+        // Find the highest score
+        var highestScore = playersStillInGame.Max(p => p.HandScore(CardsInPlay));
+
+        // Return all players with that score (handles ties)
+        return playersStillInGame
+            .Where(p => p.HandScore(CardsInPlay) == highestScore)
+            .ToList();
     }
 }

@@ -208,6 +208,169 @@
         .player-info strong {
             color: #667eea;
         }
+
+        #winner-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.95) 0%, rgba(40, 40, 40, 0.95) 100%);
+            border: 4px solid #ffd700;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+            z-index: 1000;
+        }
+
+        #winner-content {
+            text-align: center;
+        }
+
+        #winner-title {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+            margin-bottom: 15px;
+            animation: glow 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(255, 215, 0, 1), 0 0 30px rgba(255, 215, 0, 0.8);
+            }
+        }
+
+        #winner-subtitle {
+            font-size: 24px;
+            color: #ffffff;
+            margin-bottom: 25px;
+        }
+
+        #winner-rankings {
+            text-align: left;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .ranking-item {
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid #666;
+            color: #ffffff;
+            font-size: 18px;
+        }
+
+        .ranking-item.winner {
+            background: rgba(255, 215, 0, 0.2);
+            border-left-color: #ffd700;
+            font-weight: bold;
+        }
+
+        .ranking-position {
+            display: inline-block;
+            width: 30px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        #round-history-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .round-entry {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+
+        .round-entry h3 {
+            margin: 0 0 10px 0;
+            color: #667eea;
+            font-size: 18px;
+        }
+
+        .community-cards {
+            margin: 10px 0;
+            padding: 10px;
+            background: #e8f4f8;
+            border-radius: 6px;
+        }
+
+        .community-cards h4 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .player-hand {
+            margin: 8px 0;
+            padding: 8px;
+            background: white;
+            border-left: 3px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .player-hand.winner {
+            border-left-color: #ffd700;
+            background: #fffef0;
+        }
+
+        .player-hand .player-name {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .player-hand .hand-description {
+            color: #666;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .cards {
+            display: flex;
+            gap: 4px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 44px;
+            padding: 4px 6px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .card.red {
+            color: #e74c3c;
+        }
+
+        .card.black {
+            color: #2c3e50;
+        }
     </style>
 </head>
 <body>
@@ -283,6 +446,21 @@
                     <input type="text" id="chat-input" placeholder="Type a message..." required>
                     <button type="submit" id="send-button">Send</button>
                 </form>
+            </div>
+
+            <!-- Winner Announcement Panel -->
+            <div id="winner-panel" class="ui-panel" style="display: none;">
+                <div id="winner-content">
+                    <h1 id="winner-title"></h1>
+                    <p id="winner-subtitle"></p>
+                    <div id="winner-rankings"></div>
+                </div>
+            </div>
+
+            <!-- Round History Debug Panel -->
+            <div id="round-history-panel" class="ui-panel" style="display: none;">
+                <h2>Round History (Debug)</h2>
+                <div id="round-history-content"></div>
             </div>
         </div>
     </div>

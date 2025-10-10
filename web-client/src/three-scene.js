@@ -19,6 +19,13 @@ export class ThreeScene {
         this.controls = null;
         this.cards = [];
         this.dogPlayers = [];
+        this.playerChipStacks = []; // Chip stacks for each player
+        this.playerStackLabels = []; // Text labels for player stacks
+        this.playerBets = []; // Current bet chips in front of each player
+        this.playerBetLabels = []; // Labels for current bets
+        this.potChips = null; // Chips in the center pot
+        this.potLabel = null; // Text label for pot
+        this.winnerLabel = null; // Winner announcement label
         this.animationId = null;
 
         this.init();
@@ -226,53 +233,93 @@ export class ThreeScene {
         backWall.position.set(0, 5.5, -15);
         this.scene.add(backWall);
 
-        // Poker chips around table
-        for (let i = 0; i < 8; i++) {
-            const angle = (i / 8) * Math.PI * 2;
-            const radius = 7;
-            const chipStack = this.createChipStack(
-                Math.cos(angle) * radius,
-                0.2,
-                Math.sin(angle) * radius
-            );
-            this.scene.add(chipStack);
-        }
+        // Don't create decorative chips - we'll create player stacks dynamically
     }
 
-    createChipStack(x, y, z) {
+    createTextLabel(text, fontSize = 64) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+        ctx.roundRect(10, 10, canvas.width - 20, canvas.height - 20, 10);
+        ctx.fill();
+
+        // Border
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 4;
+        ctx.roundRect(10, 10, canvas.width - 20, canvas.height - 20, 10);
+        ctx.stroke();
+
+        // Text
+        ctx.font = `bold ${fontSize}px Arial`;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+        const sprite = new THREE.Sprite(material);
+        sprite.scale.set(2, 1, 1);
+
+        return sprite;
+    }
+
+    createChipStack(amount, x, y, z) {
         const group = new THREE.Group();
-        // Vibrant, saturated colors like adventure games
-        const colors = [
-            0xff0000, // Red
-            0x2222ff, // Blue
-            0xffff00, // Yellow
-            0x00ff00, // Green
-            0xff00ff  // Magenta
+
+        // Chip denominations with colors (standard casino colors)
+        const chipTypes = [
+            { value: 100, color: 0x000000, count: 0 }, // Black - $100
+            { value: 25, color: 0x00ff00, count: 0 },  // Green - $25
+            { value: 5, color: 0xff0000, count: 0 },   // Red - $5
+            { value: 1, color: 0xffffff, count: 0 }    // White - $1
         ];
 
-        const stackHeight = 3 + Math.floor(Math.random() * 3);
-        for (let i = 0; i < stackHeight; i++) {
-            const chipGeometry = new THREE.CylinderGeometry(0.4, 0.4, 0.12, 32);
-            const color = colors[Math.floor(Math.random() * colors.length)];
-            const chipMaterial = new THREE.MeshStandardMaterial({
-                color: color,
-                roughness: 0.4,
-                metalness: 0.3
-            });
-            const chip = new THREE.Mesh(chipGeometry, chipMaterial);
-            chip.position.y = i * 0.13;
-            chip.castShadow = true;
-            group.add(chip);
+        // Calculate chip breakdown
+        let remaining = amount;
+        for (const chipType of chipTypes) {
+            chipType.count = Math.floor(remaining / chipType.value);
+            remaining -= chipType.count * chipType.value;
+        }
 
-            // White edge detail
-            const edgeGeometry = new THREE.CylinderGeometry(0.42, 0.42, 0.03, 32);
-            const edgeMaterial = new THREE.MeshStandardMaterial({
-                color: 0xffffff,
-                roughness: 0.3
-            });
-            const edgeRing = new THREE.Mesh(edgeGeometry, edgeMaterial);
-            edgeRing.position.y = i * 0.13;
-            group.add(edgeRing);
+        // Create stacks (max 10 chips per stack)
+        let currentHeight = 0;
+        for (const chipType of chipTypes) {
+            for (let i = 0; i < chipType.count; i++) {
+                const chipGeometry = new THREE.CylinderGeometry(0.4, 0.4, 0.12, 32);
+                const chipMaterial = new THREE.MeshStandardMaterial({
+                    color: chipType.color,
+                    roughness: 0.4,
+                    metalness: 0.3
+                });
+                const chip = new THREE.Mesh(chipGeometry, chipMaterial);
+                chip.position.y = currentHeight * 0.13;
+                chip.castShadow = true;
+                group.add(chip);
+
+                // White edge detail (except for white chips)
+                if (chipType.color !== 0xffffff) {
+                    const edgeGeometry = new THREE.CylinderGeometry(0.42, 0.42, 0.03, 32);
+                    const edgeMaterial = new THREE.MeshStandardMaterial({
+                        color: 0xffffff,
+                        roughness: 0.3
+                    });
+                    const edgeRing = new THREE.Mesh(edgeGeometry, edgeMaterial);
+                    edgeRing.position.y = currentHeight * 0.13;
+                    group.add(edgeRing);
+                }
+
+                currentHeight++;
+
+                // Start new stack if too tall
+                if (currentHeight >= 10) {
+                    currentHeight = 0;
+                }
+            }
         }
 
         group.position.set(x, y, z);
@@ -831,6 +878,284 @@ export class ThreeScene {
         for (let i = 0; i < count; i++) {
             this.addDogPlayer(i);
         }
+    }
+
+    updatePlayerStack(playerIndex, stackSize) {
+        // Remove old stack if exists
+        if (this.playerChipStacks[playerIndex]) {
+            this.scene.remove(this.playerChipStacks[playerIndex]);
+        }
+        if (this.playerStackLabels[playerIndex]) {
+            this.scene.remove(this.playerStackLabels[playerIndex]);
+        }
+
+        // Skip if stack is 0 or less
+        if (stackSize <= 0) {
+            this.playerChipStacks[playerIndex] = null;
+            this.playerStackLabels[playerIndex] = null;
+            return;
+        }
+
+        // Get dog positions
+        const dogConfigs = [
+            { x: 0, z: -10 },      // Player
+            { x: 9, z: 0 },        // East
+            { x: 0, z: 10 },       // North
+            { x: -9, z: 0 },       // West
+            { x: 6.5, z: -6.5 },   // SE
+            { x: 6.5, z: 6.5 },    // NE
+            { x: -6.5, z: 6.5 },   // NW
+            { x: -6.5, z: -6.5 }   // SW
+        ];
+
+        if (playerIndex >= dogConfigs.length) return;
+
+        const config = dogConfigs[playerIndex];
+
+        // Position chips slightly to the side of the dog
+        const chipX = config.x + (config.x > 0 ? -1.5 : config.x < 0 ? 1.5 : 1.5);
+        const chipZ = config.z + (config.z > 0 ? -1.5 : config.z < 0 ? 1.5 : -1.5);
+
+        const chipStack = this.createChipStack(stackSize, chipX, 0.2, chipZ);
+        this.scene.add(chipStack);
+        this.playerChipStacks[playerIndex] = chipStack;
+
+        // Add text label above chips
+        const label = this.createTextLabel(`$${stackSize}`);
+        label.position.set(chipX, 2.5, chipZ);
+        this.scene.add(label);
+        this.playerStackLabels[playerIndex] = label;
+    }
+
+    updatePlayerBet(playerIndex, betAmount) {
+        // Remove old bet if exists
+        if (this.playerBets[playerIndex]) {
+            this.scene.remove(this.playerBets[playerIndex]);
+        }
+        if (this.playerBetLabels[playerIndex]) {
+            this.scene.remove(this.playerBetLabels[playerIndex]);
+        }
+
+        // Skip if bet is 0
+        if (betAmount <= 0) {
+            this.playerBets[playerIndex] = null;
+            this.playerBetLabels[playerIndex] = null;
+            return;
+        }
+
+        // Bet positions - closer to center than player stacks
+        const betConfigs = [
+            { x: 0, z: -4.5 },      // Player
+            { x: 4.5, z: 0 },       // East
+            { x: 0, z: 4.5 },       // North
+            { x: -4.5, z: 0 },      // West
+            { x: 3.2, z: -3.2 },    // SE
+            { x: 3.2, z: 3.2 },     // NE
+            { x: -3.2, z: 3.2 },    // NW
+            { x: -3.2, z: -3.2 }    // SW
+        ];
+
+        if (playerIndex >= betConfigs.length) return;
+
+        const config = betConfigs[playerIndex];
+
+        // Create bet chips on table
+        const betStack = this.createChipStack(betAmount, config.x, 0.2, config.z);
+        this.scene.add(betStack);
+        this.playerBets[playerIndex] = betStack;
+
+        // Add label
+        const label = this.createTextLabel(`$${betAmount}`, 48);
+        label.position.set(config.x, 1.5, config.z);
+        label.scale.set(1.5, 0.75, 1);
+        this.scene.add(label);
+        this.playerBetLabels[playerIndex] = label;
+    }
+
+    clearAllBets() {
+        // Clear all player bet chips and labels
+        this.playerBets.forEach(bet => {
+            if (bet) this.scene.remove(bet);
+        });
+        this.playerBetLabels.forEach(label => {
+            if (label) this.scene.remove(label);
+        });
+        this.playerBets = [];
+        this.playerBetLabels = [];
+    }
+
+    updatePot(potSize) {
+        // Remove old pot if exists
+        if (this.potChips) {
+            this.scene.remove(this.potChips);
+            this.potChips = null;
+        }
+        if (this.potLabel) {
+            this.scene.remove(this.potLabel);
+            this.potLabel = null;
+        }
+
+        // Skip if pot is 0
+        if (potSize <= 0) {
+            return;
+        }
+
+        // Create pot on the table (not floating)
+        const potStack = this.createChipStack(potSize, 0, 0.2, 0);
+        this.scene.add(potStack);
+        this.potChips = potStack;
+
+        // Add "POT: $X" label above chips
+        const label = this.createTextLabel(`POT: $${potSize}`, 56);
+        label.position.set(0, 2.5, 0);
+        label.scale.set(2.5, 1.25, 1);
+        this.scene.add(label);
+        this.potLabel = label;
+    }
+
+    revealAllCards(allPlayersCards) {
+        // allPlayersCards is an array of {playerIndex, cards}
+        // We'll replace existing face-down cards with face-up versions
+
+        // Save community cards
+        const communityCards = this.cards.filter(c => c.userData.isCommunityCard);
+
+        // Clear all non-community cards
+        this.cards = this.cards.filter(card => {
+            if (!card.userData.isCommunityCard) {
+                this.scene.remove(card);
+                return false;
+            }
+            return true;
+        });
+
+        // Deal all cards face-up
+        allPlayersCards.forEach(playerCards => {
+            const position = playerCards.playerIndex === 0 ? 'player' : `opponent${playerCards.playerIndex - 1}`;
+
+            if (playerCards.cards && playerCards.cards.length > 0) {
+                playerCards.cards.forEach((card, index) => {
+                    setTimeout(() => {
+                        this.dealCard(card, position, index);
+                    }, index * 100);
+                });
+            }
+        });
+    }
+
+    showWinner(winnerInfo) {
+        console.log('showWinner called with:', winnerInfo);
+        // Winner announcement is now handled by HTML panel in main.js
+        // This method is kept for compatibility but doesn't render in 3D anymore
+        return winnerInfo;
+    }
+
+    createWinnerLabel(text, fontSize, color) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+
+        // Background with gradient
+        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, 'rgba(0, 0, 0, 0.9)');
+        gradient.addColorStop(1, 'rgba(40, 40, 40, 0.9)');
+        ctx.fillStyle = gradient;
+        ctx.roundRect(10, 10, canvas.width - 20, canvas.height - 20, 15);
+        ctx.fill();
+
+        // Golden border
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 6;
+        ctx.roundRect(10, 10, canvas.width - 20, canvas.height - 20, 15);
+        ctx.stroke();
+
+        // Text with glow effect
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 20;
+        ctx.font = `bold ${fontSize}px Arial`;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        const material = new THREE.SpriteMaterial({
+            map: texture,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false
+        });
+        const sprite = new THREE.Sprite(material);
+
+        return sprite;
+    }
+
+    createRankingLabel(text, fontSize, color, isWinner) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 96;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = isWinner ? 'rgba(255, 215, 0, 0.3)' : 'rgba(0, 0, 0, 0.7)';
+        ctx.roundRect(10, 10, canvas.width - 20, canvas.height - 20, 10);
+        ctx.fill();
+
+        // Border
+        ctx.strokeStyle = isWinner ? '#ffd700' : '#666666';
+        ctx.lineWidth = isWinner ? 4 : 2;
+        ctx.roundRect(10, 10, canvas.width - 20, canvas.height - 20, 10);
+        ctx.stroke();
+
+        // Text
+        ctx.font = `${isWinner ? 'bold' : ''} ${fontSize}px Arial`;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        if (isWinner) {
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 15;
+        }
+
+        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        const material = new THREE.SpriteMaterial({
+            map: texture,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false
+        });
+        const sprite = new THREE.Sprite(material);
+
+        return sprite;
+    }
+
+    updateGameState(playerViewOfGame) {
+        if (!playerViewOfGame) return;
+
+        // Update player's stack (index 0 is always the player)
+        this.updatePlayerStack(0, playerViewOfGame.stackSize);
+
+        // Update player's current bet
+        if (playerViewOfGame.currentBet !== undefined) {
+            this.updatePlayerBet(0, playerViewOfGame.currentBet);
+        }
+
+        // Update other players' stacks and bets
+        if (playerViewOfGame.otherPlayers) {
+            playerViewOfGame.otherPlayers.forEach((player, index) => {
+                this.updatePlayerStack(index + 1, player.stackSize);
+                if (player.currentBet !== undefined) {
+                    this.updatePlayerBet(index + 1, player.currentBet);
+                }
+            });
+        }
+
+        // Update pot
+        this.updatePot(playerViewOfGame.potSize);
     }
 
     destroy() {

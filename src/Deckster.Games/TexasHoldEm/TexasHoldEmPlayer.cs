@@ -25,7 +25,20 @@ public class TexasHoldEmPlayer
     public bool HasChecked { get; private set; }
     public bool IsEliminated { get; private set; }
 
-    public int HandScore() => new TexasHoldEmHandRating().HandRating(Cards);
+    public int HandScore(List<Card> communityCards)
+    {
+        var allCards = Cards.Concat(communityCards).ToList();
+        Console.WriteLine($"HandScore for {Name}: Hole cards={Cards.Count}, Community cards={communityCards.Count}, Total={allCards.Count}");
+        var score = new TexasHoldEmHandRating().HandRating(allCards);
+        Console.WriteLine($"  Score: {score}");
+        return score;
+    }
+
+    public string HandDescription(List<Card> communityCards)
+    {
+        var allCards = Cards.Concat(communityCards).ToList();
+        return new TexasHoldEmHandRating().GetHandDescription(allCards);
+    }
 
     public void Check()
     {

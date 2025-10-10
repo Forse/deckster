@@ -13,6 +13,10 @@ class DecksterApp {
         this.gameType = null;
         this.playerCount = 1;
         this.gameStarted = false;
+        this.lastPlayerView = null; // Track last player view for mapping player IDs
+        this.roundHistory = []; // Track round history for debug view
+        this.roundNumber = 0;
+        this.currentCommunityCards = []; // Track community cards for current round
 
         this.elements = {
             loginPanel: document.getElementById('login-panel'),
@@ -223,6 +227,10 @@ class DecksterApp {
             case 'TexasHoldEm.PlayerCalledNotification':
             case 'TexasHoldEm.PlayerFoldedNotification':
                 console.log('Player action:', notification);
+                // Update chip stacks after player actions
+                if (notification.playerViewOfGame) {
+                    this.updateGameView(notification.playerViewOfGame);
+                }
                 break;
 
             case 'TexasHoldEm.RoundEndedNotification':
@@ -294,6 +302,14 @@ class DecksterApp {
     handleNewRound(notification) {
         console.log('New round started!', notification);
         const view = notification.playerViewOfGame;
+
+        // Reset community cards for new round
+        this.currentCommunityCards = [];
+        this.roundNumber++;
+
+        // Clear bet chips from previous round
+        this.scene.clearAllBets();
+
         this.updateGameView(view);
 
         // Deal cards animation
@@ -307,17 +323,291 @@ class DecksterApp {
 
         const view = notification.playerViewOfGame;
         this.updateGameView(view);
+
+        // Update button availability based on betting situation
+        this.updateActionButtons(view);
+    }
+
+    updateActionButtons(view) {
+        // Calculate if there's a bet to call
+        const maxBet = view.otherPlayers && view.otherPlayers.length > 0
+            ? Math.max(...view.otherPlayers.map(p => p.currentBet))
+            : 0;
+        const currentBet = view.currentBet || 0;
+        const needsToCall = maxBet > currentBet;
+
+        // Disable CHECK if there's a bet to call
+        this.elements.checkButton.disabled = needsToCall;
+
+        // Update button text and styling
+        if (needsToCall) {
+            const callAmount = maxBet - currentBet;
+            this.elements.callButton.textContent = `Call $${callAmount}`;
+            this.elements.checkButton.style.opacity = '0.5';
+        } else {
+            this.elements.callButton.textContent = 'Call';
+            this.elements.checkButton.style.opacity = '1';
+        }
     }
 
     handleNewCardsRevealed(notification) {
         console.log('New cards revealed:', notification);
+
+        // Track community cards for debug view
+        this.currentCommunityCards.push(...notification.cards);
+
+        // Clear bets from previous betting round (bets go into pot)
+        this.scene.clearAllBets();
+
         // Show community cards on table
         this.scene.revealCommunityCards(notification.cards);
+
+        // Update chip stacks/pot if included
+        if (notification.playerViewOfGame) {
+            this.updateGameView(notification.playerViewOfGame);
+        }
     }
 
     handleRoundEnded(notification) {
         console.log('Round ended:', notification);
+
+        // DEBUG: Log all player hands with scores
+        if (notification.allPlayerHands) {
+            console.log('=== HAND SCORES DEBUG ===');
+            notification.allPlayerHands.forEach(hand => {
+                console.log(`${hand.playerName}: ${hand.handDescription} (Score: ${hand.handRank})`);
+                console.log('  Cards:', hand.cards);
+            });
+            console.log('========================');
+        }
+
         this.elements.pokerActions.style.display = 'none';
+
+        // Clear all current bets (they've been added to pot)
+        this.scene.clearAllBets();
+
+        // Build a mapping of playerId to display index
+        const playerIdToIndex = new Map();
+        if (this.gameClient) {
+            playerIdToIndex.set(this.gameClient.playerData.id, 0);
+        }
+
+        // Map other players based on the current game state
+        // We need to find the last known playerViewOfGame to get the order
+        if (this.lastPlayerView && this.lastPlayerView.otherPlayers) {
+            this.lastPlayerView.otherPlayers.forEach((player, idx) => {
+                playerIdToIndex.set(player.playerId, idx + 1);
+            });
+        }
+
+        // Reveal all players' cards
+        if (notification.allPlayerHands && notification.allPlayerHands.length > 0) {
+            const allCards = [];
+
+            notification.allPlayerHands.forEach(playerHand => {
+                const playerIndex = playerIdToIndex.get(playerHand.playerId) ?? 0;
+                allCards.push({
+                    playerIndex: playerIndex,
+                    cards: playerHand.cards
+                });
+            });
+
+            console.log('Revealing all cards:', allCards);
+            this.scene.revealAllCards(allCards);
+        }
+
+        // Show winner announcement with all player hands
+        const winnerName = notification.winnerName || 'Player';
+        const handDescription = notification.handDescription || '';
+        const winnings = notification.winnings || 0;
+
+        // Sort players by hand rank (highest first) and filter out folded players for display
+        const activePlayers = (notification.allPlayerHands || [])
+            .filter(h => !h.hasFolded)
+            .sort((a, b) => b.handRank - a.handRank);
+
+        console.log('Showing winner panel:', {
+            winnerName,
+            winnerId: notification.winnerId,
+            handDescription,
+            winnings,
+            allPlayerHands: activePlayers
+        });
+
+        this.showWinnerPanel({
+            winnerName: winnerName,
+            winnerId: notification.winnerId,
+            handDescription: handDescription,
+            winnings: winnings,
+            allPlayerHands: activePlayers
+        });
+
+        // Add round to history
+        this.addRoundToHistory({
+            roundNumber: this.roundNumber,
+            communityCards: [...this.currentCommunityCards],
+            allPlayerHands: notification.allPlayerHands || [],
+            winnerId: notification.winnerId,
+            winnerName: winnerName
+        });
+    }
+
+    showWinnerPanel(winnerInfo) {
+        const panel = document.getElementById('winner-panel');
+        const title = document.getElementById('winner-title');
+        const subtitle = document.getElementById('winner-subtitle');
+        const rankings = document.getElementById('winner-rankings');
+
+        // Check if this is a split pot (multiple winners with same score)
+        const isSplitPot = winnerInfo.winnerName.includes('&');
+
+        // Set winner title and subtitle
+        if (isSplitPot) {
+            title.textContent = `SPLIT POT!`;
+            subtitle.textContent = `${winnerInfo.winnerName} tie with ${winnerInfo.handDescription} - $${winnerInfo.winnings} each`;
+        } else {
+            title.textContent = `${winnerInfo.winnerName} WINS!`;
+            subtitle.textContent = `${winnerInfo.handDescription} - $${winnerInfo.winnings}`;
+        }
+
+        // Clear and populate rankings
+        rankings.innerHTML = '';
+        if (winnerInfo.allPlayerHands && winnerInfo.allPlayerHands.length > 0) {
+            // Find the highest score to identify all winners
+            const highestScore = Math.max(...winnerInfo.allPlayerHands.map(h => h.handRank));
+
+            winnerInfo.allPlayerHands.forEach((hand, index) => {
+                const isWinner = hand.handRank === highestScore;
+                const rankingDiv = document.createElement('div');
+                rankingDiv.className = 'ranking-item' + (isWinner ? ' winner' : '');
+
+                const position = document.createElement('span');
+                position.className = 'ranking-position';
+                position.textContent = `${index + 1}.`;
+
+                const info = document.createElement('span');
+                info.textContent = ` ${hand.playerName}: ${hand.handDescription} (Score: ${hand.handRank})`;
+
+                rankingDiv.appendChild(position);
+                rankingDiv.appendChild(info);
+                rankings.appendChild(rankingDiv);
+            });
+        }
+
+        // Show the panel
+        panel.style.display = 'block';
+
+        // Auto-hide after 8 seconds
+        setTimeout(() => {
+            panel.style.display = 'none';
+        }, 8000);
+    }
+
+    addRoundToHistory(roundData) {
+        this.roundHistory.push(roundData);
+        this.updateRoundHistoryDisplay();
+
+        // Show the round history panel for Texas Hold'em
+        if (this.gameType === 'texasholdem') {
+            document.getElementById('round-history-panel').style.display = 'block';
+        }
+    }
+
+    updateRoundHistoryDisplay() {
+        const content = document.getElementById('round-history-content');
+        content.innerHTML = '';
+
+        // Display rounds in reverse order (most recent first)
+        const reversedHistory = [...this.roundHistory].reverse();
+
+        reversedHistory.forEach(round => {
+            const roundEntry = document.createElement('div');
+            roundEntry.className = 'round-entry';
+
+            // Round header
+            const header = document.createElement('h3');
+            header.textContent = `Round ${round.roundNumber} - Winner: ${round.winnerName}`;
+            roundEntry.appendChild(header);
+
+            // Community cards
+            const communitySection = document.createElement('div');
+            communitySection.className = 'community-cards';
+            const communityHeader = document.createElement('h4');
+            communityHeader.textContent = 'Community Cards:';
+            communitySection.appendChild(communityHeader);
+            const communityCardsDiv = this.createCardsDisplay(round.communityCards);
+            communitySection.appendChild(communityCardsDiv);
+            roundEntry.appendChild(communitySection);
+
+            // Player hands
+            round.allPlayerHands.forEach(playerHand => {
+                const isWinner = playerHand.playerId === round.winnerId;
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'player-hand' + (isWinner ? ' winner' : '');
+
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'player-name';
+                nameDiv.textContent = playerHand.playerName + (playerHand.hasFolded ? ' (Folded)' : '');
+                playerDiv.appendChild(nameDiv);
+
+                if (!playerHand.hasFolded) {
+                    const handDesc = document.createElement('div');
+                    handDesc.className = 'hand-description';
+                    handDesc.textContent = playerHand.handDescription;
+                    playerDiv.appendChild(handDesc);
+
+                    const cardsDiv = this.createCardsDisplay(playerHand.cards);
+                    playerDiv.appendChild(cardsDiv);
+                }
+
+                roundEntry.appendChild(playerDiv);
+            });
+
+            content.appendChild(roundEntry);
+        });
+    }
+
+    createCardsDisplay(cards) {
+        const cardsDiv = document.createElement('div');
+        cardsDiv.className = 'cards';
+
+        if (!cards || cards.length === 0) {
+            cardsDiv.textContent = 'No cards';
+            return cardsDiv;
+        }
+
+        cards.forEach(card => {
+            const cardSpan = document.createElement('span');
+            cardSpan.className = 'card';
+
+            // Determine color based on suit
+            const redSuits = ['Hearts', 'Diamonds'];
+            if (redSuits.includes(card.suit)) {
+                cardSpan.classList.add('red');
+            } else {
+                cardSpan.classList.add('black');
+            }
+
+            // Format rank
+            const rankMap = {
+                1: 'A', 11: 'J', 12: 'Q', 13: 'K'
+            };
+            const displayRank = rankMap[card.rank] || card.rank;
+
+            // Format suit symbol
+            const suitSymbols = {
+                'Hearts': '♥',
+                'Diamonds': '♦',
+                'Clubs': '♣',
+                'Spades': '♠'
+            };
+            const suitSymbol = suitSymbols[card.suit] || card.suit;
+
+            cardSpan.textContent = `${displayRank}${suitSymbol}`;
+            cardsDiv.appendChild(cardSpan);
+        });
+
+        return cardsDiv;
     }
 
     handleGameEnded(notification) {
@@ -329,6 +619,9 @@ class DecksterApp {
 
     updateGameView(view) {
         if (!view) return;
+
+        // Store for later use in round ended
+        this.lastPlayerView = view;
 
         this.elements.stackSize.textContent = view.stackSize || 0;
         this.elements.potSize.textContent = view.potSize || 0;
@@ -342,6 +635,9 @@ class DecksterApp {
             // Update dogs in scene
             this.scene.setPlayerCount(this.playerCount);
         }
+
+        // Update chip stacks and pot in 3D scene
+        this.scene.updateGameState(view);
 
         // Update start button
         if (!this.gameStarted) {

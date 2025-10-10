@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Deckster.Client.Logging;
 using Deckster.Core.Serialization;
+using Deckster.Server.AI;
 using Deckster.Server.Authentication;
 using Deckster.Server.Configuration;
 using Deckster.Server.ContentNegotiation.Html;
@@ -65,6 +66,11 @@ public static class Startup
         services.AddDataProtection(o =>
         {
         });
+
+        // Register Ollama service for LLM-powered bots
+        services.AddHttpClient("Ollama");
+        services.AddSingleton<IOllamaService, OllamaService>();
+        logger.LogInformation("Ollama service registered (default: http://localhost:11434)");
 
         services.AddDeckster();
 
