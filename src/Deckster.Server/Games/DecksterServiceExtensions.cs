@@ -1,6 +1,4 @@
-using Deckster.Server.Games.Bullshit;
-using Deckster.Server.Games.TexasHoldEm;
-using Deckster.Server.Games.Yaniv;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Deckster.Server.Games;
 
@@ -8,10 +6,7 @@ public static class DecksterServiceExtensions
 {
     public static IServiceCollection AddDeckster(this IServiceCollection services)
     {
-        services.AddSingleton<BullshitGameHost>();
         services.AddSingleton<GameHostRegistry>();
-        services.AddTransient<TexasHoldEmGameHost>();
-        services.AddTransient<YanivGameHost>();
         return services;
     }
 }

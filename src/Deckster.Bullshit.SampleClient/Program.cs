@@ -1,6 +1,7 @@
 ﻿using Deckster.Client;
 using Deckster.Client.Games.Bullshit;
 using Deckster.Client.Logging;
+using Deckster.Modules.Bullshit.Bots;
 using Microsoft.Extensions.Logging;
 
 namespace Deckster.Bullshit.SampleClient;
@@ -11,7 +12,7 @@ class Program
     {
         try
         {
-            var logger = Log.Factory.CreateLogger("CrazyEights");
+            var logger = Log.Factory.CreateLogger("Bullshit");
             const string gameName = "my-game";
             using var cts = new CancellationTokenSource();
             Console.CancelKeyPress += (s, e) =>

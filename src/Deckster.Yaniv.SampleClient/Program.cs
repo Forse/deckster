@@ -1,6 +1,7 @@
 ﻿using Deckster.Client;
 using Deckster.Client.Games.Yaniv;
 using Deckster.Client.Logging;
+using Deckster.Modules.Yaniv.Bots;
 using Microsoft.Extensions.Logging;
 
 namespace Deckster.Yaniv.SampleClient;

@@ -1,7 +1,7 @@
 using Deckster.Core.Serialization;
 using Deckster.Games.Yaniv;
+using Deckster.Modules.Yaniv;
 using Deckster.Server.Data;
-using Deckster.Server.Games.Yaniv;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 

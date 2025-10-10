@@ -11,11 +11,13 @@
 
 ## 2. Port Remaining Built-In Games (Repeatable Pattern)
 For each game (Bullshit, ChatRoom, CrazyEights, Gabong, Idiot, TexasHoldEm, Yaniv):
+- [x] Bullshit migrated to module project with module-hosted bot and configuration updates.
 - [x] ChatRoom migrated to module project, server wiring removed, sample trimmed.
 - [x] CrazyEights migrated to module project with module-hosted bot and configuration updates.
 - [x] Gabong migrated to module project with bot relocation and configuration updates.
 - [x] Idiot migrated to module project with bot/state relocation and configuration updates.
-- [ ] Remaining games: create module project(s), move hosts/projections/controllers/bots, adjust samples, register assemblies, and smoke-test dynamic loading.
+- [x] TexasHoldEm migrated to module project with bot relocation and configuration updates.
+- [x] Yaniv migrated to module project with bot/helper relocation and configuration updates.
 
 ## 3. Client & Shared Surface Area
 - [ ] Split generated client code per game into module-friendly locations (adjust `Deckster.CodeGenerator`).

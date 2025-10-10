@@ -51,7 +51,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.CrazyEight
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.Gabong", "Deckster.Modules.Gabong\Deckster.Modules.Gabong.csproj", "{D6BF9A41-857D-4BF8-9D23-6B9880BEAF0C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.Bullshit", "Deckster.Modules.Bullshit\Deckster.Modules.Bullshit.csproj", "{5DB4B04B-CF0C-4F2B-9D0C-0E8B63C3E4C7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.TexasHoldEm", "Deckster.Modules.TexasHoldEm\Deckster.Modules.TexasHoldEm.csproj", "{A0B7C7E1-0C9B-4C58-BA3F-06B2460A1A3C}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.Idiot", "Deckster.Modules.Idiot\Deckster.Modules.Idiot.csproj", "{C99C1B1C-5D42-4B71-9DA8-5A18950F65A8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.Yaniv", "Deckster.Modules.Yaniv\Deckster.Modules.Yaniv.csproj", "{9C9C7FB1-BE49-4D7D-BA02-DE4A96B61950}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -131,6 +137,18 @@ Global
 		{8FC45E8E-906F-4EE5-B2E4-6D83373C8D19}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8FC45E8E-906F-4EE5-B2E4-6D83373C8D19}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8FC45E8E-906F-4EE5-B2E4-6D83373C8D19}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5DB4B04B-CF0C-4F2B-9D0C-0E8B63C3E4C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5DB4B04B-CF0C-4F2B-9D0C-0E8B63C3E4C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5DB4B04B-CF0C-4F2B-9D0C-0E8B63C3E4C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5DB4B04B-CF0C-4F2B-9D0C-0E8B63C3E4C7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A0B7C7E1-0C9B-4C58-BA3F-06B2460A1A3C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A0B7C7E1-0C9B-4C58-BA3F-06B2460A1A3C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A0B7C7E1-0C9B-4C58-BA3F-06B2460A1A3C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A0B7C7E1-0C9B-4C58-BA3F-06B2460A1A3C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9C9C7FB1-BE49-4D7D-BA02-DE4A96B61950}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9C9C7FB1-BE49-4D7D-BA02-DE4A96B61950}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9C9C7FB1-BE49-4D7D-BA02-DE4A96B61950}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9C9C7FB1-BE49-4D7D-BA02-DE4A96B61950}.Release|Any CPU.Build.0 = Release|Any CPU
 		{D6BF9A41-857D-4BF8-9D23-6B9880BEAF0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{D6BF9A41-857D-4BF8-9D23-6B9880BEAF0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D6BF9A41-857D-4BF8-9D23-6B9880BEAF0C}.Release|Any CPU.ActiveCfg = Release|Any CPU

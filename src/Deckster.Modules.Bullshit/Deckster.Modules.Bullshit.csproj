@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Deckster.Client/Deckster.Client.csproj" />
+    <ProjectReference Include="../Deckster.Core/Deckster.Core.csproj" />
+    <ProjectReference Include="../Deckster.Games/Deckster.Games.csproj" />
+    <ProjectReference Include="../Deckster.Server/Deckster.Server.csproj" />
+  </ItemGroup>
+
+</Project>

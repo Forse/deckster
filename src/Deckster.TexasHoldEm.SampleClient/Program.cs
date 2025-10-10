@@ -1,6 +1,7 @@
 ﻿using Deckster.Client.Logging;
 using Deckster.Client;
 using Deckster.Client.Games.TexasHoldEm;
+using Deckster.Modules.TexasHoldEm.Bots;
 using Microsoft.Extensions.Logging;
 
 namespace Deckster.TexasHoldEm.SampleClient;
