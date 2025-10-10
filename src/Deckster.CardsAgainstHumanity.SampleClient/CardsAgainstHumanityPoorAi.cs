@@ -10,6 +10,7 @@ public class CardsAgainstHumanityPoorAi
 {
     private readonly ILogger _logger;
     private readonly TaskCompletionSource _tcs = new();
+    private readonly IAiJudgeService _aiJudgeService;
 
     private readonly CardsAgainstHumanityClient _client;
 
@@ -20,6 +21,11 @@ public class CardsAgainstHumanityPoorAi
     {
         _client = client;
         _logger = Log.Factory.CreateLogger(client.PlayerData.Name);
+        var openAiApiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
+        _aiJudgeService = string.IsNullOrWhiteSpace(openAiApiKey)
+            ? new RandomJudgeService()
+            : new OpenAiJudgeService(openAiApiKey, _logger);
+        
         client.GameStarted += GameStarted;
         client.GameEnded += GameEnded;
         client.RoundStarted += RoundStarted;
@@ -44,10 +50,16 @@ public class CardsAgainstHumanityPoorAi
             }
             
             _logger.LogInformation("Round started.\nCzar: {name}\nBlack card: '{phrase}'", GetName(notification.CzarPlayerId), notification.BlackCard.Text);
-            var cards = _whiteCards.KnuthShuffle().Take(notification.BlackCard.BlankCount).ToArray();
-            _whiteCards.RemoveAll(cards);
-            _logger.LogInformation("Playing phrase '{phrase}'", notification.BlackCard.FormatText(cards.ToList()));
-            var response = await _client.PlayWhiteCardsAsync(cards);
+            
+            // Use AI to select the best cards
+            var selectedCards = await _aiJudgeService.SelectBestWhiteCardsAsync(
+                notification.BlackCard, 
+                _whiteCards, 
+                notification.BlackCard.BlankCount);
+            
+            _whiteCards.RemoveAll(selectedCards);
+            _logger.LogInformation("Playing phrase '{phrase}'", notification.BlackCard.FormatText(selectedCards.ToList()));
+            var response = await _client.PlayWhiteCardsAsync(selectedCards.ToArray());
             if (response.HasError)
             {
                 _logger.LogError("Error playing white cards: {error}", response.Error);
@@ -65,10 +77,18 @@ public class CardsAgainstHumanityPoorAi
     {
         try
         {
-            var funniestIndex = new Random().Next(0, notification.WhiteCards.Count);
+            // Use AI to pick the funniest combination
+            var funniestIndex = await _aiJudgeService.PickFunniestCombinationAsync(
+                notification.BlackCard, 
+                notification.WhiteCards);
+            
             var funniestCards = notification.WhiteCards[funniestIndex];
-            var alternatives = notification.WhiteCards.Select(c => $"- {notification.BlackCard.FormatText(c.ToList())}");
-            _logger.LogInformation("Picking the funniest cards:\nAlternatives:\n{alternatives}\nFunniest:\n{funniest}", string.Join('\n', alternatives), notification.BlackCard.FormatText(funniestCards.ToList()));
+            var alternatives = notification.WhiteCards.Select((c, i) => $"- [{i}] {notification.BlackCard.FormatText(c.ToList())}");
+            _logger.LogInformation("Picking the funniest cards:\nAlternatives:\n{alternatives}\nFunniest (index {index}):\n{funniest}", 
+                string.Join('\n', alternatives), 
+                funniestIndex,
+                notification.BlackCard.FormatText(funniestCards.ToList()));
+            
             var response = await _client.PickFunniestCardsAsync(funniestCards);
             if (response.HasError)
             {
