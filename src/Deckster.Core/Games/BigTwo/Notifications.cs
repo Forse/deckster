@@ -19,7 +19,6 @@ public class AllOtherPlayersPassedNotification : DecksterNotification;
 public class GameStartedNotification : DecksterNotification
 {
     public Guid GameId { get; init; }
-    public PlayerViewOfGame PlayerViewOfGame { get; init; } = new();
 }
 
 public class GameEndedNotification : DecksterNotification
