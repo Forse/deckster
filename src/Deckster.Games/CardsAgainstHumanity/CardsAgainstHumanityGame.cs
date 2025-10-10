@@ -213,7 +213,7 @@ public class CardsAgainstHumanityGame : GameObject
     {
         return new PlayerViewOfGame
         {
-            WhiteCards = player.WhiteCards,
+            WhiteCards = player.WhiteCards.ToArray()
         };
     }
 }

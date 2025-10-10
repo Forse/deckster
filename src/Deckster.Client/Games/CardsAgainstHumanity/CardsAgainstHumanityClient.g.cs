@@ -102,7 +102,7 @@ public static class CardsAgainstHumanityClientConveniences
     /// <summary>
     /// throws exception on error
     /// </summary>
-    public static async Task<List`1> PlayWhiteCardsOrThrowAsync(this CardsAgainstHumanityClient self, WhiteCard[] whiteCards, CancellationToken cancellationToken = default)
+    public static async Task<WhiteCard[]> PlayWhiteCardsOrThrowAsync(this CardsAgainstHumanityClient self, WhiteCard[] whiteCards, CancellationToken cancellationToken = default)
     {
         var request = new PlayWhiteCardsRequest{ WhiteCards = whiteCards };
         var response = await self.SendAsync<PlayerViewOfGame>(request, true, cancellationToken);

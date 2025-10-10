@@ -4,5 +4,5 @@ namespace Deckster.Core.Games.CardsAgainstHumanity;
 
 public class PlayerViewOfGame : DecksterResponse
 {
-    public List<WhiteCard> WhiteCards { get; init; } = [];
+    public WhiteCard[] WhiteCards { get; init; } = [];
 }
