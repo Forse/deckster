@@ -90,7 +90,30 @@ fun main() = application {
             }
 
             composable("bigtwolobby") {
-
+                val gameRoomVm = viewModel(
+                    modelClass = GamesLobbyViewModel::class,
+                    factory = GamesLobbyViewModel.Factory("bigtwo", appState.loggedInDecksterServer!!)
+                )
+                GamesLobby(gameRoomVm,
+                    onEnterGameName = { gameName ->
+                        appState.doSpectate = false
+                        navController.navigate(
+                            "bigtwo/$gameName/false"
+                        )
+                    },
+                    onBotGameName = { gameName ->
+                        appState.doSpectate = false
+                        navController.navigate(
+                            "bigtwo/$gameName/true"
+                        )
+                    },
+                    onSpectateGameName = { gameName ->
+                        appState.doSpectate = true
+                        navController.navigate(
+                            "bigtwo/${gameName}/false"
+                        )
+                    },
+                    onBackpressed = navController::popBackStack)
             }
 
             composable("crazyeightLobby") {
@@ -120,6 +143,12 @@ fun main() = application {
                         )
                     },
                     onBackpressed = navController::popBackStack)
+            }
+
+            composable("bigtwo/{gameName}/{asBot}") { backsack ->
+                val gameId = backsack.arguments?.getString("gameName")!!
+                val asBot = backsack.arguments?.getString("asBot") == "true"
+
             }
 
             composable("crazyeight/{gameName}/{asBot}") { backstack ->
