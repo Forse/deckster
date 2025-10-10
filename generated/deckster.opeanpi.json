@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.1",
+  "openapi": "3.0.4",
   "info": {
     "title": "Deckster",
     "description": "Deckster",
@@ -91,6 +91,21 @@
             "Idiot.GameStartedNotification": "#/components/schemas/Idiot.GameStartedNotification",
             "Idiot.GameEndedNotification": "#/components/schemas/Idiot.GameEndedNotification",
             "Idiot.ItsTimeToSwapCardsNotification": "#/components/schemas/Idiot.ItsTimeToSwapCardsNotification",
+            "Hearts.PassCardsRequest": "#/components/schemas/Hearts.PassCardsRequest",
+            "Hearts.PlayCardRequest": "#/components/schemas/Hearts.PlayCardRequest",
+            "Hearts.PassCardsResponse": "#/components/schemas/Hearts.PassCardsResponse",
+            "Hearts.GameStartedNotification": "#/components/schemas/Hearts.GameStartedNotification",
+            "Hearts.PlayerViewOfGame": "#/components/schemas/Hearts.PlayerViewOfGame",
+            "Hearts.PassingPhaseStartedNotification": "#/components/schemas/Hearts.PassingPhaseStartedNotification",
+            "Hearts.AllPlayersPassedNotification": "#/components/schemas/Hearts.AllPlayersPassedNotification",
+            "Hearts.PlayerPassedCardsNotification": "#/components/schemas/Hearts.PlayerPassedCardsNotification",
+            "Hearts.ItsYourTurnNotification": "#/components/schemas/Hearts.ItsYourTurnNotification",
+            "Hearts.ItsPlayersTurnNotification": "#/components/schemas/Hearts.ItsPlayersTurnNotification",
+            "Hearts.PlayerPlayedCardNotification": "#/components/schemas/Hearts.PlayerPlayedCardNotification",
+            "Hearts.TrickCompletedNotification": "#/components/schemas/Hearts.TrickCompletedNotification",
+            "Hearts.RoundEndedNotification": "#/components/schemas/Hearts.RoundEndedNotification",
+            "Hearts.GameEndedNotification": "#/components/schemas/Hearts.GameEndedNotification",
+            "Hearts.HeartsAreBrokenNotification": "#/components/schemas/Hearts.HeartsAreBrokenNotification",
             "Gabong.PenalizePlayerForTakingTooLongRequest": "#/components/schemas/Gabong.PenalizePlayerForTakingTooLongRequest",
             "Gabong.PenalizePlayerForTooManyCardsRequest": "#/components/schemas/Gabong.PenalizePlayerForTooManyCardsRequest",
             "Gabong.ActionResponse": "#/components/schemas/Gabong.ActionResponse",
@@ -191,6 +206,8 @@
             "Idiot.DrawCardsRequest": "#/components/schemas/Idiot.DrawCardsRequest",
             "Idiot.PullInDiscardPileRequest": "#/components/schemas/Idiot.PullInDiscardPileRequest",
             "Idiot.PutChanceCardRequest": "#/components/schemas/Idiot.PutChanceCardRequest",
+            "Hearts.PassCardsRequest": "#/components/schemas/Hearts.PassCardsRequest",
+            "Hearts.PlayCardRequest": "#/components/schemas/Hearts.PlayCardRequest",
             "Gabong.PenalizePlayerForTakingTooLongRequest": "#/components/schemas/Gabong.PenalizePlayerForTakingTooLongRequest",
             "Gabong.PenalizePlayerForTooManyCardsRequest": "#/components/schemas/Gabong.PenalizePlayerForTooManyCardsRequest",
             "CrazyEights.PutCardRequest": "#/components/schemas/CrazyEights.PutCardRequest",
@@ -264,6 +281,17 @@
             "Idiot.GameStartedNotification": "#/components/schemas/Idiot.GameStartedNotification",
             "Idiot.GameEndedNotification": "#/components/schemas/Idiot.GameEndedNotification",
             "Idiot.ItsTimeToSwapCardsNotification": "#/components/schemas/Idiot.ItsTimeToSwapCardsNotification",
+            "Hearts.GameStartedNotification": "#/components/schemas/Hearts.GameStartedNotification",
+            "Hearts.PassingPhaseStartedNotification": "#/components/schemas/Hearts.PassingPhaseStartedNotification",
+            "Hearts.AllPlayersPassedNotification": "#/components/schemas/Hearts.AllPlayersPassedNotification",
+            "Hearts.PlayerPassedCardsNotification": "#/components/schemas/Hearts.PlayerPassedCardsNotification",
+            "Hearts.ItsYourTurnNotification": "#/components/schemas/Hearts.ItsYourTurnNotification",
+            "Hearts.ItsPlayersTurnNotification": "#/components/schemas/Hearts.ItsPlayersTurnNotification",
+            "Hearts.PlayerPlayedCardNotification": "#/components/schemas/Hearts.PlayerPlayedCardNotification",
+            "Hearts.TrickCompletedNotification": "#/components/schemas/Hearts.TrickCompletedNotification",
+            "Hearts.RoundEndedNotification": "#/components/schemas/Hearts.RoundEndedNotification",
+            "Hearts.GameEndedNotification": "#/components/schemas/Hearts.GameEndedNotification",
+            "Hearts.HeartsAreBrokenNotification": "#/components/schemas/Hearts.HeartsAreBrokenNotification",
             "CrazyEights.PlayerPutCardNotification": "#/components/schemas/CrazyEights.PlayerPutCardNotification",
             "CrazyEights.PlayerPutEightNotification": "#/components/schemas/CrazyEights.PlayerPutEightNotification",
             "CrazyEights.PlayerDrewCardNotification": "#/components/schemas/CrazyEights.PlayerDrewCardNotification",
@@ -328,6 +356,8 @@
             "Idiot.PullInResponse": "#/components/schemas/Idiot.PullInResponse",
             "Idiot.DrawCardsResponse": "#/components/schemas/Idiot.DrawCardsResponse",
             "Idiot.PutBlindCardResponse": "#/components/schemas/Idiot.PutBlindCardResponse",
+            "Hearts.PassCardsResponse": "#/components/schemas/Hearts.PassCardsResponse",
+            "Hearts.PlayerViewOfGame": "#/components/schemas/Hearts.PlayerViewOfGame",
             "Gabong.ActionResponse": "#/components/schemas/Gabong.ActionResponse",
             "CrazyEights.CardResponse": "#/components/schemas/CrazyEights.CardResponse",
             "CrazyEights.PlayerViewOfGame": "#/components/schemas/CrazyEights.PlayerViewOfGame",
@@ -2375,6 +2405,539 @@
           }
         }
       },
+      "Hearts.PassCardsRequest": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "cards": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.PlayCardRequest": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "card": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "suit": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.PassCardsResponse": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "receivedCards": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.GameStartedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "gameId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "playerViewOfGame": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Protocol.DecksterResponse"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "cards": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Common.Card"
+                        }
+                      },
+                      "otherPlayers": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Hearts.OtherHeartsPlayer"
+                        }
+                      },
+                      "roundNumber": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "passDirection": {
+                        "type": "string"
+                      },
+                      "hasPassed": {
+                        "type": "boolean"
+                      },
+                      "currentTrick": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Hearts.CardPlay"
+                        }
+                      },
+                      "totalScore": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "roundScore": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "heartsAreBroken": {
+                        "type": "boolean"
+                      },
+                      "isMyTurn": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.PlayerViewOfGame": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "cards": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              },
+              "otherPlayers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Hearts.OtherHeartsPlayer"
+                }
+              },
+              "roundNumber": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "passDirection": {
+                "type": "string"
+              },
+              "hasPassed": {
+                "type": "boolean"
+              },
+              "currentTrick": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Hearts.CardPlay"
+                }
+              },
+              "totalScore": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "roundScore": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "heartsAreBroken": {
+                "type": "boolean"
+              },
+              "isMyTurn": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.OtherHeartsPlayer": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "numberOfCards": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roundScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "playedCard": {
+            "type": "object",
+            "properties": {
+              "rank": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "suit": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          }
+        }
+      },
+      "Hearts.CardPlay": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "card": {
+            "type": "object",
+            "properties": {
+              "rank": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "suit": {
+                "type": "string"
+              }
+            },
+            "nullable": true
+          }
+        }
+      },
+      "Hearts.PassingPhaseStartedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "passDirection": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.AllPlayersPassedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "receivedCards": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.PlayerPassedCardsNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.ItsYourTurnNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerViewOfGame": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Protocol.DecksterResponse"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "cards": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Common.Card"
+                        }
+                      },
+                      "otherPlayers": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Hearts.OtherHeartsPlayer"
+                        }
+                      },
+                      "roundNumber": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "passDirection": {
+                        "type": "string"
+                      },
+                      "hasPassed": {
+                        "type": "boolean"
+                      },
+                      "currentTrick": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Hearts.CardPlay"
+                        }
+                      },
+                      "totalScore": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "roundScore": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "heartsAreBroken": {
+                        "type": "boolean"
+                      },
+                      "isMyTurn": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.ItsPlayersTurnNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.PlayerPlayedCardNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "card": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "suit": {
+                    "type": "string"
+                  }
+                },
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.TrickCompletedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "winnerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "winnerName": {
+                "type": "string"
+              },
+              "trickCards": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Hearts.CardPlay"
+                }
+              },
+              "points": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.RoundEndedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "scores": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Hearts.PlayerScore"
+                }
+              },
+              "moonShooterId": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              },
+              "moonShooterName": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.PlayerScore": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "roundScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalScore": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Hearts.GameEndedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "finalScores": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Hearts.PlayerScore"
+                }
+              },
+              "winnerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "winnerName": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.HeartsAreBrokenNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      },
       "Gabong.PenalizePlayerForTakingTooLongRequest": {
         "type": "object",
         "allOf": [
@@ -2427,7 +2990,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -2452,7 +3016,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "newSuit": {
                 "type": "string"
@@ -2502,7 +3067,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -2531,7 +3097,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -2560,7 +3127,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "newSuit": {
                 "type": "string"
@@ -2637,7 +3205,8 @@
                           "suit": {
                             "type": "string"
                           }
-                        }
+                        },
+                        "nullable": true
                       },
                       "currentSuit": {
                         "type": "string"
@@ -2689,7 +3258,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "currentSuit": {
                 "type": "string"
@@ -2783,7 +3353,8 @@
                           "suit": {
                             "type": "string"
                           }
-                        }
+                        },
+                        "nullable": true
                       },
                       "currentSuit": {
                         "type": "string"
@@ -2940,7 +3511,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "claimedToBeCard": {
                 "type": "object",
@@ -2952,7 +3524,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -2981,7 +3554,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -3058,7 +3632,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
