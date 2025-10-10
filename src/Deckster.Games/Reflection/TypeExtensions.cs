@@ -65,7 +65,6 @@ public static class TypeExtensions
         {
             return type.GenericTypeArguments[0];
         }
-
         return null;
     }
 
