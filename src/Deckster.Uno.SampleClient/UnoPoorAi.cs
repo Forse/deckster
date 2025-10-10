@@ -20,13 +20,13 @@ public class UnoPoorAi
         _client = client;
         _logger = Log.Factory.CreateLogger(client.PlayerData.Name);
         client.GameStarted += OnGameStarted;
-        client.RoundStarted += OnRoundStarted;
+        // client.RoundStarted += OnRoundStarted;
         client.ItsYourTurn += OnItsYourTurn;
         client.PlayerPutCard += OnPlayerPutCard;
         client.PlayerPutWild += OnPlayerPutWild;
         client.PlayerDrewCard += OnPlayerDrewCard;
         client.PlayerPassed += OnPlayerPassed;
-        client.RoundEnded += OnRoundEnded;
+        // client.RoundEnded += OnRoundEnded;
         client.GameEnded += OnGameEnded;
     }
 

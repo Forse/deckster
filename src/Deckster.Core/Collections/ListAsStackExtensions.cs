@@ -22,6 +22,16 @@ public static class ListAsStackExtensions
         list.RemoveAt(list.Count - 1);
         return last;
     }
+
+    public static List<T> PopAll<T>(this List<T> list)
+    {
+        var vgLista = new List<T>();
+        while (list.Count > 0)
+        {
+            vgLista.Add(list.Pop());
+        }
+        return vgLista;
+    }
     
     public static List<T> PopUpTo<T>(this List<T> list, int number)
     {
@@ -64,7 +74,7 @@ public static class ListAsStackExtensions
     
     public static bool TryPop<T>(this List<T> list, int count, [MaybeNullWhen(false)] out T[] popped)
     {
-        popped = default;
+        popped = null;
         if (list.Count < count)
         {
             return false;
