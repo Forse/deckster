@@ -28,7 +28,7 @@ public class DecksterGameToolsTests
         var method = typeof(DecksterGameTools).GetMethod(nameof(DecksterGameTools.ListAvailableGames));
 
         // Act
-        var attribute = method?.GetCustomAttribute<McpToolAttribute>();
+        var attribute = method?.GetCustomAttribute<McpServerToolAttribute>();
 
         // Assert
         attribute.Should().NotBeNull("the method should be marked as an MCP tool");
@@ -52,7 +52,7 @@ public class DecksterGameToolsTests
     public void DecksterGameTools_HasMcpToolTypeAttribute()
     {
         // Arrange & Act
-        var attribute = typeof(DecksterGameTools).GetCustomAttribute<McpToolTypeAttribute>();
+        var attribute = typeof(DecksterGameTools).GetCustomAttribute<McpServerToolTypeAttribute>();
 
         // Assert
         attribute.Should().NotBeNull("the class should be marked as an MCP tool type");
@@ -65,7 +65,7 @@ public class DecksterGameToolsTests
         var method = typeof(DecksterGameTools).GetMethod(nameof(DecksterGameTools.CreateGameAsync));
 
         // Act
-        var attribute = method?.GetCustomAttribute<McpToolAttribute>();
+        var attribute = method?.GetCustomAttribute<McpServerToolAttribute>();
 
         // Assert
         attribute.Should().NotBeNull("the method should be marked as an MCP tool");
@@ -92,7 +92,7 @@ public class DecksterGameToolsTests
         var method = typeof(DecksterGameTools).GetMethod(nameof(DecksterGameTools.AddBotAsync));
 
         // Act
-        var attribute = method?.GetCustomAttribute<McpToolAttribute>();
+        var attribute = method?.GetCustomAttribute<McpServerToolAttribute>();
 
         // Assert
         attribute.Should().NotBeNull("the method should be marked as an MCP tool");
@@ -119,7 +119,7 @@ public class DecksterGameToolsTests
         var method = typeof(DecksterGameTools).GetMethod(nameof(DecksterGameTools.StartGameAsync));
 
         // Act
-        var attribute = method?.GetCustomAttribute<McpToolAttribute>();
+        var attribute = method?.GetCustomAttribute<McpServerToolAttribute>();
 
         // Assert
         attribute.Should().NotBeNull("the method should be marked as an MCP tool");

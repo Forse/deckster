@@ -34,7 +34,7 @@ public class Program
         // Configure MCP server
         builder.Services.AddMcpServer()
             .WithStdioServerTransport()
-            .WithTool<DecksterGameTools>();
+            .WithToolsFromAssembly();
 
         var host = builder.Build();
         await host.RunAsync();

@@ -4,7 +4,7 @@ using ModelContextProtocol.Server;
 
 namespace Deckster.McpServer.Tools;
 
-[McpToolType]
+[McpServerToolType]
 public class DecksterGameTools
 {
     private readonly DecksterClientWrapper? _clientWrapper;
@@ -25,12 +25,12 @@ public class DecksterGameTools
         _clientWrapper = clientWrapper;
     }
 
-    [McpTool]
+    [McpServerTool]
     [Description("Lists all available card games that can be played on Deckster server")]
     public Task<string> ListAvailableGames() =>
         Task.FromResult(string.Join("\n", AvailableGames));
 
-    [McpTool]
+    [McpServerTool]
     [Description("Creates a new game on the Deckster server. Returns the game ID.")]
     public async Task<string> CreateGameAsync(string gameType, string gameName)
     {
@@ -42,7 +42,7 @@ public class DecksterGameTools
         return await _clientWrapper.CreateGameAsync(gameType, gameName);
     }
 
-    [McpTool]
+    [McpServerTool]
     [Description("Adds an AI bot player to an existing game")]
     public async Task AddBotAsync(string gameType, string gameId)
     {
@@ -54,7 +54,7 @@ public class DecksterGameTools
         await _clientWrapper.AddBotAsync(gameType, gameId);
     }
 
-    [McpTool]
+    [McpServerTool]
     [Description("Starts an existing game that has enough players")]
     public async Task StartGameAsync(string gameType, string gameId)
     {
