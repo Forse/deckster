@@ -1,4 +1,4 @@
-package no.forse.decksterlib.crazyeights
+package no.forse.decksterlib.bigtwo
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -6,13 +6,12 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import no.forse.decksterlib.DecksterServer
 import no.forse.decksterlib.game.GameClientBase
+import no.forse.decksterlib.model.bigtwo.GameStartedNotification
+import no.forse.decksterlib.model.bigtwo.PassRequest
+import no.forse.decksterlib.model.bigtwo.PlayCardsRequest
+import no.forse.decksterlib.model.bigtwo.PlayerViewOfGame
 import no.forse.decksterlib.model.common.Card
 import no.forse.decksterlib.model.common.EmptyResponse
-import no.forse.decksterlib.model.crazyeights.GameStartedNotification
-import no.forse.decksterlib.model.crazyeights.ItsYourTurnNotification
-import no.forse.decksterlib.model.crazyeights.PassRequest
-import no.forse.decksterlib.model.crazyeights.PlayerViewOfGame
-import no.forse.decksterlib.model.crazyeights.PutCardRequest
 import no.forse.decksterlib.model.protocol.DecksterNotification
 import no.forse.decksterlib.protocol.dtoType
 import threadpoolScope
@@ -57,17 +56,20 @@ class BigTwoClient(decksterServer: DecksterServer) :
                 println ("Big two notif received, type: ${event.type}")
                 when (event) {
                     is GameStartedNotification -> onGameStarted(event)
-                    is ItsYourTurnNotification -> onYourTurn(event)
+                    //is ItsYourTurnNotification -> onYourTurn(event)
                 }
             }
         }
     }
 
+    /*
     private fun onYourTurn(event: ItsYourTurnNotification) {
         threadpoolScope.launch {
             yourTurnFlow.emit(event.playerViewOfGame)
         }
     }
+
+     */
 
     suspend fun passTurn(): EmptyResponse {
         guardNotSpectateMode()
@@ -76,10 +78,10 @@ class BigTwoClient(decksterServer: DecksterServer) :
         return sendAndReceive<EmptyResponse>(typedMessage)
     }
 
-    suspend fun putCards(card: List<Card>): PlayerViewOfGame {
+    suspend fun putCards(cards: List<Card>): PlayerViewOfGame {
         guardNotSpectateMode()
         val playerId = joinedGameOrThrow.userUuid
-        //val typedMessage = PutCardRequest(dtoType(PutCardRequest::class), playerId, card)
+        val typedMessage = PlayCardsRequest(dtoType(PlayCardsRequest::class), playerId, cards)
         return sendAndReceive<PlayerViewOfGame>(typedMessage).also {
             this.currentState = it
         }

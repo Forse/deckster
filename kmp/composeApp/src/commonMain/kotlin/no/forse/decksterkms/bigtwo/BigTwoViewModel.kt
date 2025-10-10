@@ -13,14 +13,12 @@ import kotlinx.coroutines.launch
 import no.forse.decksterkms.crazyeight.CrazyEightViewModel
 import no.forse.decksterkms.crazyeight.GameState
 import no.forse.decksterlib.DecksterServer
-import no.forse.decksterlib.crazyeights.BigTwoClient
+import no.forse.decksterlib.bigtwo.BigTwoClient
+import no.forse.decksterlib.model.bigtwo.GameEndedNotification
+import no.forse.decksterlib.model.bigtwo.GameStartedNotification
+import no.forse.decksterlib.model.bigtwo.PlayerViewOfGame
 import no.forse.decksterlib.model.common.Card
 import no.forse.decksterlib.model.common.Suit
-import no.forse.decksterlib.model.crazyeights.GameEndedNotification
-import no.forse.decksterlib.model.crazyeights.GameStartedNotification
-import no.forse.decksterlib.model.crazyeights.PlayerPutCardNotification
-import no.forse.decksterlib.model.crazyeights.PlayerPutEightNotification
-import no.forse.decksterlib.model.crazyeights.PlayerViewOfGame
 import threadpoolScope
 import kotlin.reflect.KClass
 
@@ -50,7 +48,7 @@ class BigTwoViewModel(
     private fun List<Card>.getRank(rank: Int) = this.firstOrNull { it.rank == rank }
     private var lockCardPlay = false
 
-    private fun determineCardToPut(topOfPile: Card, currentSuit: Suit, cards: List<Card>): Card? {
+    private fun determineCardToPut(topOfPile: List<Card>, currentSuit: Suit, cards: List<Card>): Card? {
         return cards.getSuit(currentSuit) ?: cards.getRank(topOfPile.rank)
     }
 
@@ -66,12 +64,6 @@ class BigTwoViewModel(
         threadpoolScope.launch {
             bigTwoClient.bigTwoNotifications?.collect { event ->
                 when (event) {
-                    is PlayerPutCardNotification, is PlayerPutEightNotification -> _uiState.update {
-                        it.copy(
-
-                        )
-                    }
-
                     is GameEndedNotification -> _uiState.update {
                         it.copy(
                             gameState = GameState.ENDED
@@ -110,7 +102,7 @@ class BigTwoViewModel(
         delay(1000)
 
         val cardToPut =
-            determineCardToPut(playerView.topOfPile, playerView.currentSuit, playerView.cards)
+            determineCardToPut(playerView.cards, playerView.currentSuit, playerView.cards)
         if (cardToPut != null) {
 
             println("XXX put card: $cardToPut")
