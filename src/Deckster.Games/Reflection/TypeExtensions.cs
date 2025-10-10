@@ -64,7 +64,6 @@ public static class TypeExtensions
         {
             return type.GenericTypeArguments[0];
         }
-
         return null;
     }
 
@@ -72,7 +71,7 @@ public static class TypeExtensions
     {
         var parent = type.BaseType;
         while (parent != null)
-        {
+        { 
             yield return parent;
             parent = parent.BaseType;
         }

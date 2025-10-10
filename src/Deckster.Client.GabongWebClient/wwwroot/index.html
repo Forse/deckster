@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabong - Lobby</title>
+    <link rel="stylesheet" href="css/lobby.css">
+</head>
+<body>
+    <div id="lobby-container">
+        <header>
+            <h1>🎴 Gabong Game Lobby</h1>
+        </header>
+
+        <div class="main-content">
+            <section class="player-info">
+                <h2>Player Info</h2>
+                <div class="input-group">
+                    <label for="player-name">Your Name:</label>
+                    <input type="text" id="player-name" placeholder="Enter your name" value="Player">
+                </div>
+                <div class="input-group">
+                    <label for="server-url">Server URL:</label>
+                    <input type="text" id="server-url" value="http://localhost:13992">
+                </div>
+                <button id="connect-btn" class="primary-btn">Connect</button>
+                <div id="connection-status" class="status-disconnected">Disconnected</div>
+            </section>
+
+            <section class="game-creation">
+                <h2>Create New Game</h2>
+                <div class="input-group">
+                    <input type="text" id="game-name" placeholder="Game name (leave empty for random)">
+                    <button id="create-game-btn" class="primary-btn" disabled>Create Game</button>
+                </div>
+            </section>
+
+            <section class="game-list">
+                <h2>Available Games</h2>
+                <button id="refresh-games-btn" class="secondary-btn" disabled>Refresh</button>
+                <div id="games-container">
+                    <p class="info-text">Connect to see available games</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script type="module" src="js/lobby.js"></script>
+</body>
+</html>
