@@ -85,7 +85,7 @@ public abstract class StandardGameHost<TGame> : GameHost where TGame : GameObjec
 
     public override async Task NotifySelfAsync(DecksterRequest request)
     {
-        await _selfSemaphore.WaitAsync();
+        await _semaphore.WaitAsync();
         var game = Game.Value;
         var events = Events;
         try
@@ -94,7 +94,7 @@ public abstract class StandardGameHost<TGame> : GameHost where TGame : GameObjec
             {
                 return;
             }
-            
+
             if (!await Projection.HandleAsync(request, game))
             {
                 return;
@@ -103,7 +103,7 @@ public abstract class StandardGameHost<TGame> : GameHost where TGame : GameObjec
         }
         finally
         {
-            _selfSemaphore.Release();
+            _semaphore.Release();
         }
     }
 

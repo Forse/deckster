@@ -152,8 +152,8 @@ public partial class GabongGame
             player.Score -= 5;
             player.Cards.Clear();
             GabongMasterId = playerId;
-            return await HandleMaybeRoundEnded()
-                   ?? new PlayerViewOfGame("Round ended");
+            return await HandleMaybeRoundEnded(player)
+                   ?? GetPlayerViewOfGame(player);
         }
         else
         {
@@ -189,8 +189,8 @@ public partial class GabongGame
             player.Bongas++;
             player.Score -= 5;
             player.Cards.Clear();
-            return await HandleMaybeRoundEnded()
-                   ?? new PlayerViewOfGame("Round ended");
+            return await HandleMaybeRoundEnded(player)
+                   ?? GetPlayerViewOfGame(player);
         }
 
         return await PenalizePlayer(player, 2, "NO! You don't have bonga", PlayerLostTurnReason.WrongPlay, PenaltyReason.WrongBonga);
@@ -275,7 +275,7 @@ public partial class GabongGame
 
         player.CardsPlayed++;
         player.Cards.Remove(card);
-        return await HandleMaybeRoundEnded()
+        return await HandleMaybeRoundEnded(player)
                ?? await HandlePlay(card, player, null);
     }
 }
