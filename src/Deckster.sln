@@ -47,6 +47,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Client.GabongWebCl
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "99. Other Clients", "99. Other Clients", "{2AB8FFE7-41B8-45D8-8CE7-B3275ED3A0A2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.CardsAgainstHumanity.SampleClient", "Deckster.CardsAgainstHumanity.SampleClient\Deckster.CardsAgainstHumanity.SampleClient.csproj", "{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -117,6 +119,10 @@ Global
 		{2D7A1F3D-43D3-4030-B5FF-B2D53089F1CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2D7A1F3D-43D3-4030-B5FF-B2D53089F1CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2D7A1F3D-43D3-4030-B5FF-B2D53089F1CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -138,6 +144,7 @@ Global
 		{C69EE4FE-3BF2-41F7-A956-E3A270219DD9} = {E66EE07A-1B20-4842-A77D-5A71F8FD3E0B}
 		{15FD6712-AFF7-42EC-BBAD-28E23B77107B} = {E66EE07A-1B20-4842-A77D-5A71F8FD3E0B}
 		{2D7A1F3D-43D3-4030-B5FF-B2D53089F1CF} = {2AB8FFE7-41B8-45D8-8CE7-B3275ED3A0A2}
+		{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005} = {E66EE07A-1B20-4842-A77D-5A71F8FD3E0B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {AE622423-92CC-4E60-ADDA-E76DEFF6CB96}

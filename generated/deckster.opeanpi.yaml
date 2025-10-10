@@ -1,4 +1,4 @@
-openapi: 3.0.1
+openapi: 3.0.4
 info:
   title: Deckster
   description: Deckster
@@ -110,6 +110,18 @@ components:
           ChatRoom.SendChatRequest: '#/components/schemas/ChatRoom.SendChatRequest'
           ChatRoom.ChatNotification: '#/components/schemas/ChatRoom.ChatNotification'
           ChatRoom.ChatResponse: '#/components/schemas/ChatRoom.ChatResponse'
+          CardsAgainstHumanity.GameStartedNotification: '#/components/schemas/CardsAgainstHumanity.GameStartedNotification'
+          CardsAgainstHumanity.PlayerViewOfGame: '#/components/schemas/CardsAgainstHumanity.PlayerViewOfGame'
+          CardsAgainstHumanity.YouAreCzarNotification: '#/components/schemas/CardsAgainstHumanity.YouAreCzarNotification'
+          CardsAgainstHumanity.PlayerIsCzarNotification: '#/components/schemas/CardsAgainstHumanity.PlayerIsCzarNotification'
+          CardsAgainstHumanity.PlayerPutWhiteCardsNotification: '#/components/schemas/CardsAgainstHumanity.PlayerPutWhiteCardsNotification'
+          CardsAgainstHumanity.PickTheFunniestCardsNotification: '#/components/schemas/CardsAgainstHumanity.PickTheFunniestCardsNotification'
+          CardsAgainstHumanity.RoundStartedNotification: '#/components/schemas/CardsAgainstHumanity.RoundStartedNotification'
+          CardsAgainstHumanity.RoundEndedNotification: '#/components/schemas/CardsAgainstHumanity.RoundEndedNotification'
+          CardsAgainstHumanity.GameEndedNotification: '#/components/schemas/CardsAgainstHumanity.GameEndedNotification'
+          CardsAgainstHumanity.YouGotWhiteCardsNotification: '#/components/schemas/CardsAgainstHumanity.YouGotWhiteCardsNotification'
+          CardsAgainstHumanity.PickFunniestCardsRequest: '#/components/schemas/CardsAgainstHumanity.PickFunniestCardsRequest'
+          CardsAgainstHumanity.PlayWhiteCardsRequest: '#/components/schemas/CardsAgainstHumanity.PlayWhiteCardsRequest'
           Bullshit.PutCardRequest: '#/components/schemas/Bullshit.PutCardRequest'
           Bullshit.PlayerPutCardNotification: '#/components/schemas/Bullshit.PlayerPutCardNotification'
           Bullshit.BullshitRequest: '#/components/schemas/Bullshit.BullshitRequest'
@@ -184,6 +196,8 @@ components:
           CrazyEights.DrawCardRequest: '#/components/schemas/CrazyEights.DrawCardRequest'
           CrazyEights.PassRequest: '#/components/schemas/CrazyEights.PassRequest'
           ChatRoom.SendChatRequest: '#/components/schemas/ChatRoom.SendChatRequest'
+          CardsAgainstHumanity.PickFunniestCardsRequest: '#/components/schemas/CardsAgainstHumanity.PickFunniestCardsRequest'
+          CardsAgainstHumanity.PlayWhiteCardsRequest: '#/components/schemas/CardsAgainstHumanity.PlayWhiteCardsRequest'
           Bullshit.PutCardRequest: '#/components/schemas/Bullshit.PutCardRequest'
           Bullshit.BullshitRequest: '#/components/schemas/Bullshit.BullshitRequest'
           Bullshit.DrawCardRequest: '#/components/schemas/Bullshit.DrawCardRequest'
@@ -253,6 +267,15 @@ components:
           CrazyEights.PlayerIsDoneNotification: '#/components/schemas/CrazyEights.PlayerIsDoneNotification'
           CrazyEights.DiscardPileShuffledNotification: '#/components/schemas/CrazyEights.DiscardPileShuffledNotification'
           ChatRoom.ChatNotification: '#/components/schemas/ChatRoom.ChatNotification'
+          CardsAgainstHumanity.GameStartedNotification: '#/components/schemas/CardsAgainstHumanity.GameStartedNotification'
+          CardsAgainstHumanity.YouAreCzarNotification: '#/components/schemas/CardsAgainstHumanity.YouAreCzarNotification'
+          CardsAgainstHumanity.PlayerIsCzarNotification: '#/components/schemas/CardsAgainstHumanity.PlayerIsCzarNotification'
+          CardsAgainstHumanity.PlayerPutWhiteCardsNotification: '#/components/schemas/CardsAgainstHumanity.PlayerPutWhiteCardsNotification'
+          CardsAgainstHumanity.PickTheFunniestCardsNotification: '#/components/schemas/CardsAgainstHumanity.PickTheFunniestCardsNotification'
+          CardsAgainstHumanity.RoundStartedNotification: '#/components/schemas/CardsAgainstHumanity.RoundStartedNotification'
+          CardsAgainstHumanity.RoundEndedNotification: '#/components/schemas/CardsAgainstHumanity.RoundEndedNotification'
+          CardsAgainstHumanity.GameEndedNotification: '#/components/schemas/CardsAgainstHumanity.GameEndedNotification'
+          CardsAgainstHumanity.YouGotWhiteCardsNotification: '#/components/schemas/CardsAgainstHumanity.YouGotWhiteCardsNotification'
           Bullshit.PlayerPutCardNotification: '#/components/schemas/Bullshit.PlayerPutCardNotification'
           Bullshit.PlayerDrewCardNotification: '#/components/schemas/Bullshit.PlayerDrewCardNotification'
           Bullshit.PlayerPassedNotification: '#/components/schemas/Bullshit.PlayerPassedNotification'
@@ -300,6 +323,7 @@ components:
           CrazyEights.PlayerViewOfGame: '#/components/schemas/CrazyEights.PlayerViewOfGame'
           Common.EmptyResponse: '#/components/schemas/Common.EmptyResponse'
           ChatRoom.ChatResponse: '#/components/schemas/ChatRoom.ChatResponse'
+          CardsAgainstHumanity.PlayerViewOfGame: '#/components/schemas/CardsAgainstHumanity.PlayerViewOfGame'
           Bullshit.BullshitResponse: '#/components/schemas/Bullshit.BullshitResponse'
           Bullshit.CardResponse: '#/components/schemas/Bullshit.CardResponse'
           Gabong.PlayerViewOfGame: '#/components/schemas/Gabong.PlayerViewOfGame'
@@ -1799,6 +1823,207 @@ components:
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterResponse'
         - type: object
+    CardsAgainstHumanity.GameStartedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            gameId:
+              type: string
+              format: uuid
+            playerViewOfGame:
+              type: object
+              allOf:
+                - $ref: '#/components/schemas/Protocol.DecksterResponse'
+                - type: object
+                  properties:
+                    whiteCards:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+                    otherPlayers:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/CardsAgainstHumanity.OtherCardsAgainstHumanityPlayer'
+    CardsAgainstHumanity.PlayerViewOfGame:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterResponse'
+        - type: object
+          properties:
+            whiteCards:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+            otherPlayers:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.OtherCardsAgainstHumanityPlayer'
+    CardsAgainstHumanity.WhiteCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+    CardsAgainstHumanity.OtherCardsAgainstHumanityPlayer:
+      type: object
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        name:
+          type: string
+    CardsAgainstHumanity.YouAreCzarNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            blackCard:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                text:
+                  type: string
+                blankCount:
+                  type: integer
+                  format: int32
+    CardsAgainstHumanity.BlackCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+        blankCount:
+          type: integer
+          format: int32
+    CardsAgainstHumanity.PlayerIsCzarNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+            blackCard:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                text:
+                  type: string
+                blankCount:
+                  type: integer
+                  format: int32
+    CardsAgainstHumanity.PlayerPutWhiteCardsNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+    CardsAgainstHumanity.PickTheFunniestCardsNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            blackCard:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                text:
+                  type: string
+                blankCount:
+                  type: integer
+                  format: int32
+            whiteCards:
+              type: array
+              items:
+                $ref: '#/components/schemas/Generic.ListWhiteCard'
+    CardsAgainstHumanity.RoundStartedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            czarPlayerId:
+              type: string
+              format: uuid
+            blackCard:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                text:
+                  type: string
+                blankCount:
+                  type: integer
+                  format: int32
+    CardsAgainstHumanity.RoundEndedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            winnerId:
+              type: string
+              format: uuid
+            phrase:
+              type: string
+    CardsAgainstHumanity.GameEndedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            winnerId:
+              type: string
+              format: uuid
+    CardsAgainstHumanity.YouGotWhiteCardsNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            whiteCards:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+    CardsAgainstHumanity.PickFunniestCardsRequest:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - type: object
+          properties:
+            funniestCards:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+    CardsAgainstHumanity.PlayWhiteCardsRequest:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - type: object
+          properties:
+            whiteCards:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
     Bullshit.PutCardRequest:
       type: object
       allOf:
