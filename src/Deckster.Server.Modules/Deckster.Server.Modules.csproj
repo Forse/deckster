@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Deckster.Core/Deckster.Core.csproj" />
+    <ProjectReference Include="../Deckster.Games/Deckster.Games.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Marten" Version="8.13.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Deckster.Server/Authentication/AuthenticationExtensions.cs" Link="Authentication/AuthenticationExtensions.cs" />
+    <Compile Include="../Deckster.Server/Authentication/AuthenticationSchemes.cs" Link="Authentication/AuthenticationSchemes.cs" />
+    <Compile Include="../Deckster.Server/Authentication/RequireUserAttribute.cs" Link="Authentication/RequireUserAttribute.cs" />
+    <Compile Include="../Deckster.Server/Authentication/UserLoaderMiddleware.cs" Link="Authentication/UserLoaderMiddleware.cs" />
+    <Compile Include="../Deckster.Server/Communication/DisconnectReason.cs" Link="Communication/DisconnectReason.cs" />
+    <Compile Include="../Deckster.Server/Communication/IServerChannel.cs" Link="Communication/IServerChannel.cs" />
+    <Compile Include="../Deckster.Server/Communication/WebSocketServerChannel.cs" Link="Communication/WebSocketServerChannel.cs" />
+    <Compile Include="../Deckster.Server/ContentNegotiation/Html/EmptyTempDataProvider.cs" Link="ContentNegotiation/Html/EmptyTempDataProvider.cs" />
+    <Compile Include="../Deckster.Server/ContentNegotiation/Html/RazorOutputFormatter.cs" Link="ContentNegotiation/Html/RazorOutputFormatter.cs" />
+    <Compile Include="../Deckster.Server/ContentNegotiation/Html/RazorViewNegotiator.cs" Link="ContentNegotiation/Html/RazorViewNegotiator.cs" />
+    <Compile Include="../Deckster.Server/ContentNegotiation/Html/ViewDataFilter.cs" Link="ContentNegotiation/Html/ViewDataFilter.cs" />
+  <Compile Include="../Deckster.Server/Controllers/GameController.cs" Link="Controllers/GameController.cs" />
+  <Compile Include="../Deckster.Server/Controllers/GameVm.cs" Link="Controllers/GameVm.cs" />
+  <Compile Include="../Deckster.Server/Controllers/ResponseMessage.cs" Link="Controllers/ResponseMessage.cs" />
+    <Compile Include="../Deckster.Server/Data/AsyncQueryableExtensions.cs" Link="Data/AsyncQueryableExtensions.cs" />
+    <Compile Include="../Deckster.Server/Data/DecksterUser.cs" Link="Data/DecksterUser.cs" />
+    <Compile Include="../Deckster.Server/Data/IEventStream.cs" Link="Data/IEventStream.cs" />
+    <Compile Include="../Deckster.Server/Data/MartenRepo.cs" Link="Data/MartenRepo.cs" />
+  <Compile Include="../Deckster.Server/Data/MartenEventQueue.cs" Link="Data/MartenEventQueue.cs" />
+    <Compile Include="../Deckster.Server/Data/IRepo.cs" Link="Data/IRepo.cs" />
+  <Compile Include="../Deckster.Server/Games/Common/Fakes/EmbeddedResources.cs" Link="Games/Common/Fakes/EmbeddedResources.cs" />
+  <Compile Include="../Deckster.Server/Games/Common/Fakes/AsyncMessageQueue.cs" Link="Games/Common/Fakes/AsyncMessageQueue.cs" />
+    <Compile Include="../Deckster.Server/Games/Common/Fakes/GameNames.cs" Link="Games/Common/Fakes/GameNames.cs" />
+    <Compile Include="../Deckster.Server/Games/Common/Fakes/InMemoryChannel.cs" Link="Games/Common/Fakes/InMemoryChannel.cs" />
+    <Compile Include="../Deckster.Server/Games/Common/Fakes/TestUserNames.cs" Link="Games/Common/Fakes/TestUserNames.cs" />
+    <Compile Include="../Deckster.Server/Games/ConnectingPlayer.cs" Link="Games/ConnectingPlayer.cs" />
+    <Compile Include="../Deckster.Server/Games/DecksterServiceExtensions.cs" Link="Games/DecksterServiceExtensions.cs" />
+  <Compile Include="../Deckster.Server/Games/Decks.cs" Link="Games/Decks.cs" />
+    <Compile Include="../Deckster.Server/Games/GameHost.cs" Link="Games/GameHost.cs" />
+    <Compile Include="../Deckster.Server/Games/GameHostCollection.cs" Link="Games/GameHostCollection.cs" />
+    <Compile Include="../Deckster.Server/Games/GameHostRegistry.cs" Link="Games/GameHostRegistry.cs" />
+    <Compile Include="../Deckster.Server/Games/GameObjectExtensions.cs" Link="Games/GameObjectExtensions.cs" />
+    <Compile Include="../Deckster.Server/Games/GameProjection.cs" Link="Games/GameProjection.cs" />
+    <Compile Include="../Deckster.Server/Games/IGameContext.cs" Link="Games/IGameContext.cs" />
+    <Compile Include="../Deckster.Server/Games/IGameHost.cs" Link="Games/IGameHost.cs" />
+    <Compile Include="../Deckster.Server/Games/IGameHostCollection.cs" Link="Games/IGameHostCollection.cs" />
+    <Compile Include="../Deckster.Server/Games/Locked.cs" Link="Games/Locked.cs" />
+    <Compile Include="../Deckster.Server/Games/StandardGameHost.cs" Link="Games/StandardGameHost.cs" />
+    <Compile Include="../Deckster.Server/Middleware/ContentTypeExtensions.cs" Link="Middleware/ContentTypeExtensions.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../Deckster.Server/Games/Common/Fakes/adjectives.txt" Link="Games/Common/Fakes/adjectives.txt" />
+    <EmbeddedResource Include="../Deckster.Server/Games/Common/Fakes/nouns.txt" Link="Games/Common/Fakes/nouns.txt" />
+    <EmbeddedResource Include="../Deckster.Server/Games/Common/Fakes/testusers.txt" Link="Games/Common/Fakes/testusers.txt" />
+  </ItemGroup>
+
+</Project>

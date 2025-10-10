@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <DecksterRootDir Condition="'$(DecksterRootDir)' == ''">$(MSBuildThisFileDirectory)</DecksterRootDir>
+    <DecksterSolutionDir Condition="'$(SolutionDir)' != ''">$(SolutionDir)</DecksterSolutionDir>
+    <DecksterSolutionDir Condition="'$(DecksterSolutionDir)' == ''">$(DecksterRootDir)</DecksterSolutionDir>
+    <DecksterModuleOutputDir>$(DecksterSolutionDir)Deckster.Server/modules</DecksterModuleOutputDir>
+  </PropertyGroup>
+
+  <Target Name="DecksterCopyModuleArtifacts" AfterTargets="Build" Condition="'$(IsDecksterModule)' == 'true'">
+    <ItemGroup>
+      <DecksterModuleArtifacts Include="$(OutputPath)$(AssemblyName).dll" />
+      <DecksterModuleArtifacts Include="$(OutputPath)$(AssemblyName).pdb" Condition="Exists('$(OutputPath)$(AssemblyName).pdb')" />
+    </ItemGroup>
+    <MakeDir Directories="$(DecksterModuleOutputDir)" />
+    <Copy SourceFiles="@(DecksterModuleArtifacts)"
+          DestinationFolder="$(DecksterModuleOutputDir)"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

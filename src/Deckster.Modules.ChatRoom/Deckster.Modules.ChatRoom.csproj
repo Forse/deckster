@@ -5,13 +5,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsDecksterModule>true</IsDecksterModule>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../Deckster.Client/Deckster.Client.csproj" />
     <ProjectReference Include="../Deckster.Core/Deckster.Core.csproj" />
-    <ProjectReference Include="../Deckster.Games/Deckster.Games.csproj" />
-    <ProjectReference Include="../Deckster.Server/Deckster.Server.csproj" />
+  <ProjectReference Include="../Deckster.Games/Deckster.Games.csproj" />
+  <ProjectReference Include="../Deckster.Server.Modules/Deckster.Server.Modules.csproj" />
   </ItemGroup>
 
   <ItemGroup>

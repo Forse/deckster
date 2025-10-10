@@ -13,7 +13,50 @@
       <ProjectReference Include="..\Deckster.Core\Deckster.Core.csproj" />
   <ProjectReference Include="..\Deckster.Gabong.SampleClient\Deckster.Gabong.SampleClient.csproj" />
   <ProjectReference Include="..\Deckster.Games\Deckster.Games.csproj" />
+    <ProjectReference Include="..\Deckster.Server.Modules/Deckster.Server.Modules.csproj" />
   <ProjectReference Include="..\Deckster.Uno.SampleClient\Deckster.Uno.SampleClient.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="Authentication/AuthenticationExtensions.cs" />
+      <Compile Remove="Authentication/AuthenticationSchemes.cs" />
+      <Compile Remove="Authentication/RequireUserAttribute.cs" />
+      <Compile Remove="Authentication/UserLoaderMiddleware.cs" />
+      <Compile Remove="Communication/DisconnectReason.cs" />
+      <Compile Remove="Communication/IServerChannel.cs" />
+      <Compile Remove="Communication/WebSocketServerChannel.cs" />
+      <Compile Remove="ContentNegotiation/Html/EmptyTempDataProvider.cs" />
+      <Compile Remove="ContentNegotiation/Html/RazorOutputFormatter.cs" />
+      <Compile Remove="ContentNegotiation/Html/RazorViewNegotiator.cs" />
+      <Compile Remove="ContentNegotiation/Html/ViewDataFilter.cs" />
+      <Compile Remove="Controllers/GameController.cs" />
+      <Compile Remove="Controllers/GameVm.cs" />
+      <Compile Remove="Controllers/ResponseMessage.cs" />
+      <Compile Remove="Data/AsyncQueryableExtensions.cs" />
+      <Compile Remove="Data/DecksterUser.cs" />
+      <Compile Remove="Data/IEventStream.cs" />
+      <Compile Remove="Data/IRepo.cs" />
+      <Compile Remove="Data/MartenRepo.cs" />
+      <Compile Remove="Data/MartenEventQueue.cs" />
+      <Compile Remove="Games/Common/Fakes/EmbeddedResources.cs" />
+      <Compile Remove="Games/Common/Fakes/GameNames.cs" />
+      <Compile Remove="Games/Common/Fakes/InMemoryChannel.cs" />
+      <Compile Remove="Games/Common/Fakes/TestUserNames.cs" />
+      <Compile Remove="Games/Common/Fakes/AsyncMessageQueue.cs" />
+      <Compile Remove="Games/ConnectingPlayer.cs" />
+      <Compile Remove="Games/DecksterServiceExtensions.cs" />
+  <Compile Remove="Games/Decks.cs" />
+      <Compile Remove="Games/GameHost.cs" />
+      <Compile Remove="Games/GameHostCollection.cs" />
+      <Compile Remove="Games/GameHostRegistry.cs" />
+      <Compile Remove="Games/GameObjectExtensions.cs" />
+      <Compile Remove="Games/GameProjection.cs" />
+      <Compile Remove="Games/IGameContext.cs" />
+      <Compile Remove="Games/IGameHost.cs" />
+      <Compile Remove="Games/IGameHostCollection.cs" />
+      <Compile Remove="Games/Locked.cs" />
+      <Compile Remove="Games/StandardGameHost.cs" />
+      <Compile Remove="Middleware/ContentTypeExtensions.cs" />
     </ItemGroup>
 
     <ItemGroup>

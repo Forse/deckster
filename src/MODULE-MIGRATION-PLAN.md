@@ -5,9 +5,10 @@
 - Created `Deckster.Modules.Uno` with `UnoGameHost`, `UnoProjection`, controller, and bot; wired it via configuration.
 
 ## 1. Stabilise Module Infrastructure (In Progress)
-- [ ] Finalise module discovery paths (dev vs prod) and copy/install story.
-- [ ] Extract common server plumbing (`StandardGameHost`, projections, in-memory bots) into a lightweight shared package to remove direct `Deckster.Server` dependency from modules.
-- [ ] Decide project naming/layout convention (e.g. `Deckster.Modules.<Game>.Server`, `.Shared`, `.Client`, `.Sample`).
+- [x] Finalise module discovery paths (dev vs prod) and copy/install story.
+- [x] Extract common server plumbing (`StandardGameHost`, projections, in-memory bots) into a lightweight shared package to remove direct `Deckster.Server` dependency from modules.
+- [x] Decide project naming/layout convention (e.g. `Deckster.Modules.<Game>.Server`, `.Shared`, `.Client`, `.Sample`).
+- Guidance captured in `docs/module-conventions.md`.
 
 ## 2. Port Remaining Built-In Games (Repeatable Pattern)
 For each game (Bullshit, ChatRoom, CrazyEights, Gabong, Idiot, TexasHoldEm, Yaniv):
