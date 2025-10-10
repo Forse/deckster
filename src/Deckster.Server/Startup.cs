@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using Deckster.Client.Logging;
 using Deckster.Core.Serialization;
+using Deckster.Core.Modules;
 using Deckster.Server.Authentication;
 using Deckster.Server.Configuration;
 using Deckster.Server.ContentNegotiation.Html;
@@ -9,6 +11,7 @@ using Deckster.Server.Data;
 using Deckster.Server.DrMartens;
 using Deckster.Server.Games;
 using Deckster.Server.Middleware;
+using Deckster.Server.Modules;
 using Deckster.Server.Swagger;
 using JasperFx;
 using JasperFx.Events.Projections;
@@ -67,6 +70,18 @@ public static class Startup
         });
 
         services.AddDeckster();
+
+        var loadedModules = GameModuleLoader.LoadModules(config.GameModules, logger);
+        if (loadedModules.Count == 0)
+        {
+            logger.LogInformation("No external game modules configured; using built-in game registrations.");
+        }
+        foreach (var module in loadedModules)
+        {
+            logger.LogInformation("Configuring game module {module}", module.Name);
+            module.ConfigureServer(services);
+        }
+        services.AddSingleton<IReadOnlyList<IGameModule>>(loadedModules);
 
         var mvc = services.AddMvc(o =>
         {

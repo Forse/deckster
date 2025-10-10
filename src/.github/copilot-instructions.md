@@ -6,6 +6,7 @@
 - `Deckster.Core` defines cross-cutting primitives: messages in `Deckster.Core/Protocol/DecksterMessage.cs`, JSON helpers in `Deckster.Core/Serialization/DecksterJson.cs`, and player structures under `Deckster.Core/Games/Common`.
 - `Deckster.Client` wraps server APIs with generated game clients (`Deckster.Client/Games/*/*Client.g.cs`) and WebSocket plumbing (`Deckster.Client/GameApi.cs`, `Deckster.Client/Games/GameClient.cs`).
 - Sample bots and CLIs under `Deckster.*.SampleClient` demonstrate expected flows; they log in, create games, then drive the generated clients.
+- Modular loading is starting to land: modules implement `Deckster.Core/Modules/IGameModule.cs`, and `Deckster.Server/Modules/GameModuleLoader.cs` wires assemblies listed in `appsettings.json:GameModules`.
 
 ## Runtime Flows
 - Authentication uses `/login` (`Deckster.Server/Controllers/HomeController.cs`) returning `UserModel` with `AccessToken`; cookie + bearer tokens are both in play.
@@ -26,6 +27,7 @@
 - WebSocket channels expect `DecksterRequest` subclasses with meaningful errors; responses commonly use `EmptyResponse` or game-specific DTOs.
 - Keep deterministic randomness by driving `GameObject.Seed` and using helpers like `Deckster.Games/Decks.cs` or per-game utilities.
 - Use sample clients (e.g. `Deckster.Uno.SampleClient/Program.cs`) to verify flow changes; they reflect the generated client surface area.
+- When adding modules, register them via configuration so they are discovered without touching `Startup`; keep `services.AddDeckster()` until all built-in hosts are migrated.
 
 ## Data & Persistence
 - `IRepo` abstractions (`Deckster.Server/Data/IRepo.cs`) provide both document storage and event streaming; make sure `Events.FlushAsync()` happens when altering end-of-game logic.

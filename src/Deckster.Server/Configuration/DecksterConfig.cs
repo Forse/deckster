@@ -3,6 +3,7 @@ namespace Deckster.Server.Configuration;
 public class DecksterConfig
 {
     public RepoSettings Repo { get; init; } = new();
+    public List<string> GameModules { get; init; } = [];
 }
 
 public class RepoSettings
