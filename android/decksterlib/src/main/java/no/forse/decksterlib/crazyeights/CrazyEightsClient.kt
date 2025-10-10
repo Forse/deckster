@@ -5,12 +5,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import no.forse.decksterlib.DecksterServer
+import no.forse.decksterlib.communication.ConnectedDecksterGame
+import no.forse.decksterlib.communication.DecksterGameInitiater
 import no.forse.decksterlib.game.GameClientBase
 import no.forse.decksterlib.model.common.Card
 import no.forse.decksterlib.model.common.EmptyResponse
 import no.forse.decksterlib.model.common.Suit
 import no.forse.decksterlib.model.crazyeights.*
 import no.forse.decksterlib.model.protocol.DecksterNotification
+import no.forse.decksterlib.protocol.dtoType
 import no.forse.decksterlib.protocol.getType
 import threadpoolScope
 
@@ -67,34 +70,43 @@ class CrazyEightsClient(decksterServer: DecksterServer) :
     }
 
     suspend fun passTurn(): EmptyResponse {
+        guardNotSpectateMode()
         val playerId = joinedGameOrThrow.userUuid
-        val passRequest = PassRequest("", playerId)
-        val typedMessage = PassRequest(passRequest.getType(), playerId)
+        val typedMessage = PassRequest(dtoType(PassRequest::class), playerId)
         return sendAndReceive<EmptyResponse>(typedMessage)
     }
 
-    suspend fun drawCard(): CardResponse {
+    suspend fun drawCard(): DrawnCardData {
+        guardNotSpectateMode()
         val playerId = joinedGameOrThrow.userUuid
-        val passRequest = DrawCardRequest("", playerId)
-        val typedMessage = DrawCardRequest(passRequest.getType(), playerId)
-        return sendAndReceive<CardResponse>(typedMessage)
+        val typedMessage = DrawCardRequest(dtoType(DrawCardRequest::class), playerId)
+        return sendAndReceive<CardResponse>(typedMessage).let {
+            val curState = currentState!!
+            currentState = curState.copy(cards = curState.cards + listOf(it.card))
+            DrawnCardData(it.card, currentState!!)
+        }
     }
 
     suspend fun putCard(card: Card): PlayerViewOfGame {
+        guardNotSpectateMode()
         val playerId = joinedGameOrThrow.userUuid
-        val passRequest = PutCardRequest("", playerId, card)
-        val typedMessage = PutCardRequest(passRequest.getType(), playerId, card)
+        val typedMessage = PutCardRequest(dtoType(PutCardRequest::class), playerId, card)
         return sendAndReceive<PlayerViewOfGame>(typedMessage).also {
             this.currentState = it
         }
     }
 
     suspend fun putEight(card: Card, suit: Suit): PlayerViewOfGame {
+        guardNotSpectateMode()
         val playerId = joinedGameOrThrow.userUuid
-        val passRequest = PutEightRequest("", playerId, card, suit)
-        val typedMessage = PutEightRequest(passRequest.type, playerId, card, suit)
+        val typedMessage = PutEightRequest(dtoType(PutEightRequest::class), playerId, card, suit)
         return sendAndReceive<PlayerViewOfGame>(typedMessage).also {
             this.currentState = it
         }
     }
+
+    data class DrawnCardData(
+        val drawnCard: Card,
+        val playerViewOfGame: PlayerViewOfGame,
+    )
 }
