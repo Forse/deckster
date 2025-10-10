@@ -3,18 +3,17 @@ using Deckster.Core.Collections;
 using Deckster.Core.Games.CardsAgainstHumanity;
 using Deckster.Core.Games.Common;
 
-
 namespace Deckster.Games.CardsAgainstHumanity;
 
 public class CardsAgainstHumanityGame : GameObject
 {
     public event NotifyPlayer<GameStartedNotification>? GameStarted;
-    public event NotifyPlayer<YouAreCzarNotification>? ItsYourTurn;
-    public event NotifyAll<PlayerIsCzarNotification>? ItsPlayersTurn;
     public event NotifyAll<PlayerPutWhiteCardsNotification>? PlayerPutCard;
     public event NotifyPlayer<PickTheFunniestCardsNotification>? PickTheFunniestCards;
+    public event NotifyAll<RoundStartedNotification>? RoundStarted; 
     public event NotifyAll<RoundEndedNotification>? RoundEnded;
     public event NotifyAll<GameEndedNotification>? GameEnded; 
+    public event NotifyPlayer<YouGotWhiteCardsNotification>? YouGotWhiteCards; 
     
     public int CzarPlayerIndex { get; set; } 
     public List<BlackCard> BlackPile { get; init; } = [];
@@ -86,12 +85,13 @@ public class CardsAgainstHumanityGame : GameObject
             await RespondAsync(request.PlayerId, response);
             return response;
         }
-        winner.BlackCards.Add(BlackPile.Pop());
+        var blackCard = BlackPile.Pop();
+        winner.BlackCards.Add(blackCard);
 
         await RoundEnded.InvokeOrDefault(() => new RoundEndedNotification
         {
             WinnerId = winner.Id,
-            Phrase = BlackCard.FormatText(winner.PlayedCards)
+            Phrase = blackCard.FormatText(winner.PlayedCards)
         });
 
         if (State == GameState.Finished)
@@ -105,16 +105,22 @@ public class CardsAgainstHumanityGame : GameObject
         foreach (var player in CurrentOpponents())
         {
             WhiteDiscardPile.AddRange(player.PlayedCards.PopAll());
+            List<WhiteCard> newCards;
             lock (_whitePileLock)
             {
-                player.WhiteCards.AddRange(WhitePile.PopUpTo(10 - winner.WhiteCards.Count));    
+                newCards = WhiteDiscardPile.PopUpTo(10 - player.WhiteCards.Count);
+                player.WhiteCards.AddRange(newCards);
             }
+            await YouGotWhiteCards.InvokeOrDefault(player.Id, () => new YouGotWhiteCardsNotification
+            {
+                WhiteCards = newCards.ToArray()
+            });
         }
 
         response = EmptyResponse.Ok;
         await RespondAsync(request.PlayerId, response);
         
-        CzarPlayerIndex = CzarPlayerIndex >= Players.Count ? 0 : CzarPlayerIndex + 1;
+        CzarPlayerIndex = CzarPlayerIndex >= Players.Count - 1 ? 0 : CzarPlayerIndex + 1;
         await NotifyNewRoundAsync();
         
         return response;
@@ -134,9 +140,9 @@ public class CardsAgainstHumanityGame : GameObject
         }
 
         var expectedCount = BlackCard.BlankCount;
-        if (request.WhiteCards.Length == expectedCount)
+        if (request.WhiteCards.Length != expectedCount)
         {
-            response = new PlayerViewOfGame { Error = $"You must submit {expectedCount} cards." };
+            response = new PlayerViewOfGame { Error = $"You submitted {request.WhiteCards.Length} cards. You must submit {expectedCount} cards." };
             await RespondAsync(playerId, response);
             return response;
         }
@@ -152,13 +158,14 @@ public class CardsAgainstHumanityGame : GameObject
         await RespondAsync(playerId, response);
         await PlayerPutCard.InvokeOrDefault(() => new PlayerPutWhiteCardsNotification { PlayerId = player.Id });
 
-        var whitePlayers = CurrentOpponents().ToArray();
-        if (whitePlayers.All(p => p.PlayedCards.Count >= 0))
+        var opponents = CurrentOpponents().ToArray();
+        if (opponents.All(p => p.PlayedCards.Count > 0))
         {
             var czar = CurrentCzar;
             await PickTheFunniestCards.InvokeOrDefault(czar.Id, () => new PickTheFunniestCardsNotification
             {
-                WhiteCards = whitePlayers.Select(p => p.PlayedCards).ToList()
+                BlackCard = BlackCard,
+                WhiteCards = opponents.Select(p => p.PlayedCards).ToList()
             });
         }
         
@@ -198,22 +205,24 @@ public class CardsAgainstHumanityGame : GameObject
     private async Task NotifyNewRoundAsync()
     {
         var czar = CurrentCzar;
-        await ItsYourTurn.InvokeOrDefault(czar.Id, new YouAreCzarNotification
+        await RoundStarted.InvokeOrDefault(() => new RoundStartedNotification
         {
-            BlackCard = BlackCard
-        });
-        await ItsPlayersTurn.InvokeOrDefault(() => new PlayerIsCzarNotification
-        {
-            PlayerId = czar.Id,
+            CzarPlayerId = czar.Id,
             BlackCard = BlackCard
         });
     }
 
-    private static PlayerViewOfGame GetPlayerViewOfGame(CardsAgainstHumanityPlayer player)
+    private PlayerViewOfGame GetPlayerViewOfGame(CardsAgainstHumanityPlayer player)
     {
         return new PlayerViewOfGame
         {
-            WhiteCards = player.WhiteCards.ToArray()
+            WhiteCards = player.WhiteCards.ToArray(),
+            OtherPlayers = Players.Where(p => p.Id != player.Id)
+                .Select(p => new OtherCardsAgainstHumanityPlayer
+                {
+                    PlayerId = p.Id,
+                    Name = p.Name
+                }).ToArray()
         };
     }
 }

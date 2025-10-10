@@ -3,12 +3,12 @@
  *
  * Notifications (events) for this game:
  * GameStarted: GameStartedNotification
- * ItsYourTurn: YouAreCzarNotification
- * ItsPlayersTurn: PlayerIsCzarNotification
  * PlayerPutCard: PlayerPutWhiteCardsNotification
  * PickTheFunniestCards: PickTheFunniestCardsNotification
+ * RoundStarted: RoundStartedNotification
  * RoundEnded: RoundEndedNotification
  * GameEnded: GameEndedNotification
+ * YouGotWhiteCards: YouGotWhiteCardsNotification
  *
 */
 package no.forse.decksterlib.cardsagainsthumanity

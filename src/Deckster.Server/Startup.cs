@@ -13,6 +13,7 @@ using Deckster.Server.Swagger;
 using JasperFx;
 using JasperFx.Events.Projections;
 using Marten;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.AspNetCore.WebSockets;
 using Microsoft.OpenApi;
@@ -136,6 +137,7 @@ public static class Startup
         app.LoadUser();
         app.UseWebSockets();
         app.UseRouting();
+        
         
         app.UseEndpoints(e =>
         {

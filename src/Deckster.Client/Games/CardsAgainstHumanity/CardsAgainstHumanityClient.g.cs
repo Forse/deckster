@@ -18,12 +18,12 @@ namespace Deckster.Client.Games.CardsAgainstHumanity;
 public class CardsAgainstHumanityClient(IClientChannel channel) : GameClient(channel)
 {
     public event Action<GameStartedNotification>? GameStarted;
-    public event Action<YouAreCzarNotification>? ItsYourTurn;
-    public event Action<PlayerIsCzarNotification>? ItsPlayersTurn;
     public event Action<PlayerPutWhiteCardsNotification>? PlayerPutCard;
     public event Action<PickTheFunniestCardsNotification>? PickTheFunniestCards;
+    public event Action<RoundStartedNotification>? RoundStarted;
     public event Action<RoundEndedNotification>? RoundEnded;
     public event Action<GameEndedNotification>? GameEnded;
+    public event Action<YouGotWhiteCardsNotification>? YouGotWhiteCards;
 
     public Task<EmptyResponse> PickFunniestCardsAsync(PickFunniestCardsRequest request, CancellationToken cancellationToken = default)
     {
@@ -44,23 +44,23 @@ public class CardsAgainstHumanityClient(IClientChannel channel) : GameClient(cha
                 case GameStartedNotification m:
                     GameStarted?.Invoke(m);
                     return;
-                case YouAreCzarNotification m:
-                    ItsYourTurn?.Invoke(m);
-                    return;
-                case PlayerIsCzarNotification m:
-                    ItsPlayersTurn?.Invoke(m);
-                    return;
                 case PlayerPutWhiteCardsNotification m:
                     PlayerPutCard?.Invoke(m);
                     return;
                 case PickTheFunniestCardsNotification m:
                     PickTheFunniestCards?.Invoke(m);
                     return;
+                case RoundStartedNotification m:
+                    RoundStarted?.Invoke(m);
+                    return;
                 case RoundEndedNotification m:
                     RoundEnded?.Invoke(m);
                     return;
                 case GameEndedNotification m:
                     GameEnded?.Invoke(m);
+                    return;
+                case YouGotWhiteCardsNotification m:
+                    YouGotWhiteCards?.Invoke(m);
                     return;
                 default:
                     return;
@@ -102,11 +102,11 @@ public static class CardsAgainstHumanityClientConveniences
     /// <summary>
     /// throws exception on error
     /// </summary>
-    public static async Task<WhiteCard[]> PlayWhiteCardsOrThrowAsync(this CardsAgainstHumanityClient self, WhiteCard[] whiteCards, CancellationToken cancellationToken = default)
+    public static async Task<(WhiteCard[] whiteCards, OtherCardsAgainstHumanityPlayer[] otherPlayers)> PlayWhiteCardsOrThrowAsync(this CardsAgainstHumanityClient self, WhiteCard[] whiteCards, CancellationToken cancellationToken = default)
     {
         var request = new PlayWhiteCardsRequest{ WhiteCards = whiteCards };
         var response = await self.SendAsync<PlayerViewOfGame>(request, true, cancellationToken);
-        return response.WhiteCards;
+        return (response.WhiteCards, response.OtherPlayers);
     }
 }
 

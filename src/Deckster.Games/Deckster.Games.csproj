@@ -18,9 +18,7 @@
 
     <ItemGroup>
       <None Remove="CardsAgainstHumanity\black_cards.txt" />
-      <EmbeddedResource Include="CardsAgainstHumanity\black_cards.txt" />
       <None Remove="CardsAgainstHumanity\white_cards.txt" />
-      <EmbeddedResource Include="CardsAgainstHumanity\white_cards.txt" />
     </ItemGroup>
 
 </Project>
