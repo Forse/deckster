@@ -1,0 +1,82 @@
+Of course 👍
+Here’s the English version of the same instructions — written clearly and precisely so another AI or engine can use it to recreate the classic Windows Hearts card game logic:
+
+🧭 Summary for AI Instructions:
+
+Create a digital card game that follows the rules of Microsoft Hearts (Windows 95–XP version).
+
+Basic Rules
+
+4 players (1 human + 3 computer opponents)
+
+Standard 52-card deck, 13 cards dealt to each player
+
+Goal: finish with the lowest total score
+
+Game ends when any player reaches 100 points — lowest total wins
+
+Passing Cards
+
+Round 1: pass 3 cards to the left
+
+Round 2: pass 3 cards to the right
+
+Round 3: pass 3 cards across (opposite player)
+
+Round 4: no passing
+
+Then repeat this 4-round cycle
+
+Gameplay
+
+Player holding ♣2 (Two of Clubs) starts the first trick
+
+Players must follow suit if possible
+
+If unable to follow suit:
+
+They may play any other card
+
+But hearts (♥) cannot be played until hearts are “broken”
+
+Breaking Hearts
+
+Hearts are “broken” the first time any heart is played because a player couldn’t follow suit
+
+After that, hearts can be played at any time
+
+Scoring
+
+Each heart (♥) = 1 point
+
+Queen of Spades (♠Q) = 13 points
+
+Total possible points per hand: 26
+
+Shooting the Moon
+
+If a player captures all 13 hearts + the Queen of Spades, then:
+
+All other players receive +26 points (default Windows rule)
+
+(Optional alternative rule: the shooter gets −26 points)
+
+Trick Resolution
+
+Highest card of the lead suit wins the trick
+
+Trick winner leads the next round
+
+Round End
+
+After 13 tricks, total up points for each player
+
+Continue with the next round (apply the next pass direction)
+
+Game End
+
+When a player’s total score ≥ 100, the game ends
+
+The player with the lowest total score wins
+
+Would you like me to make a technical spec version next — something formatted like a design document or pseudocode outline for implementing the logic?
