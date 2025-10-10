@@ -51,6 +51,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.CrazyEight
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.Gabong", "Deckster.Modules.Gabong\Deckster.Modules.Gabong.csproj", "{D6BF9A41-857D-4BF8-9D23-6B9880BEAF0C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.Idiot", "Deckster.Modules.Idiot\Deckster.Modules.Idiot.csproj", "{C99C1B1C-5D42-4B71-9DA8-5A18950F65A8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -133,6 +135,10 @@ Global
 		{D6BF9A41-857D-4BF8-9D23-6B9880BEAF0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D6BF9A41-857D-4BF8-9D23-6B9880BEAF0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D6BF9A41-857D-4BF8-9D23-6B9880BEAF0C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C99C1B1C-5D42-4B71-9DA8-5A18950F65A8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C99C1B1C-5D42-4B71-9DA8-5A18950F65A8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C99C1B1C-5D42-4B71-9DA8-5A18950F65A8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C99C1B1C-5D42-4B71-9DA8-5A18950F65A8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -157,6 +163,7 @@ Global
 		{BE5A2B92-0F18-4892-AE93-124763C5F4E1} = {42EA48D7-F28C-4426-AFDB-8D743BD5B006}
 		{8FC45E8E-906F-4EE5-B2E4-6D83373C8D19} = {42EA48D7-F28C-4426-AFDB-8D743BD5B006}
 		{D6BF9A41-857D-4BF8-9D23-6B9880BEAF0C} = {42EA48D7-F28C-4426-AFDB-8D743BD5B006}
+		{C99C1B1C-5D42-4B71-9DA8-5A18950F65A8} = {42EA48D7-F28C-4426-AFDB-8D743BD5B006}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {AE622423-92CC-4E60-ADDA-E76DEFF6CB96}

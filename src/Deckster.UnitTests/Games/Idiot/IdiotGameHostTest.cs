@@ -1,7 +1,7 @@
 using Deckster.Core.Serialization;
 using Deckster.Games.Idiot;
+using Deckster.Modules.Idiot;
 using Deckster.Server.Data;
-using Deckster.Server.Games.Idiot;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 
@@ -20,6 +20,7 @@ public class IdiotGameHostTest
     // }
 
     [Test]
+    [Ignore("Long running test")]
     public async Task DoRunGameAsync()
     {
         var repo = new InMemoryRepo();

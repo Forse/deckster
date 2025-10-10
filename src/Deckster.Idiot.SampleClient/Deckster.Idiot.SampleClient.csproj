@@ -11,6 +11,7 @@
     <ItemGroup>
       <ProjectReference Include="..\Deckster.Client\Deckster.Client.csproj" />
       <ProjectReference Include="..\Deckster.Core\Deckster.Core.csproj" />
+      <ProjectReference Include="..\Deckster.Modules.Idiot\Deckster.Modules.Idiot.csproj" />
     </ItemGroup>
 
     <ItemGroup>

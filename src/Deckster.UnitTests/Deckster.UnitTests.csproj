@@ -22,6 +22,7 @@
       <ProjectReference Include="..\Deckster.Modules.ChatRoom\Deckster.Modules.ChatRoom.csproj" />
       <ProjectReference Include="..\Deckster.Modules.CrazyEights\Deckster.Modules.CrazyEights.csproj" />
       <ProjectReference Include="..\Deckster.Modules.Gabong\Deckster.Modules.Gabong.csproj" />
+      <ProjectReference Include="..\Deckster.Modules.Idiot\Deckster.Modules.Idiot.csproj" />
     </ItemGroup>
 
 </Project>

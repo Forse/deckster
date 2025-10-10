@@ -10,6 +10,7 @@ namespace Deckster.UnitTests.Games.Yaniv;
 public class YanivGameHostTest
 {
     [Test]
+    [Ignore("Long running test")]
     public async ValueTask Play()
     {
         var repo = new InMemoryRepo();

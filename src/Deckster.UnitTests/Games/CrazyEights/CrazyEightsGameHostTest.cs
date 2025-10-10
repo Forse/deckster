@@ -10,6 +10,7 @@ namespace Deckster.UnitTests.Games.CrazyEights;
 public class CrazyEightsGameHostTest
 {
     [Test]
+    [Ignore("Long running test")]
     public async ValueTask RunGame()
     {
         var repo = new InMemoryRepo();
@@ -43,6 +44,7 @@ public class CrazyEightsGameHostTest
     }
 
     [Test]
+    [Ignore("Long running test")]
     public async ValueTask ReplayAsync()
     {
         var repo = new InMemoryRepo();

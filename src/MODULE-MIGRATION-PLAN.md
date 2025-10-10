@@ -14,6 +14,7 @@ For each game (Bullshit, ChatRoom, CrazyEights, Gabong, Idiot, TexasHoldEm, Yani
 - [x] ChatRoom migrated to module project, server wiring removed, sample trimmed.
 - [x] CrazyEights migrated to module project with module-hosted bot and configuration updates.
 - [x] Gabong migrated to module project with bot relocation and configuration updates.
+- [x] Idiot migrated to module project with bot/state relocation and configuration updates.
 - [ ] Remaining games: create module project(s), move hosts/projections/controllers/bots, adjust samples, register assemblies, and smoke-test dynamic loading.
 
 ## 3. Client & Shared Surface Area
