@@ -32,3 +32,8 @@ public class PlayerIsDoneNotification : DecksterNotification
 {
     public Guid PlayerId { get; init; }
 }
+
+public class ItsYourTurnNotification : DecksterNotification
+{
+    public required PlayerViewOfGame PlayerViewOfGame { get; init; }
+}

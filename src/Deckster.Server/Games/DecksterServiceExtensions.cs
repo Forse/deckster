@@ -1,3 +1,4 @@
+using Deckster.Server.Games.BigTwo;
 using Deckster.Server.Games.Bullshit;
 using Deckster.Server.Games.ChatRoom;
 using Deckster.Server.Games.CrazyEights;
@@ -22,6 +23,7 @@ public static class DecksterServiceExtensions
         services.AddTransient<GabongGameHost>();
         services.AddTransient<IdiotGameHost>();
         services.AddTransient<YanivGameHost>();
+        services.AddTransient<BigTwoGameHost>();
         return services;
     }
 }

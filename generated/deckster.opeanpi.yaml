@@ -1,4 +1,4 @@
-openapi: 3.0.1
+openapi: 3.0.4
 info:
   title: Deckster
   description: Deckster
@@ -128,6 +128,16 @@ components:
           Bullshit.DiscardPileShuffledNotification: '#/components/schemas/Bullshit.DiscardPileShuffledNotification'
           Bullshit.BullshitBroadcastNotification: '#/components/schemas/Bullshit.BullshitBroadcastNotification'
           Bullshit.BullshitPlayerNotification: '#/components/schemas/Bullshit.BullshitPlayerNotification'
+          BigTwo.PlayCardsRequest: '#/components/schemas/BigTwo.PlayCardsRequest'
+          BigTwo.PassRequest: '#/components/schemas/BigTwo.PassRequest'
+          BigTwo.PlayerViewOfGame: '#/components/schemas/BigTwo.PlayerViewOfGame'
+          BigTwo.PlayerPassedNotification: '#/components/schemas/BigTwo.PlayerPassedNotification'
+          BigTwo.PlayerPutCardsNotification: '#/components/schemas/BigTwo.PlayerPutCardsNotification'
+          BigTwo.AllOtherPlayersPassedNotification: '#/components/schemas/BigTwo.AllOtherPlayersPassedNotification'
+          BigTwo.GameStartedNotification: '#/components/schemas/BigTwo.GameStartedNotification'
+          BigTwo.GameEndedNotification: '#/components/schemas/BigTwo.GameEndedNotification'
+          BigTwo.PlayerIsDoneNotification: '#/components/schemas/BigTwo.PlayerIsDoneNotification'
+          BigTwo.ItsYourTurnNotification: '#/components/schemas/BigTwo.ItsYourTurnNotification'
           Handshake.HelloSuccessMessage: '#/components/schemas/Handshake.HelloSuccessMessage'
           Handshake.ConnectSuccessMessage: '#/components/schemas/Handshake.ConnectSuccessMessage'
           Handshake.ConnectFailureMessage: '#/components/schemas/Handshake.ConnectFailureMessage'
@@ -188,6 +198,8 @@ components:
           Bullshit.BullshitRequest: '#/components/schemas/Bullshit.BullshitRequest'
           Bullshit.DrawCardRequest: '#/components/schemas/Bullshit.DrawCardRequest'
           Bullshit.PassRequest: '#/components/schemas/Bullshit.PassRequest'
+          BigTwo.PlayCardsRequest: '#/components/schemas/BigTwo.PlayCardsRequest'
+          BigTwo.PassRequest: '#/components/schemas/BigTwo.PassRequest'
           Gabong.PutCardRequest: '#/components/schemas/Gabong.PutCardRequest'
           Gabong.DrawCardRequest: '#/components/schemas/Gabong.DrawCardRequest'
           Gabong.PassRequest: '#/components/schemas/Gabong.PassRequest'
@@ -265,6 +277,13 @@ components:
           Bullshit.DiscardPileShuffledNotification: '#/components/schemas/Bullshit.DiscardPileShuffledNotification'
           Bullshit.BullshitBroadcastNotification: '#/components/schemas/Bullshit.BullshitBroadcastNotification'
           Bullshit.BullshitPlayerNotification: '#/components/schemas/Bullshit.BullshitPlayerNotification'
+          BigTwo.PlayerPassedNotification: '#/components/schemas/BigTwo.PlayerPassedNotification'
+          BigTwo.PlayerPutCardsNotification: '#/components/schemas/BigTwo.PlayerPutCardsNotification'
+          BigTwo.AllOtherPlayersPassedNotification: '#/components/schemas/BigTwo.AllOtherPlayersPassedNotification'
+          BigTwo.GameStartedNotification: '#/components/schemas/BigTwo.GameStartedNotification'
+          BigTwo.GameEndedNotification: '#/components/schemas/BigTwo.GameEndedNotification'
+          BigTwo.PlayerIsDoneNotification: '#/components/schemas/BigTwo.PlayerIsDoneNotification'
+          BigTwo.ItsYourTurnNotification: '#/components/schemas/BigTwo.ItsYourTurnNotification'
           Gabong.GameStartedNotification: '#/components/schemas/Gabong.GameStartedNotification'
           Gabong.GameEndedNotification: '#/components/schemas/Gabong.GameEndedNotification'
           Gabong.RoundStartedNotification: '#/components/schemas/Gabong.RoundStartedNotification'
@@ -302,6 +321,7 @@ components:
           ChatRoom.ChatResponse: '#/components/schemas/ChatRoom.ChatResponse'
           Bullshit.BullshitResponse: '#/components/schemas/Bullshit.BullshitResponse'
           Bullshit.CardResponse: '#/components/schemas/Bullshit.CardResponse'
+          BigTwo.PlayerViewOfGame: '#/components/schemas/BigTwo.PlayerViewOfGame'
           Gabong.PlayerViewOfGame: '#/components/schemas/Gabong.PlayerViewOfGame'
           Gabong.GabongCardResponse: '#/components/schemas/Gabong.GabongCardResponse'
     Handshake.ConnectMessage:
@@ -2077,6 +2097,134 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/Common.Card'
+    BigTwo.PlayCardsRequest:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - type: object
+          properties:
+            cards:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+    BigTwo.PassRequest:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - type: object
+    BigTwo.PlayerViewOfGame:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterResponse'
+        - type: object
+          properties:
+            cards:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+            topOfPile:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+            otherPlayers:
+              type: array
+              items:
+                $ref: '#/components/schemas/BigTwo.OtherBigTwoPlayer'
+    BigTwo.OtherBigTwoPlayer:
+      type: object
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        numberOfCards:
+          type: integer
+          format: int32
+    BigTwo.PlayerPassedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+    BigTwo.PlayerPutCardsNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+            cards:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+    BigTwo.AllOtherPlayersPassedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+    BigTwo.GameStartedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            gameId:
+              type: string
+              format: uuid
+    BigTwo.GameEndedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            players:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.PlayerData'
+            winnerId:
+              type: string
+              format: uuid
+            winnerName:
+              type: string
+    BigTwo.PlayerIsDoneNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+    BigTwo.ItsYourTurnNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerViewOfGame:
+              type: object
+              allOf:
+                - $ref: '#/components/schemas/Protocol.DecksterResponse'
+                - type: object
+                  properties:
+                    cards:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Common.Card'
+                    topOfPile:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Common.Card'
+                    otherPlayers:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/BigTwo.OtherBigTwoPlayer'
     Handshake.HelloSuccessMessage:
       type: object
       allOf:

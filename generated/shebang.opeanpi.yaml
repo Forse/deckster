@@ -1,8 +1,394 @@
-openapi: 3.0.1
+openapi: 3.0.4
 info:
   title: Deckster.Server
   version: '1.0'
 paths:
+  /bigtwo/description:
+    get:
+      tags:
+        - BigTwo
+      responses:
+        '200':
+          description: OK
+  /bigtwo/metadata:
+    get:
+      tags:
+        - BigTwo
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Meta.GameMeta'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meta.GameMeta'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Meta.GameMeta'
+  /bigtwo:
+    get:
+      tags:
+        - BigTwo
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameOverviewVm'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameOverviewVm'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameOverviewVm'
+  /bigtwo/games:
+    get:
+      tags:
+        - BigTwo
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Controllers.GameVm'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Controllers.GameVm'
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Controllers.GameVm'
+  '/bigtwo/games/{name}':
+    get:
+      tags:
+        - BigTwo
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+        '404':
+          description: Not Found
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+    delete:
+      tags:
+        - BigTwo
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+        '404':
+          description: Not Found
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+  '/bigtwo/games/{name}/bot':
+    post:
+      tags:
+        - BigTwo
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+  /bigtwo/previousgames:
+    get:
+      tags:
+        - BigTwo
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BigTwo.BigTwoGame'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BigTwo.BigTwoGame'
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BigTwo.BigTwoGame'
+  '/bigtwo/previousgames/{id}':
+    get:
+      tags:
+        - BigTwo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricBigTwoGame'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricBigTwoGame'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricBigTwoGame'
+  '/bigtwo/previousgames/{id}/{version}':
+    get:
+      tags:
+        - BigTwo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricBigTwoGame'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricBigTwoGame'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricBigTwoGame'
+  '/bigtwo/create/{name}':
+    post:
+      tags:
+        - BigTwo
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+        '400':
+          description: Bad Request
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+  /bigtwo/create:
+    post:
+      tags:
+        - BigTwo
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+        '400':
+          description: Bad Request
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+  '/bigtwo/games/{name}/start':
+    post:
+      tags:
+        - BigTwo
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+        '404':
+          description: Not Found
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+  '/bigtwo/join/{gameName}':
+    get:
+      tags:
+        - BigTwo
+      parameters:
+        - name: gameName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+  '/bigtwo/join/{connectionId}/finish':
+    get:
+      tags:
+        - BigTwo
+      parameters:
+        - name: connectionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  '/bigtwo/spectate/{gameName}':
+    get:
+      tags:
+        - BigTwo
+      parameters:
+        - name: gameName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+  '/bigtwo/spectate/{connectionId}/finish':
+    get:
+      tags:
+        - BigTwo
+      parameters:
+        - name: connectionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
   /bullshit/description:
     get:
       tags:
@@ -3138,6 +3524,209 @@ paths:
           description: OK
 components:
   schemas:
+    BigTwo.AllOtherPlayersPassedNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          additionalProperties: false
+    BigTwo.BigTwoGame:
+      allOf:
+        - $ref: '#/components/schemas/Games.GameObject'
+        - required:
+            - currentPlayer
+            - deck
+            - discardPile
+            - initialCardsPerPlayer
+            - numberOfPlayers
+            - passedPlayers
+            - players
+            - stockPile
+          type: object
+          properties:
+            initialCardsPerPlayer:
+              type: integer
+              format: int32
+            numberOfPlayers:
+              type: integer
+              format: int32
+            deck:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+            stockPile:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+            discardPile:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+            players:
+              type: array
+              items:
+                $ref: '#/components/schemas/BigTwo.BigTwoPlayer'
+            currentPlayer:
+              $ref: '#/components/schemas/BigTwo.BigTwoPlayer'
+            passedPlayers:
+              type: array
+              items:
+                type: string
+                format: uuid
+          additionalProperties: false
+    BigTwo.BigTwoPlayer:
+      required:
+        - hand
+        - playerId
+        - playerName
+        - turnOrder
+      type: object
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        playerName:
+          type: string
+        hand:
+          type: array
+          items:
+            $ref: '#/components/schemas/Common.Card'
+        turnOrder:
+          type: integer
+          format: int32
+      additionalProperties: false
+    BigTwo.GameEndedNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - players
+            - winnerId
+            - winnerName
+          type: object
+          properties:
+            players:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.PlayerData'
+            winnerId:
+              type: string
+              format: uuid
+            winnerName:
+              type: string
+          additionalProperties: false
+    BigTwo.GameStartedNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - gameId
+          type: object
+          properties:
+            gameId:
+              type: string
+              format: uuid
+          additionalProperties: false
+    BigTwo.ItsYourTurnNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - playerViewOfGame
+          type: object
+          properties:
+            playerViewOfGame:
+              $ref: '#/components/schemas/BigTwo.PlayerViewOfGame'
+          additionalProperties: false
+    BigTwo.OtherBigTwoPlayer:
+      required:
+        - name
+        - numberOfCards
+        - playerId
+      type: object
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        numberOfCards:
+          type: integer
+          format: int32
+      additionalProperties: false
+    BigTwo.PassRequest:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - type: object
+          additionalProperties: false
+    BigTwo.PlayCardsRequest:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - required:
+            - cards
+          type: object
+          properties:
+            cards:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+          additionalProperties: false
+    BigTwo.PlayerIsDoneNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - playerId
+          type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+          additionalProperties: false
+    BigTwo.PlayerPassedNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - playerId
+          type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+          additionalProperties: false
+    BigTwo.PlayerPutCardsNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - cards
+            - playerId
+          type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+            cards:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+          additionalProperties: false
+    BigTwo.PlayerViewOfGame:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterResponse'
+        - required:
+            - cards
+            - otherPlayers
+            - topOfPile
+          type: object
+          properties:
+            cards:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+            topOfPile:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+            otherPlayers:
+              type: array
+              items:
+                $ref: '#/components/schemas/BigTwo.OtherBigTwoPlayer'
+          additionalProperties: false
     Bullshit.BullshitBroadcastNotification:
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterNotification'
@@ -3940,6 +4529,13 @@ components:
           CrazyEights.CrazyEightsGame: '#/components/schemas/CrazyEights.CrazyEightsGame'
           ChatRoom.ChatRoom: '#/components/schemas/ChatRoom.ChatRoom'
           Bullshit.BullshitGame: '#/components/schemas/Bullshit.BullshitGame'
+          BigTwo.BigTwoGame: '#/components/schemas/BigTwo.BigTwoGame'
+    Data.HistoricBigTwoGame:
+      type: object
+      properties:
+        game:
+          $ref: '#/components/schemas/BigTwo.BigTwoGame'
+      additionalProperties: false
     Data.HistoricBullshitGame:
       type: object
       properties:
@@ -4445,6 +5041,7 @@ components:
               CrazyEights.CrazyEightsGame: '#/components/schemas/CrazyEights.CrazyEightsGame'
               ChatRoom.ChatRoom: '#/components/schemas/ChatRoom.ChatRoom'
               Bullshit.BullshitGame: '#/components/schemas/Bullshit.BullshitGame'
+              BigTwo.BigTwoGame: '#/components/schemas/BigTwo.BigTwoGame'
     Games.GameState:
       enum:
         - Waiting
@@ -5107,6 +5704,16 @@ components:
           Bullshit.DiscardPileShuffledNotification: '#/components/schemas/Bullshit.DiscardPileShuffledNotification'
           Bullshit.BullshitBroadcastNotification: '#/components/schemas/Bullshit.BullshitBroadcastNotification'
           Bullshit.BullshitPlayerNotification: '#/components/schemas/Bullshit.BullshitPlayerNotification'
+          BigTwo.PlayCardsRequest: '#/components/schemas/BigTwo.PlayCardsRequest'
+          BigTwo.PassRequest: '#/components/schemas/BigTwo.PassRequest'
+          BigTwo.PlayerViewOfGame: '#/components/schemas/BigTwo.PlayerViewOfGame'
+          BigTwo.PlayerPassedNotification: '#/components/schemas/BigTwo.PlayerPassedNotification'
+          BigTwo.PlayerPutCardsNotification: '#/components/schemas/BigTwo.PlayerPutCardsNotification'
+          BigTwo.AllOtherPlayersPassedNotification: '#/components/schemas/BigTwo.AllOtherPlayersPassedNotification'
+          BigTwo.GameStartedNotification: '#/components/schemas/BigTwo.GameStartedNotification'
+          BigTwo.GameEndedNotification: '#/components/schemas/BigTwo.GameEndedNotification'
+          BigTwo.PlayerIsDoneNotification: '#/components/schemas/BigTwo.PlayerIsDoneNotification'
+          BigTwo.ItsYourTurnNotification: '#/components/schemas/BigTwo.ItsYourTurnNotification'
           Handshake.ConnectMessage: '#/components/schemas/Handshake.ConnectMessage'
           Handshake.HelloSuccessMessage: '#/components/schemas/Handshake.HelloSuccessMessage'
           Handshake.ConnectSuccessMessage: '#/components/schemas/Handshake.ConnectSuccessMessage'
@@ -5191,6 +5798,13 @@ components:
               Bullshit.DiscardPileShuffledNotification: '#/components/schemas/Bullshit.DiscardPileShuffledNotification'
               Bullshit.BullshitBroadcastNotification: '#/components/schemas/Bullshit.BullshitBroadcastNotification'
               Bullshit.BullshitPlayerNotification: '#/components/schemas/Bullshit.BullshitPlayerNotification'
+              BigTwo.PlayerPassedNotification: '#/components/schemas/BigTwo.PlayerPassedNotification'
+              BigTwo.PlayerPutCardsNotification: '#/components/schemas/BigTwo.PlayerPutCardsNotification'
+              BigTwo.AllOtherPlayersPassedNotification: '#/components/schemas/BigTwo.AllOtherPlayersPassedNotification'
+              BigTwo.GameStartedNotification: '#/components/schemas/BigTwo.GameStartedNotification'
+              BigTwo.GameEndedNotification: '#/components/schemas/BigTwo.GameEndedNotification'
+              BigTwo.PlayerIsDoneNotification: '#/components/schemas/BigTwo.PlayerIsDoneNotification'
+              BigTwo.ItsYourTurnNotification: '#/components/schemas/BigTwo.ItsYourTurnNotification'
     Protocol.DecksterRequest:
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterMessage'
@@ -5240,6 +5854,8 @@ components:
               Bullshit.BullshitRequest: '#/components/schemas/Bullshit.BullshitRequest'
               Bullshit.DrawCardRequest: '#/components/schemas/Bullshit.DrawCardRequest'
               Bullshit.PassRequest: '#/components/schemas/Bullshit.PassRequest'
+              BigTwo.PlayCardsRequest: '#/components/schemas/BigTwo.PlayCardsRequest'
+              BigTwo.PassRequest: '#/components/schemas/BigTwo.PassRequest'
     Protocol.DecksterResponse:
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterMessage'
@@ -5275,6 +5891,7 @@ components:
               ChatRoom.ChatResponse: '#/components/schemas/ChatRoom.ChatResponse'
               Bullshit.BullshitResponse: '#/components/schemas/Bullshit.BullshitResponse'
               Bullshit.CardResponse: '#/components/schemas/Bullshit.CardResponse'
+              BigTwo.PlayerViewOfGame: '#/components/schemas/BigTwo.PlayerViewOfGame'
     TexasHoldEm.BetRequest:
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterRequest'

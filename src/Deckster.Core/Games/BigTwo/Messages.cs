@@ -14,7 +14,7 @@ public class PassRequest: DecksterRequest;
 public class PlayerViewOfGame : DecksterResponse
 {
     public List<Card> Cards { get; init; } = [];
-    public int CurrentCardNumber { get; init; } // 1, 2, 3, 5
+    public List<Card> TopOfPile { get; init; } = [];
     public List<OtherBigTwoPlayer> OtherPlayers { get; init; } = [];
     
     public PlayerViewOfGame()
