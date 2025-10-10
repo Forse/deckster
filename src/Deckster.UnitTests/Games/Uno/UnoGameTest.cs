@@ -4,7 +4,6 @@ using Deckster.Core.Games.Uno;
 using Deckster.Core.Serialization;
 using Deckster.Games.Collections;
 using Deckster.Games.Uno;
-using Deckster.Server.Games.Uno;
 using NUnit.Framework;
 
 namespace Deckster.UnitTests.Games.Uno;

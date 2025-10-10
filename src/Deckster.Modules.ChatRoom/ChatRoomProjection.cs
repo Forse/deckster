@@ -1,7 +1,8 @@
 using Deckster.Core.Games.ChatRoom;
 using Deckster.Games.ChatRoom;
+using Deckster.Server.Games;
 
-namespace Deckster.Server.Games.ChatRoom;
+namespace Deckster.Modules.ChatRoom;
 
 public class ChatRoomProjection : GameProjection<Deckster.Games.ChatRoom.ChatRoom>
 {
@@ -13,7 +14,7 @@ public class ChatRoomProjection : GameProjection<Deckster.Games.ChatRoom.ChatRoo
         chat.Name = host.Name;
         chat.RespondAsync = host.RespondAsync;
         chat.PlayerSaid += host.NotifyAllAsync;
-        
+
         return (chat, started);
     }
 

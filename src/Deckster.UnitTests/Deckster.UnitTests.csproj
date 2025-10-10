@@ -18,6 +18,8 @@
       <ProjectReference Include="..\Deckster.Core\Deckster.Core.csproj" />
       <ProjectReference Include="..\Deckster.Games\Deckster.Games.csproj" />
       <ProjectReference Include="..\Deckster.Server\Deckster.Server.csproj" />
+      <ProjectReference Include="..\Deckster.Modules.Uno\Deckster.Modules.Uno.csproj" />
+      <ProjectReference Include="..\Deckster.Modules.ChatRoom\Deckster.Modules.ChatRoom.csproj" />
     </ItemGroup>
 
 </Project>

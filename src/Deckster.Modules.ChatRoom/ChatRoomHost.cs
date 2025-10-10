@@ -1,16 +1,17 @@
 using System.Diagnostics.CodeAnalysis;
-using Deckster.ChatRoom.SampleClient;
 using Deckster.Client.Games.ChatRoom;
 using Deckster.Core.Games.ChatRoom;
 using Deckster.Core.Games.Common;
 using Deckster.Core.Protocol;
 using Deckster.Core.Serialization;
 using Deckster.Games;
+using Deckster.Modules.ChatRoom.Bots;
 using Deckster.Server.Communication;
 using Deckster.Server.Data;
+using Deckster.Server.Games;
 using Deckster.Server.Games.Common.Fakes;
 
-namespace Deckster.Server.Games.ChatRoom;
+namespace Deckster.Modules.ChatRoom;
 
 public class ChatRoomHost : GameHost
 {
@@ -21,7 +22,7 @@ public class ChatRoomHost : GameHost
     private readonly ChatRoomProjection _projection = new();
     private readonly Deckster.Games.ChatRoom.ChatRoom _chatRoom;
 
-    private readonly List<TronderBot> _bots = new();
+    private readonly List<TronderBot> _bots = [];
 
     public ChatRoomHost(IRepo repo) : base(null)
     {
@@ -31,22 +32,16 @@ public class ChatRoomHost : GameHost
         _events.Append(startEvent);
     }
 
-    public override Task StartAsync()
-    {
-        return Task.CompletedTask;
-    }
+    public override Task StartAsync() => Task.CompletedTask;
 
-    public override Task NotifySelfAsync(DecksterRequest notification)
-    {
-        return Task.CompletedTask;
-    }
+    public override Task NotifySelfAsync(DecksterRequest notification) => Task.CompletedTask;
 
     protected override async void RequestReceived(IServerChannel channel, DecksterRequest request)
     {
         try
         {
             Console.WriteLine($"Received: {request.Pretty()}");
-            
+
             switch (request)
             {
                 case SendChatRequest message:
@@ -68,7 +63,6 @@ public class ChatRoomHost : GameHost
             // ¯\_(ツ)_/¯
             return;
         }
-        
     }
 
     public override bool TryAddBot([MaybeNullWhen(true)] out string error)
@@ -100,7 +94,7 @@ public class ChatRoomHost : GameHost
         }
         catch
         {
-             // ¯\_(ツ)_/¯
+            // ¯\_(ツ)_/¯
         }
     }
 }

@@ -1,7 +1,7 @@
 using Deckster.Core.Serialization;
 using Deckster.Games.Uno;
+using Deckster.Modules.Uno;
 using Deckster.Server.Data;
-using Deckster.Server.Games.Uno;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 

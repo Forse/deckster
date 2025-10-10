@@ -1,6 +1,7 @@
+using Deckster.Modules.ChatRoom;
+using Deckster.Server.Controllers;
 using Deckster.Server.Data;
 using Deckster.Server.Games;
-using Deckster.Server.Games.ChatRoom;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Deckster.Server.Controllers;

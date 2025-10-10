@@ -7,7 +7,7 @@
 - `Deckster.Client` wraps server APIs with generated game clients (`Deckster.Client/Games/*/*Client.g.cs`) and WebSocket plumbing (`Deckster.Client/GameApi.cs`, `Deckster.Client/Games/GameClient.cs`).
 - Sample bots and CLIs under `Deckster.*.SampleClient` demonstrate expected flows; they log in, create games, then drive the generated clients.
 - Modular loading is starting to land: modules implement `Deckster.Core/Modules/IGameModule.cs`, and `Deckster.Server/Modules/GameModuleLoader.cs` wires assemblies listed in `appsettings.json:GameModules`.
-- First example lives in `Deckster.Modules.Uno`, which implements `IGameModule`, registers `UnoGameHost`, and ships the `UnoController` so endpoints light up when the module assembly is loaded.
+- First examples live in `Deckster.Modules.Uno` and `Deckster.Modules.ChatRoom`, which implement `IGameModule`, register their hosts, and include the corresponding controllers so endpoints light up when the module assemblies are loaded.
 
 ## Runtime Flows
 - Authentication uses `/login` (`Deckster.Server/Controllers/HomeController.cs`) returning `UserModel` with `AccessToken`; cookie + bearer tokens are both in play.
