@@ -65,4 +65,16 @@ public class DecksterGameTools
 
         await _clientWrapper.StartGameAsync(gameType, gameId);
     }
+
+    [McpServerTool]
+    [Description("Lists previous/historical games for a specific game type. Returns game data as JSON.")]
+    public async Task<string> GetPreviousGamesAsync(string gameType)
+    {
+        if (_clientWrapper == null)
+        {
+            throw new InvalidOperationException("Client wrapper is not configured");
+        }
+
+        return await _clientWrapper.GetPreviousGamesAsync(gameType);
+    }
 }
