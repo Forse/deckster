@@ -47,6 +47,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.Uno", "Dec
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.ChatRoom", "Deckster.Modules.ChatRoom\Deckster.Modules.ChatRoom.csproj", "{BE5A2B92-0F18-4892-AE93-124763C5F4E1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.CrazyEights", "Deckster.Modules.CrazyEights\Deckster.Modules.CrazyEights.csproj", "{8FC45E8E-906F-4EE5-B2E4-6D83373C8D19}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -121,6 +123,10 @@ Global
 		{BE5A2B92-0F18-4892-AE93-124763C5F4E1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BE5A2B92-0F18-4892-AE93-124763C5F4E1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BE5A2B92-0F18-4892-AE93-124763C5F4E1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8FC45E8E-906F-4EE5-B2E4-6D83373C8D19}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8FC45E8E-906F-4EE5-B2E4-6D83373C8D19}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8FC45E8E-906F-4EE5-B2E4-6D83373C8D19}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8FC45E8E-906F-4EE5-B2E4-6D83373C8D19}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -143,6 +149,7 @@ Global
 		{15FD6712-AFF7-42EC-BBAD-28E23B77107B} = {E66EE07A-1B20-4842-A77D-5A71F8FD3E0B}
 		{07D44B71-59C8-4C87-8E98-0E24839B1536} = {42EA48D7-F28C-4426-AFDB-8D743BD5B006}
 		{BE5A2B92-0F18-4892-AE93-124763C5F4E1} = {42EA48D7-F28C-4426-AFDB-8D743BD5B006}
+		{8FC45E8E-906F-4EE5-B2E4-6D83373C8D19} = {42EA48D7-F28C-4426-AFDB-8D743BD5B006}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {AE622423-92CC-4E60-ADDA-E76DEFF6CB96}

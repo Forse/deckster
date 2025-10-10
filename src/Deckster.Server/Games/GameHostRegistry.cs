@@ -7,7 +7,6 @@ using Deckster.Core.Games.Common;
 using Deckster.Core.Serialization;
 using Deckster.Server.Communication;
 using Deckster.Server.Data;
-using Deckster.Server.Games.CrazyEights;
 
 namespace Deckster.Server.Games;
 

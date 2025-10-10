@@ -1,7 +1,7 @@
 using Deckster.Core.Serialization;
 using Deckster.Games.CrazyEights;
+using Deckster.Modules.CrazyEights;
 using Deckster.Server.Data;
-using Deckster.Server.Games.CrazyEights;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 

@@ -1,6 +1,6 @@
 using Deckster.Games;
 using Deckster.Server.Games;
-using Deckster.Server.Games.CrazyEights;
+using Deckster.Modules.CrazyEights;
 using NUnit.Framework;
 
 namespace Deckster.UnitTests;

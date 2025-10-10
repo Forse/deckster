@@ -10,10 +10,8 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Deckster.Bullshit.SampleClient\Deckster.Bullshit.SampleClient.csproj" />
-      <ProjectReference Include="..\Deckster.ChatRoom.SampleClient\Deckster.ChatRoom.SampleClient.csproj" />
       <ProjectReference Include="..\Deckster.Client\Deckster.Client.csproj" />
       <ProjectReference Include="..\Deckster.Core\Deckster.Core.csproj" />
-      <ProjectReference Include="..\Deckster.CrazyEights.SampleClient\Deckster.CrazyEights.SampleClient.csproj" />
       <ProjectReference Include="..\Deckster.Gabong.SampleClient\Deckster.Gabong.SampleClient.csproj" />
       <ProjectReference Include="..\Deckster.Games\Deckster.Games.csproj" />
       <ProjectReference Include="..\Deckster.Idiot.SampleClient\Deckster.Idiot.SampleClient.csproj" />

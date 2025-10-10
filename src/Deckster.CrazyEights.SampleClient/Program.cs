@@ -1,6 +1,7 @@
 ﻿using Deckster.Client;
 using Deckster.Client.Games.CrazyEights;
 using Deckster.Client.Logging;
+using Deckster.Modules.CrazyEights.Bots;
 using Microsoft.Extensions.Logging;
 
 namespace Deckster.CrazyEights.SampleClient;

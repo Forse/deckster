@@ -12,6 +12,7 @@
 ## 2. Port Remaining Built-In Games (Repeatable Pattern)
 For each game (Bullshit, ChatRoom, CrazyEights, Gabong, Idiot, TexasHoldEm, Yaniv):
 - [x] ChatRoom migrated to module project, server wiring removed, sample trimmed.
+- [x] CrazyEights migrated to module project with module-hosted bot and configuration updates.
 - [ ] Remaining games: create module project(s), move hosts/projections/controllers/bots, adjust samples, register assemblies, and smoke-test dynamic loading.
 
 ## 3. Client & Shared Surface Area

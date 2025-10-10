@@ -1,5 +1,4 @@
 using Deckster.Server.Games.Bullshit;
-using Deckster.Server.Games.CrazyEights;
 using Deckster.Server.Games.Gabong;
 using Deckster.Server.Games.Idiot;
 using Deckster.Server.Games.TexasHoldEm;
@@ -13,7 +12,6 @@ public static class DecksterServiceExtensions
     {
         services.AddSingleton<BullshitGameHost>();
         services.AddSingleton<GameHostRegistry>();
-        services.AddTransient<CrazyEightsGameHost>();
         services.AddTransient<TexasHoldEmGameHost>();
         services.AddTransient<GabongGameHost>();
         services.AddTransient<IdiotGameHost>();
