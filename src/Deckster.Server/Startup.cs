@@ -81,8 +81,19 @@ public static class Startup
             o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
         });
         mvc.AddRazorRuntimeCompilation();
-        
-        
+
+        // Add CORS
+        services.AddCors(options =>
+        {
+            options.AddPolicy("AllowWebClient", builder =>
+            {
+                builder.WithOrigins("http://localhost:3000")
+                    .AllowAnyMethod()
+                    .AllowAnyHeader()
+                    .AllowCredentials();
+            });
+        });
+
         services.AddAuthentication(o =>
             {
                 o.DefaultScheme = AuthenticationSchemes.Cookie;
@@ -130,8 +141,12 @@ public static class Startup
             o.DocumentTitle = "Deckster";
             o.RoutePrefix = "swagger";
         });
-        
+
         app.MapExtensionToAcceptHeader();
+
+        // Enable CORS
+        app.UseCors("AllowWebClient");
+
         app.UseAuthentication();
         app.LoadUser();
         app.UseWebSockets();

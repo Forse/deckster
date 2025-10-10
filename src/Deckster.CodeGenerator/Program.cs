@@ -87,20 +87,115 @@ public class Program
         var types = baseType.Assembly.GetTypes()
             .Where(t => t is {IsClass: true, IsAbstract: false} && baseType.IsAssignableFrom(t))
             .ToArray();
-        
+
         var kotlinDirectory = gitDirectory.GetCleanSubDirectory("generated", "kotlin");
-        
+        var typeScriptDirectory = gitDirectory.GetSubDirectory("generated", "typescript");
+        if (!typeScriptDirectory.Exists)
+        {
+            typeScriptDirectory.Create();
+        }
+
+        // Collect types per game for TypeScript generation
+        var gameTypesMap = new Dictionary<string, HashSet<Type>>();
+        var gameClients = new List<(Type gameType, GameMeta gameMeta, CSharpGameMeta csharpMeta)>();
+
         foreach (var type in types)
         {
             if (CSharpGameMeta.TryGetFor(type, out var gameMeta))
             {
-                await GenerateCsharpAsync(gitDirectory, type, gameMeta);    
+                await GenerateCsharpAsync(gitDirectory, type, gameMeta);
+
+                var gameName = type.Name.Replace("Game", "");
+                var gameTypes = new HashSet<Type>();
+
+                // Collect types for this game
+                foreach (var notification in gameMeta.Notifications)
+                {
+                    gameTypes.Add(notification.MessageType);
+                }
+
+                foreach (var method in gameMeta.Methods)
+                {
+                    gameTypes.Add(method.Request.ParameterType);
+                    gameTypes.Add(method.ResponseType);
+                }
+
+                gameTypesMap[gameName] = gameTypes;
+
+                if (GameMeta.TryGetFor(type, out var game))
+                {
+                    await GenerateKotlinAsync(kotlinDirectory, type, game);
+                    gameClients.Add((type, game, gameMeta));
+                }
             }
-            
-            if (GameMeta.TryGetFor(type, out var game))
+        }
+
+        // Determine shared vs game-specific types
+        var allTypes = new HashSet<Type>();
+        foreach (var gameTypes in gameTypesMap.Values)
+        {
+            foreach (var type in gameTypes)
             {
-                await GenerateKotlinAsync(kotlinDirectory, type, game);
+                allTypes.Add(type);
             }
+        }
+
+        var sharedTypes = new HashSet<Type>();
+        var gameSpecificTypes = new Dictionary<string, HashSet<Type>>();
+
+        foreach (var type in allTypes)
+        {
+            var gamesUsingType = gameTypesMap.Where(kvp => kvp.Value.Contains(type)).Select(kvp => kvp.Key).ToList();
+
+            if (gamesUsingType.Count > 1)
+            {
+                sharedTypes.Add(type);
+            }
+            else if (gamesUsingType.Count == 1)
+            {
+                var gameName = gamesUsingType[0];
+                if (!gameSpecificTypes.ContainsKey(gameName))
+                {
+                    gameSpecificTypes[gameName] = new HashSet<Type>();
+                }
+                gameSpecificTypes[gameName].Add(type);
+            }
+        }
+
+        // Generate shared TypeScript types
+        var sharedTypeGenerator = new TypeScriptTypeGenerator();
+        foreach (var type in sharedTypes)
+        {
+            sharedTypeGenerator.AddType(type);
+        }
+        sharedTypeGenerator.GenerateTypes();
+        await sharedTypeGenerator.WriteToAsync(typeScriptDirectory.GetFile("types.ts"));
+
+        // Generate game-specific TypeScript types and clients
+        foreach (var (gameType, game, csharpMeta) in gameClients)
+        {
+            var gameName = gameType.Name.Replace("Game", "");
+            var ns = gameType.Namespace?.Split('.').LastOrDefault()?.ToLowerInvariant() ?? throw new Exception($"OMG CANT HAZ NAEMSPAZE OF ITZ TAYP '{gameType.Name}'");
+
+            // Generate game-specific types
+            if (gameSpecificTypes.TryGetValue(gameName, out var specificTypes))
+            {
+                var gameTypeGenerator = new TypeScriptTypeGenerator();
+                foreach (var type in specificTypes)
+                {
+                    gameTypeGenerator.AddType(type);
+                }
+                gameTypeGenerator.GenerateTypes();
+
+                var gameTypeFile = typeScriptDirectory.GetFile(ns, "types.ts");
+                await gameTypeGenerator.WriteToAsync(gameTypeFile);
+            }
+
+            // Generate client
+            var gameSpecificTypeNames = gameSpecificTypes.ContainsKey(gameName)
+                ? gameSpecificTypes[gameName].Select(t => t.Name).ToHashSet()
+                : new HashSet<string>();
+            await GenerateTypeScriptAsync(typeScriptDirectory, gameType, game, gameSpecificTypeNames);
         }
     }
 
@@ -117,9 +212,19 @@ public class Program
     {
         var ns = type.Namespace?.Split('.').LastOrDefault()?.ToLowerInvariant() ?? throw new Exception($"OMG CANT HAZ NAEMSPAZE OF ITZ TAYP '{type.Name}'");
         var file = kotlinDirectory.GetFile("no.forse.decksterlib",  ns, $"{game.Name}Client.kt");
-                
+
         Console.WriteLine(file);
         var kotlin = new KotlinClientGenerator(game, $"no.forse.decksterlib.{ns}");
         await kotlin.WriteToAsync(file);
+    }
+
+    private static async Task GenerateTypeScriptAsync(DirectoryInfo typeScriptDirectory, Type type, GameMeta game, HashSet<string> gameSpecificTypeNames)
+    {
+        var ns = type.Namespace?.Split('.').LastOrDefault()?.ToLowerInvariant() ?? throw new Exception($"OMG CANT HAZ NAEMSPAZE OF ITZ TAYP '{type.Name}'");
+        var file = typeScriptDirectory.GetFile(ns, $"{game.Name}Client.ts");
+
+        Console.WriteLine(file);
+        var typeScript = new TypeScriptClientGenerator(game, ns, gameSpecificTypeNames);
+        await typeScript.WriteToAsync(file);
     }
 }

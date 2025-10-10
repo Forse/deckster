@@ -141,7 +141,7 @@ public class CsharpClientGenerator : ClientGenerator
                                 "/// throws exception on error",
                                 "/// </summary>",
                             ]);
-                            Source.AppendLine($"public static async Task<{extension.ReturnParameters[0].ParameterType.Name}> {extension.Name}OrThrowAsync(this {ClientName} self, {parameters})");
+                            Source.AppendLine($"public static async Task<{extension.ReturnParameters[0].ParameterType.ToDisplayString()}> {extension.Name}OrThrowAsync(this {ClientName} self, {parameters})");
                             break;
                         default:
                             var returnTuple = extension.ReturnParameters.Select(p => $"{p.ParameterType.ToDisplayString()} {p.Name}").StringJoined(", ");

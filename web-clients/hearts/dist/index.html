@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hearts - Deckster</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        #connection-panel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            pointer-events: auto;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        #connection-panel h2 {
+            margin-bottom: 20px;
+            color: #1e3c72;
+        }
+
+        #connection-panel input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        #connection-panel button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        #connection-panel button:hover {
+            background: #2a5298;
+        }
+
+        #connection-panel button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .game-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 20px;
+            border-radius: 8px;
+            pointer-events: auto;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-info h3 {
+            margin: 0 0 10px 0;
+            color: #1e3c72;
+            font-size: 16px;
+        }
+
+        .game-info p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .game-info .score {
+            font-weight: bold;
+            color: #d32f2f;
+        }
+
+        #message-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(30, 60, 114, 0.9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            max-width: 300px;
+            pointer-events: none;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+
+        #message-display.show {
+            display: block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #status {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #1e3c72;
+            font-weight: 500;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+  <script type="module" crossorigin src="/assets/index-w1daCLpV.js"></script>
+</head>
+<body>
+    <div id="game-container">
+        <div id="canvas-container"></div>
+        <div id="ui-overlay">
+            <div id="connection-panel">
+                <h2>Connect to Hearts Game</h2>
+                <input type="text" id="player-name" placeholder="Player Name">
+                <input type="text" id="game-id" placeholder="Game ID">
+                <button id="connect-btn">Connect</button>
+                <p id="connection-status" style="margin-top: 15px; font-size: 12px; color: #666;"></p>
+            </div>
+            <div id="game-info" class="game-info hidden">
+                <h3>Game Info</h3>
+                <p>Round: <span id="round-number">1</span></p>
+                <p class="score">Score: <span id="player-score">0</span></p>
+                <p>Total: <span id="total-score">0</span></p>
+                <p id="pass-direction"></p>
+                <p id="turn-status"></p>
+            </div>
+            <div id="message-display"></div>
+            <div id="status">Waiting to connect...</div>
+        </div>
+    </div>
+</body>
+</html>
