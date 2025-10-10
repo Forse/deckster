@@ -43,6 +43,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.TexasHoldEm.Sample
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Bullshit.SampleClient", "Deckster.Bullshit.SampleClient\Deckster.Bullshit.SampleClient.csproj", "{15FD6712-AFF7-42EC-BBAD-28E23B77107B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.Modules.Uno", "Deckster.Modules.Uno\Deckster.Modules.Uno.csproj", "{07D44B71-59C8-4C87-8E98-0E24839B1536}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -109,6 +111,10 @@ Global
 		{15FD6712-AFF7-42EC-BBAD-28E23B77107B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{15FD6712-AFF7-42EC-BBAD-28E23B77107B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{15FD6712-AFF7-42EC-BBAD-28E23B77107B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{07D44B71-59C8-4C87-8E98-0E24839B1536}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{07D44B71-59C8-4C87-8E98-0E24839B1536}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{07D44B71-59C8-4C87-8E98-0E24839B1536}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{07D44B71-59C8-4C87-8E98-0E24839B1536}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -129,6 +135,7 @@ Global
 		{38F22734-F7CB-4376-BC86-6623F98F45D0} = {E66EE07A-1B20-4842-A77D-5A71F8FD3E0B}
 		{C69EE4FE-3BF2-41F7-A956-E3A270219DD9} = {E66EE07A-1B20-4842-A77D-5A71F8FD3E0B}
 		{15FD6712-AFF7-42EC-BBAD-28E23B77107B} = {E66EE07A-1B20-4842-A77D-5A71F8FD3E0B}
+		{07D44B71-59C8-4C87-8E98-0E24839B1536} = {42EA48D7-F28C-4426-AFDB-8D743BD5B006}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {AE622423-92CC-4E60-ADDA-E76DEFF6CB96}
