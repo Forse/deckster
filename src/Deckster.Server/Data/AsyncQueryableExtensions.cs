@@ -5,7 +5,7 @@ namespace Deckster.Server.Data;
 
 public static class AsyncQueryableExtensions
 {
-    public static Task<T?> FirstOrDefaultAsync<T>(this IQueryable<T> queryable, CancellationToken cancellationToken = default)
+    public static Task<T?> FirstOrDefaultAsync<T>(this IQueryable<T> queryable, CancellationToken cancellationToken = default) where T : notnull
     {
         if (queryable is IMartenQueryable<T> marten)
         {
@@ -15,7 +15,7 @@ public static class AsyncQueryableExtensions
         return Task.FromResult(queryable.FirstOrDefault());
     }
     
-    public static Task<T?> FirstOrDefaultAsync<T>(this IQueryable<T> queryable, Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
+    public static Task<T?> FirstOrDefaultAsync<T>(this IQueryable<T> queryable, Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default) where T : notnull
     {
         if (queryable is IMartenQueryable<T> marten)
         {
@@ -25,7 +25,7 @@ public static class AsyncQueryableExtensions
     }
 
     public static Task<T> SingleAsync<T>(this IQueryable<T> queryable, Expression<Func<T, bool>> predicate,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) where T : notnull
     {
         if (queryable is IMartenQueryable<T> marten)
         {
@@ -34,7 +34,7 @@ public static class AsyncQueryableExtensions
         return Task.FromResult(queryable.Single(predicate));
     }
 
-    public static Task<IReadOnlyList<T>> ToListAsync<T>(this IQueryable<T> queryable, CancellationToken cancellationToken = default)
+    public static Task<IReadOnlyList<T>> ToListAsync<T>(this IQueryable<T> queryable, CancellationToken cancellationToken = default) where T : notnull
     {
         if (queryable is IMartenQueryable<T> marten)
         {

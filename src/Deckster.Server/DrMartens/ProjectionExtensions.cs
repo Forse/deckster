@@ -1,5 +1,6 @@
 using System.Reflection;
-using Marten.Events.Daemon;
+using Deckster.Server.Games;
+using JasperFx.Events.Projections;
 using Marten.Events.Projections;
 
 namespace Deckster.Server.DrMartens;
@@ -24,9 +25,9 @@ public static class ProjectionExtensions
     
     public static void AddType(this ProjectionOptions o, Type projectionType, ProjectionLifecycle lifecycle, Action<AsyncOptions>? asyncConfiguration = null)
     {
-        if (!typeof(GeneratedProjection).IsAssignableFrom(projectionType))
+        if (!typeof(IGameProjection).IsAssignableFrom(projectionType))
         {
-            throw new ArgumentException($"{projectionType.Name} must be a {nameof(GeneratedProjection)}", nameof(projectionType));
+            throw new ArgumentException($"{projectionType.Name} must be a {nameof(IGameProjection)}", nameof(projectionType));
         }
 
         Method.MakeGenericMethod(projectionType).Invoke(o, [lifecycle, asyncConfiguration]);

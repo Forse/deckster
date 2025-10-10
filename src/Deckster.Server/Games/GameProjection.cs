@@ -8,7 +8,7 @@ namespace Deckster.Server.Games;
 
 public interface IGameProjection;
 
-public abstract class GameProjection<TGame> : SingleStreamProjection<TGame>, IGameProjection
+public abstract class GameProjection<TGame> : SingleStreamProjection<TGame, Guid>, IGameProjection where TGame : notnull
 {
     [MartenIgnore]
     public abstract (TGame game, object startEvent) Create(IGameHost host);
@@ -21,7 +21,7 @@ public static class GameProjectionExtensions
     /// <summary>
     /// This is crap. Lazy reflection crap.
     /// </summary>
-    public static async Task<bool> HandleAsync<TGame>(this GameProjection<TGame> projection, DecksterRequest request, TGame game)
+    public static async Task<bool> HandleAsync<TGame>(this GameProjection<TGame> projection, DecksterRequest request, TGame game) where TGame : notnull
     {
         if (!GetApplies(projection).TryGetValue(request.GetType(), out var del))
         {
@@ -36,7 +36,7 @@ public static class GameProjectionExtensions
         return true;
     }
 
-    private static Dictionary<Type, MethodInfo> GetApplies<TGame>(GameProjection<TGame> projection)
+    private static Dictionary<Type, MethodInfo> GetApplies<TGame>(GameProjection<TGame> projection) where TGame : notnull
     {
         var projectionType = projection.GetType();
         return Applies.GetOrAdd(projectionType, Create());
