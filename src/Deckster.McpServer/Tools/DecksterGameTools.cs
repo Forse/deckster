@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Deckster.McpServer.Wrappers;
 using ModelContextProtocol.Server;
 
 namespace Deckster.McpServer.Tools;
@@ -6,6 +7,8 @@ namespace Deckster.McpServer.Tools;
 [McpToolType]
 public class DecksterGameTools
 {
+    private readonly DecksterClientWrapper? _clientWrapper;
+
     private static readonly string[] AvailableGames =
     [
         "CrazyEights",
@@ -17,8 +20,25 @@ public class DecksterGameTools
         "TexasHoldEm"
     ];
 
+    public DecksterGameTools(DecksterClientWrapper? clientWrapper = null)
+    {
+        _clientWrapper = clientWrapper;
+    }
+
     [McpTool]
     [Description("Lists all available card games that can be played on Deckster server")]
     public Task<string> ListAvailableGames() =>
         Task.FromResult(string.Join("\n", AvailableGames));
+
+    [McpTool]
+    [Description("Creates a new game on the Deckster server. Returns the game ID.")]
+    public async Task<string> CreateGameAsync(string gameType, string gameName)
+    {
+        if (_clientWrapper == null)
+        {
+            throw new InvalidOperationException("Client wrapper is not configured");
+        }
+
+        return await _clientWrapper.CreateGameAsync(gameType, gameName);
+    }
 }

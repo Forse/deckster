@@ -57,4 +57,31 @@ public class DecksterGameToolsTests
         // Assert
         attribute.Should().NotBeNull("the class should be marked as an MCP tool type");
     }
+
+    [Test]
+    public void CreateGameAsync_HasMcpToolAttribute()
+    {
+        // Arrange
+        var method = typeof(DecksterGameTools).GetMethod(nameof(DecksterGameTools.CreateGameAsync));
+
+        // Act
+        var attribute = method?.GetCustomAttribute<McpToolAttribute>();
+
+        // Assert
+        attribute.Should().NotBeNull("the method should be marked as an MCP tool");
+    }
+
+    [Test]
+    public void CreateGameAsync_HasDescriptionAttribute()
+    {
+        // Arrange
+        var method = typeof(DecksterGameTools).GetMethod(nameof(DecksterGameTools.CreateGameAsync));
+
+        // Act
+        var attribute = method?.GetCustomAttribute<System.ComponentModel.DescriptionAttribute>();
+
+        // Assert
+        attribute.Should().NotBeNull("the method should have a description");
+        attribute?.Description.Should().Contain("game");
+    }
 }

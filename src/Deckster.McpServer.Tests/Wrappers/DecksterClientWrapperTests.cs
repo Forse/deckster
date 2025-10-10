@@ -30,4 +30,15 @@ public class DecksterClientWrapperTests
         // Assert
         wrapper.Should().NotBeNull();
     }
+
+    [Test]
+    public void CreateGameAsync_MethodExists()
+    {
+        // Arrange
+        var method = typeof(DecksterClientWrapper).GetMethod(nameof(DecksterClientWrapper.CreateGameAsync));
+
+        // Assert
+        method.Should().NotBeNull("CreateGameAsync method should exist");
+        method?.ReturnType.Should().Be(typeof(Task<string>), "should return Task<string>");
+    }
 }

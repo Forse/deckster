@@ -1,4 +1,5 @@
 using Deckster.Client;
+using Deckster.Client.Games.CrazyEights;
 using Deckster.McpServer.Configuration;
 
 namespace Deckster.McpServer.Wrappers;
@@ -22,5 +23,19 @@ public class DecksterClientWrapper
             configuration.Password);
 
         return new DecksterClientWrapper(client);
+    }
+
+    public async Task<string> CreateGameAsync(string gameType, string gameName)
+    {
+        ArgumentNullException.ThrowIfNull(gameType);
+        ArgumentNullException.ThrowIfNull(gameName);
+
+        var gameInfo = gameType switch
+        {
+            "CrazyEights" => await _client.CrazyEights().CreateAsync(gameName),
+            _ => throw new ArgumentException($"Unknown game type: {gameType}", nameof(gameType))
+        };
+
+        return gameInfo.Id;
     }
 }
