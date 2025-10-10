@@ -12,11 +12,13 @@ public static class CardsAgainstHumanityResources
     {
         BlackCards = EmbeddedResources.ReadLines("black_cards.txt")
             .Where(l => !string.IsNullOrWhiteSpace(l))
+            .Distinct()
             .Select(l => new BlackCard(Guid.NewGuid(), l))
             .ToArray();
         
         WhiteCards = EmbeddedResources.ReadLines("white_cards.txt")
             .Where(l => !string.IsNullOrWhiteSpace(l))
+            .Distinct()
             .Select(l => new WhiteCard(Guid.NewGuid(), l.TrimEnd('.')))
             .ToArray();
     }
