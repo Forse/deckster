@@ -145,9 +145,9 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     }
     
     [HttpGet("previousgames/{id:guid}")]
-    public async Task<Historic<TGame>?> PreviousGame(Guid id)
+    public async Task<Historic<TGame>?> PreviousGame(Guid id, [FromQuery] long? version)
     {
-        var game = await _repo.GetGameAsync<TGame>(id);
+        var game = await (version.HasValue ?_repo.GetGameAsync<TGame>(id, version.Value) : _repo.GetGameAsync<TGame>(id));
         if (game == null)
         {
             Response.StatusCode = 404;

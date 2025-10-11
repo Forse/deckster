@@ -42,12 +42,29 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
     this.style.alignItems = "stretch";
     this.style.alignItems = "stretch";
     
+    this.replaceChildren();
+    
     const current = html`<div style="display:flex; flex-direction: column;">
         <div>Move ${model.version}</div>
         <div>Czar: ${model.game.currentCzar.name}</div>
         <div>Black card: ${model.game.blackCard.text}</div>
-        <div>${model.lastEventDisplay}</div>
+        <div>Last event: ${model.lastEventDisplay}</div>
     </div>`;
+    
+    const buttons = html`<div style="display: flex; flex-direction: row; align-items: stretch;"></div>`;
+    if (model.version > 1) {
+      const previous = html`<button>prev</button>`;
+      previous.addEventListener("click", () => this.#previousMove());
+      buttons.appendChild(previous);
+    }
+    
+    if (model.version < model.lastVersion){
+      const next = html`<button>next</button>`;
+      next.addEventListener("click", () => this.#nextMove());
+      buttons.appendChild(next);
+    }
+    
+    current.appendChild(buttons);
     
     this.appendChild(current);
     
@@ -63,6 +80,42 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
     }
 
     this.#rendered = true;
+  }
+  
+  async #nextMove() {
+    const model = this.#model;
+    if (!model || model.version >= model.lastVersion){
+      return;
+    }
+    await this.#showMove(model.version + 1);
+  }
+  
+  async #previousMove() {
+    const model = this.#model;
+    if (!model || model.version <= 1){
+      return;
+    }
+    await this.#showMove(model.version - 1);
+  }
+  
+  /** @param {number} version */
+  async #showMove(version) {
+    const model = this.#model;
+    if (!model || model.version < 1 || model.version > model.lastVersion){
+      return;
+    }
+    const path = `${document.location.pathname}?version=${version}`;
+    const response = await fetch(path, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json",
+      }
+    });
+    if (response.ok) {
+      this.model = await response.json();
+    } else {
+      alert("Failed to load next version");
+    }
   }
 }
 
