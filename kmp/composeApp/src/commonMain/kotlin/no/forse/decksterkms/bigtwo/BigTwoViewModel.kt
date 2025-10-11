@@ -14,8 +14,12 @@ import no.forse.decksterkms.crazyeight.CrazyEightViewModel
 import no.forse.decksterkms.crazyeight.GameState
 import no.forse.decksterlib.DecksterServer
 import no.forse.decksterlib.bigtwo.BigTwoClient
+import no.forse.decksterlib.model.bigtwo.AllOtherPlayersPassedNotification
 import no.forse.decksterlib.model.bigtwo.GameEndedNotification
 import no.forse.decksterlib.model.bigtwo.GameStartedNotification
+import no.forse.decksterlib.model.bigtwo.PlayerIsDoneNotification
+import no.forse.decksterlib.model.bigtwo.PlayerPassedNotification
+import no.forse.decksterlib.model.bigtwo.PlayerPutCardsNotification
 import no.forse.decksterlib.model.bigtwo.PlayerViewOfGame
 import no.forse.decksterlib.model.common.Card
 import no.forse.decksterlib.model.common.Suit
@@ -66,16 +70,45 @@ class BigTwoViewModel(
         threadpoolScope.launch {
             bigTwoClient.bigTwoNotifications?.collect { event ->
                 when (event) {
-                    is GameEndedNotification -> _uiState.update {
+                    is PlayerPutCardsNotification -> _uiState.update {
                         it.copy(
-                            gameState = GameState.ENDED
+                            topOfPile = event.cards,
+                            selectedCards = emptySet(),
+                            isYourTurn = false,
                         )
                     }
-
+                    is PlayerPassedNotification -> _uiState.update {
+                        it.copy(
+                            isYourTurn = false,
+                        )
+                    }
+                    is AllOtherPlayersPassedNotification -> _uiState.update {
+                        it.copy(
+                            topOfPile = emptyList(),
+                        )
+                    }
+                    is PlayerIsDoneNotification -> {
+                        // Player has finished all cards, update their card count
+                        _uiState.update { state ->
+                            val updatedPlayers = state.otherPlayers.map { player ->
+                                if (player.playerId == event.playerId) {
+                                    player.copy(numberOfCards = 0)
+                                } else {
+                                    player
+                                }
+                            }
+                            state.copy(otherPlayers = updatedPlayers)
+                        }
+                    }
+                    is GameEndedNotification -> _uiState.update {
+                        it.copy(
+                            gameState = GameState.ENDED,
+                            winnerName = event.winnerName
+                        )
+                    }
                     is GameStartedNotification -> _uiState.update {
                         it.copy(
                             gameState = GameState.STARTED,
-                            playerHand = event.playerViewOfGame.cards,
                         )
                     }
                 }
@@ -93,6 +126,11 @@ class BigTwoViewModel(
         _uiState.update {
             it.copy(
                 playerHand = playerView.cards,
+                topOfPile = playerView.topOfPile,
+                otherPlayers = playerView.otherPlayers,
+                error = null,
+                isYourTurn = true,
+                selectedCards = emptySet(),
             )
         }
         if (asbot) {
@@ -130,30 +168,36 @@ class BigTwoViewModel(
     }
 
     fun onCardClicked(card: Card) {
-        _uiState.update {
-            it.copy(error = null)
-        }
-
         if (asbot) return
         if (!_uiState.value.isYourTurn) {
             println("Attempted to play card while not your turn")
             return
         }
 
-        if (!lockCardPlay) {
-            lockCardPlay = true
-            tryUserAction {
-                // TODO: support many cards
-                playCard(listOf(card))
-                lockCardPlay = false
+        // Toggle card selection
+        _uiState.update { state ->
+            val newSelection = if (card in state.selectedCards) {
+                state.selectedCards - card
+            } else {
+                state.selectedCards + card
             }
+            state.copy(selectedCards = newSelection, error = null)
         }
     }
 
-    suspend fun playCard(card: List<Card>) {
-        println("Player putting card: $card")
-        bigTwoClient.putCards(card)
-        // _uiState.update {  it.copy(currentSuit = card.suit) }
+    fun onPlaySelectedCards() {
+        val cardsToPlay = _uiState.value.selectedCards.toList()
+        if (cardsToPlay.isEmpty()) return
+
+        tryUserAction {
+            playCards(cardsToPlay)
+        }
+    }
+
+    suspend fun playCards(cards: List<Card>) {
+        println("Player putting cards: $cards")
+        bigTwoClient.putCards(cards)
+        _uiState.update { it.copy(isYourTurn = false, selectedCards = emptySet()) }
     }
 
     fun onPass() {
@@ -185,7 +229,7 @@ class BigTwoViewModel(
         private val server: DecksterServer
     ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T {
-            return CrazyEightViewModel(gameId, asBot, spectateMode, server) as T
+            return BigTwoViewModel(gameId, asBot, spectateMode, server) as T
         }
     }
 }

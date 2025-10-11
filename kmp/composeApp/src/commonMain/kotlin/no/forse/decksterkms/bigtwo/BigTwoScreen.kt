@@ -42,6 +42,7 @@ fun BigTwoScreen(viewModel: BigTwoViewModel, onBackpressed: () -> Unit) {
         BigTwoContent(
             state,
             onCardClicked = viewModel::onCardClicked,
+            onPlaySelectedCards = viewModel::onPlaySelectedCards,
             onPass = viewModel::onPass,
         )
     }
@@ -51,6 +52,7 @@ fun BigTwoScreen(viewModel: BigTwoViewModel, onBackpressed: () -> Unit) {
 fun BigTwoContent(
     bigTwoUiState: BigTwoUiState,
     onCardClicked: (card: Card) -> Unit,
+    onPlaySelectedCards: () -> Unit,
     onPass: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -60,6 +62,9 @@ fun BigTwoContent(
                 if (bigTwoUiState.isYourTurn) {
                     if (bigTwoUiState.error == null) {
                         Text("It's your turn!", fontSize = 22.sp)
+                        if (bigTwoUiState.selectedCards.isNotEmpty()) {
+                            Text("${bigTwoUiState.selectedCards.size} card(s) selected", fontSize = 16.sp, color = Color.Blue)
+                        }
                     } else {
                         Text(bigTwoUiState.error, fontSize = 22.sp, color = Color.Red)
                     }
@@ -73,7 +78,13 @@ fun BigTwoContent(
                 }
             }
             Column(modifier = Modifier.weight(.2F)) {
-                Button(onClick = onPass, modifier = Modifier.width(120.dp)) {
+                if (bigTwoUiState.canPlayCards) {
+                    Button(onClick = onPlaySelectedCards, modifier = Modifier.width(120.dp)) {
+                        Text("Play")
+                    }
+                    Spacer(modifier = Modifier.padding(vertical = 4.dp))
+                }
+                Button(onClick = onPass, modifier = Modifier.width(120.dp), enabled = bigTwoUiState.isYourTurn) {
                     Text("Pass")
                 }
             }
@@ -81,21 +92,36 @@ fun BigTwoContent(
         Spacer(Modifier.padding(16.dp))
 
         if (bigTwoUiState.gameState == GameState.STARTED) {
-            // top of pile
-            bigTwoUiState.topOfPile.map { card ->
-                // TODO: offset cards.
-                GameCardIcon(card, null)
+            // Show other players
+            if (bigTwoUiState.otherPlayers.isNotEmpty()) {
+                Text("Other Players:", fontSize = 18.sp)
+                bigTwoUiState.otherPlayers.forEach { player ->
+                    Text("${player.name}: ${player.numberOfCards} cards", fontSize = 14.sp, modifier = Modifier.padding(vertical = 2.dp))
+                }
+                Spacer(Modifier.padding(8.dp))
+            }
+
+            // Top of pile
+            if (bigTwoUiState.topOfPile.isNotEmpty()) {
+                Text("Top of pile:", fontSize = 18.sp)
+                Row {
+                    bigTwoUiState.topOfPile.forEach { card ->
+                        GameCardIcon(card, null)
+                        Spacer(Modifier.padding(horizontal = 4.dp))
+                    }
+                }
+            } else {
+                Text("Pile is empty - play any valid combination", fontSize = 16.sp, color = Color.Gray)
             }
 
             Spacer(Modifier.padding(8.dp))
-
 
             Hand(bigTwoUiState, onCardClicked)
         }
         if (bigTwoUiState.gameState == GameState.ENDED) {
             Spacer(Modifier.padding(8.dp))
-            Text("LOSER:", modifier = Modifier.fillMaxWidth().align(Alignment.CenterHorizontally), fontSize = 32.sp)
-            Text(bigTwoUiState.nameOfLooser ?: "?", modifier = Modifier.fillMaxWidth().align(Alignment.CenterHorizontally), fontSize = 32.sp)
+            Text("WINNER:", modifier = Modifier.fillMaxWidth().align(Alignment.CenterHorizontally), fontSize = 32.sp)
+            Text(bigTwoUiState.winnerName ?: "?", modifier = Modifier.fillMaxWidth().align(Alignment.CenterHorizontally), fontSize = 32.sp)
         }
     }
 }
@@ -105,7 +131,22 @@ fun Hand(bigTwoUiState: BigTwoUiState, onCardClicked: (Card) -> Unit) {
     Text("Your cards:", fontSize = 20.sp)
     Spacer(Modifier.padding(8.dp))
     Row {
-        // hand
-        ShowHand(bigTwoUiState.playerHand, onCardClicked)
+        bigTwoUiState.playerHand.forEach { card ->
+            val isSelected = card in bigTwoUiState.selectedCards
+            SelectableGameCard(card, isSelected, onCardClicked)
+            Spacer(Modifier.padding(horizontal = 2.dp))
+        }
+    }
+}
+
+@Composable
+fun SelectableGameCard(card: Card, isSelected: Boolean, onCardClicked: (Card) -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (isSelected) {
+            Text("✓", fontSize = 24.sp, color = Color.Green)
+        } else {
+            Spacer(Modifier.padding(vertical = 12.dp))
+        }
+        GameCardIcon(card, { onCardClicked(card) })
     }
 }

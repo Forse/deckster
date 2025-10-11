@@ -9,6 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Deckster.BigTwo.SampleClient\Deckster.BigTwo.SampleClient.csproj" />
       <ProjectReference Include="..\Deckster.Bullshit.SampleClient\Deckster.Bullshit.SampleClient.csproj" />
       <ProjectReference Include="..\Deckster.ChatRoom.SampleClient\Deckster.ChatRoom.SampleClient.csproj" />
       <ProjectReference Include="..\Deckster.Client\Deckster.Client.csproj" />
@@ -18,7 +19,7 @@
       <ProjectReference Include="..\Deckster.Games\Deckster.Games.csproj" />
       <ProjectReference Include="..\Deckster.Idiot.SampleClient\Deckster.Idiot.SampleClient.csproj" />
       <ProjectReference Include="..\Deckster.TexasHoldEm.SampleClient\Deckster.TexasHoldEm.SampleClient.csproj" />
-      <ProjectReference Include="..\Deckster.Uno.SampleClient\Deckster.Uno.SampleClient.csproj" />
+      <!-- <ProjectReference Include="..\Deckster.Uno.SampleClient\Deckster.Uno.SampleClient.csproj" /> -->
       <ProjectReference Include="..\Deckster.Yaniv.SampleClient\Deckster.Yaniv.SampleClient.csproj" />
     </ItemGroup>
 
@@ -52,6 +53,11 @@
 
     <ItemGroup>
       <Folder Include="Clients\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="Games\Uno\**" />
+      <Compile Remove="Controllers\UnoController.cs" />
     </ItemGroup>
 
     <ItemGroup>

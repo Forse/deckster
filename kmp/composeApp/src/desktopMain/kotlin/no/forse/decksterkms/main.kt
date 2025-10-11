@@ -6,16 +6,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import no.forse.decksterandroid.chatroom.*
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+import no.forse.decksterandroid.chatroom.Chat
+import no.forse.decksterandroid.chatroom.ChatViewModel
 import no.forse.decksterandroid.gamebrowser.GamesLobby
 import no.forse.decksterandroid.gamebrowser.GamesLobbyViewModel
 import no.forse.decksterandroid.login.AppRepository
 import no.forse.decksterandroid.login.LoginScreen
 import no.forse.decksterandroid.login.LoginViewModel
+import no.forse.decksterkms.bigtwo.BigTwoScreen
+import no.forse.decksterkms.bigtwo.BigTwoViewModel
 import no.forse.decksterkms.crazyeight.CrazyEightScreen
 import no.forse.decksterkms.crazyeight.CrazyEightViewModel
 import no.forse.decksterkms.gamebrowser.GameTypeSelector
-import no.forse.decksterlib.crazyeights.CrazyEightsClient
 
 fun main() = application {
     Window(
@@ -57,29 +62,33 @@ fun main() = application {
                     onEnterGameName = { gameName ->
                         appState.gameNameToJoin = gameName
                         appState.doSpectate = false
+                        val encodedName = URLEncoder.encode(gameName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            "chat/${gameName}"
+                            "chat/$encodedName"
                         )
                     },
                     onBotGameName = { gameName ->
                         appState.gameNameToJoin = gameName
                         appState.doSpectate = true
+                        val encodedName = URLEncoder.encode(gameName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            "chat/${gameName}"
+                            "chat/$encodedName"
                         )
                     },
                     onSpectateGameName = { gameName ->
                         appState.gameNameToJoin = gameName
                         appState.doSpectate = true
+                        val encodedName = URLEncoder.encode(gameName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            "chat/${gameName}"
+                            "chat/$encodedName"
                         )
                     },
                 onBackpressed = navController::popBackStack)
             }
 
             composable("chat/{gameId}") { backstack ->
-                val gameId = backstack.arguments?.getString("gameId")!!
+                val encodedGameId = backstack.arguments?.getString("gameId")!!
+                val gameId = URLDecoder.decode(encodedGameId, StandardCharsets.UTF_8.toString())
                 val chatViewModel = viewModel(
                     modelClass = ChatViewModel::class,
                     factory = ChatViewModel.Factory(gameId, appState.loggedInDecksterServer!!)
@@ -97,20 +106,23 @@ fun main() = application {
                 GamesLobby(gameRoomVm,
                     onEnterGameName = { gameName ->
                         appState.doSpectate = false
+                        val encodedName = URLEncoder.encode(gameName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            "bigtwo/$gameName/false"
+                            "bigtwo/$encodedName/false"
                         )
                     },
                     onBotGameName = { gameName ->
                         appState.doSpectate = false
+                        val encodedName = URLEncoder.encode(gameName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            "bigtwo/$gameName/true"
+                            "bigtwo/$encodedName/true"
                         )
                     },
                     onSpectateGameName = { gameName ->
                         appState.doSpectate = true
+                        val encodedName = URLEncoder.encode(gameName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            "bigtwo/${gameName}/false"
+                            "bigtwo/$encodedName/false"
                         )
                     },
                     onBackpressed = navController::popBackStack)
@@ -125,34 +137,48 @@ fun main() = application {
                     onEnterGameName = { gameName ->
                         println("main onPlyeer")
                         appState.doSpectate = false
+                        val encodedName = URLEncoder.encode(gameName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            "crazyeight/$gameName/false"
+                            "crazyeight/$encodedName/false"
                         )
                     },
                     onBotGameName = { gameName ->
                         println("main onbot")
                         appState.doSpectate = false
+                        val encodedName = URLEncoder.encode(gameName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            "crazyeight/$gameName/true"
+                            "crazyeight/$encodedName/true"
                         )
                     },
                     onSpectateGameName = { gameName ->
                         appState.doSpectate = true
+                        val encodedName = URLEncoder.encode(gameName, StandardCharsets.UTF_8.toString())
                         navController.navigate(
-                            "crazyeight/${gameName}/false"
+                            "crazyeight/$encodedName/false"
                         )
                     },
                     onBackpressed = navController::popBackStack)
             }
 
-            composable("bigtwo/{gameName}/{asBot}") { backsack ->
-                val gameId = backsack.arguments?.getString("gameName")!!
-                val asBot = backsack.arguments?.getString("asBot") == "true"
-
+            composable("bigtwo/{gameName}/{asBot}") { backstack ->
+                val encodedGameId = backstack.arguments?.getString("gameName")!!
+                val gameId = URLDecoder.decode(encodedGameId, StandardCharsets.UTF_8.toString())
+                val asBot = backstack.arguments?.getString("asBot") == "true"
+                val viewModel = viewModel(
+                    modelClass = BigTwoViewModel::class,
+                    factory = BigTwoViewModel.Factory(
+                        gameId,
+                        asBot,
+                        appState.doSpectate,
+                        appState.loggedInDecksterServer!!
+                    )
+                )
+                BigTwoScreen(viewModel, onBackpressed = navController::popBackStack)
             }
 
             composable("crazyeight/{gameName}/{asBot}") { backstack ->
-                val gameId = backstack.arguments?.getString("gameName")!!
+                val encodedGameId = backstack.arguments?.getString("gameName")!!
+                val gameId = URLDecoder.decode(encodedGameId, StandardCharsets.UTF_8.toString())
                 val asBot = backstack.arguments?.getString("asBot") == "true"
                 val viewModel = viewModel(
                     modelClass = CrazyEightViewModel::class,

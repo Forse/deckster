@@ -66,9 +66,15 @@ public class BigTwoGame : GameObject
     /// </summary>
     public List<Guid> PassedPlayers { get; init; } = [];
 
+    /// <summary>
+    /// The player who played the last hand (wins the round if all others pass)
+    /// </summary>
+    public BigTwoPlayer? LastPlayerToPlay { get; private set; }
+
     protected override GameState GetState()
     {
-        return Players.Count(p => p.Hand.Count > 0) > 1 ? GameState.Running : GameState.Finished;
+        // Game is finished when any player has no cards left (first to finish wins)
+        return Players.Any(p => p.Hand.Count == 0) ? GameState.Finished : GameState.Running;
     }
 
     public override async Task StartAsync()
@@ -131,6 +137,11 @@ public class BigTwoGame : GameObject
     //This indicates how many cards were played in the current round
     private int NumberOfCardsInRound { get; set; } = 0;
 
+    /// <summary>
+    /// True only for the very first play of the game
+    /// </summary>
+    private bool IsFirstPlayOfGame { get; set; } = true;
+
     private BigTwoPlayer GetStartingPlayer()
     {
         //The player with the 3 of Diamonds starts
@@ -183,6 +194,12 @@ public class BigTwoGame : GameObject
         }
         DiscardPile.Clear();
         DiscardPile.AddRange(request.Cards);
+
+        // Track who played this hand
+        LastPlayerToPlay = CurrentPlayer;
+
+        // Mark that first play of game has happened
+        IsFirstPlayOfGame = false;
 
         // Clear passed players list since someone played
         PassedPlayers.Clear();
@@ -267,14 +284,19 @@ public class BigTwoGame : GameObject
             // Reset for new round
             NumberOfCardsInRound = 0;
             PassedPlayers.Clear();
+            DiscardPile.Clear(); // Clear the pile so player must play something
 
             await AllOtherPlayersPassed.InvokeOrDefault(() => new AllOtherPlayersPassedNotification());
 
-            // Current player can play any valid combination
-            await ItsYourTurn.InvokeOrDefault(CurrentPlayer.PlayerId, () => new ItsYourTurnNotification
+            // The player who won the round (played last hand) gets to play again
+            if (LastPlayerToPlay != null && LastPlayerToPlay.Hand.Count > 0)
             {
-                PlayerViewOfGame = GetPlayerViewOfGame(CurrentPlayer)
-            });
+                CurrentPlayer = LastPlayerToPlay;
+                await ItsYourTurn.InvokeOrDefault(CurrentPlayer.PlayerId, () => new ItsYourTurnNotification
+                {
+                    PlayerViewOfGame = GetPlayerViewOfGame(CurrentPlayer)
+                });
+            }
 
             return playerView;
         }
@@ -289,8 +311,8 @@ public class BigTwoGame : GameObject
     {
         if (cards.Count == 0) return false;
 
-        // First play of the game must contain 3 of Diamonds
-        if (DiscardPile.Count == 0 && !cards.Contains(new Card(3, Suit.Diamonds)))
+        // ONLY the very first play of the game must contain 3 of Diamonds
+        if (IsFirstPlayOfGame && !cards.Contains(new Card(3, Suit.Diamonds)))
         {
             return false;
         }
@@ -339,13 +361,28 @@ public class BigTwoGame : GameObject
     private static int CompareSingleCard(Card card1, Card card2)
     {
         // In Big Two: 2 is highest, then A, K, Q... 3 is lowest
-        // Suit order: Spades > Hearts > Clubs > Diamonds
+        // Suit order: Diamonds < Clubs < Hearts < Spades
         var rank1 = GetBigTwoRank(card1.Rank);
         var rank2 = GetBigTwoRank(card2.Rank);
 
         if (rank1 != rank2) return rank1.CompareTo(rank2);
 
-        return card1.Suit.CompareTo(card2.Suit);
+        // Convert enum suits to Big Two suit ordering
+        return GetBigTwoSuit(card1.Suit).CompareTo(GetBigTwoSuit(card2.Suit));
+    }
+
+    private static int GetBigTwoSuit(Suit suit)
+    {
+        // Enum order: Clubs=0, Diamonds=1, Hearts=2, Spades=3
+        // Big Two order: Diamonds=0, Clubs=1, Hearts=2, Spades=3
+        return suit switch
+        {
+            Suit.Diamonds => 0,
+            Suit.Clubs => 1,
+            Suit.Hearts => 2,
+            Suit.Spades => 3,
+            _ => throw new ArgumentOutOfRangeException(nameof(suit))
+        };
     }
 
     private static int CompareMultipleCards(List<Card> cards1, List<Card> cards2)
@@ -356,8 +393,8 @@ public class BigTwoGame : GameObject
 
         if (rank1 != rank2) return rank1.CompareTo(rank2);
 
-        var maxSuit1 = cards1.Max(c => c.Suit);
-        var maxSuit2 = cards2.Max(c => c.Suit);
+        var maxSuit1 = cards1.Max(c => GetBigTwoSuit(c.Suit));
+        var maxSuit2 = cards2.Max(c => GetBigTwoSuit(c.Suit));
 
         return maxSuit1.CompareTo(maxSuit2);
     }

@@ -7,6 +7,7 @@ import kotlinx.coroutines.launch
 import no.forse.decksterlib.DecksterServer
 import no.forse.decksterlib.game.GameClientBase
 import no.forse.decksterlib.model.bigtwo.GameStartedNotification
+import no.forse.decksterlib.model.bigtwo.ItsYourTurnNotification
 import no.forse.decksterlib.model.bigtwo.PassRequest
 import no.forse.decksterlib.model.bigtwo.PlayCardsRequest
 import no.forse.decksterlib.model.bigtwo.PlayerViewOfGame
@@ -38,8 +39,8 @@ class BigTwoClient(decksterServer: DecksterServer) :
     val yourTurnFlow: MutableSharedFlow<PlayerViewOfGame> = MutableSharedFlow(replay = 0, extraBufferCapacity = 1)
 
     private fun onGameStarted(notif: GameStartedNotification) {
-        currentState = notif.playerViewOfGame
-        gameStarted.complete(notif.playerViewOfGame)
+        // GameStarted doesn't include player view - wait for ItsYourTurn
+        println("Game started: ${notif.gameId}")
     }
 
     val bigTwoNotifications: Flow<DecksterNotification>?
@@ -56,20 +57,17 @@ class BigTwoClient(decksterServer: DecksterServer) :
                 println ("Big two notif received, type: ${event.type}")
                 when (event) {
                     is GameStartedNotification -> onGameStarted(event)
-                    //is ItsYourTurnNotification -> onYourTurn(event)
+                    is ItsYourTurnNotification -> onYourTurn(event)
                 }
             }
         }
     }
 
-    /*
     private fun onYourTurn(event: ItsYourTurnNotification) {
         threadpoolScope.launch {
             yourTurnFlow.emit(event.playerViewOfGame)
         }
     }
-
-     */
 
     suspend fun passTurn(): EmptyResponse {
         guardNotSpectateMode()
