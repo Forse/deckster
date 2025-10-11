@@ -49,6 +49,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "99. Other Clients", "99. Ot
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.CardsAgainstHumanity.SampleClient", "Deckster.CardsAgainstHumanity.SampleClient\Deckster.CardsAgainstHumanity.SampleClient.csproj", "{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "69. MCP", "69. MCP", "{E2B58A61-452A-4B58-93DA-4DDB77BD9206}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.McpServer", "Deckster.McpServer\Deckster.McpServer.csproj", "{FD8A525D-0E39-43CB-ACB4-9E6692D6BEAE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deckster.McpServer.Tests", "Deckster.McpServer.Tests\Deckster.McpServer.Tests.csproj", "{2708C9B6-4F39-4095-8716-01203B41137E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -123,6 +129,14 @@ Global
 		{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FD8A525D-0E39-43CB-ACB4-9E6692D6BEAE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FD8A525D-0E39-43CB-ACB4-9E6692D6BEAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FD8A525D-0E39-43CB-ACB4-9E6692D6BEAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FD8A525D-0E39-43CB-ACB4-9E6692D6BEAE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2708C9B6-4F39-4095-8716-01203B41137E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2708C9B6-4F39-4095-8716-01203B41137E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2708C9B6-4F39-4095-8716-01203B41137E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2708C9B6-4F39-4095-8716-01203B41137E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -145,6 +159,8 @@ Global
 		{15FD6712-AFF7-42EC-BBAD-28E23B77107B} = {E66EE07A-1B20-4842-A77D-5A71F8FD3E0B}
 		{2D7A1F3D-43D3-4030-B5FF-B2D53089F1CF} = {2AB8FFE7-41B8-45D8-8CE7-B3275ED3A0A2}
 		{D61DB3A9-F1A7-4DF4-8DAB-880F3551E005} = {E66EE07A-1B20-4842-A77D-5A71F8FD3E0B}
+		{FD8A525D-0E39-43CB-ACB4-9E6692D6BEAE} = {E2B58A61-452A-4B58-93DA-4DDB77BD9206}
+		{2708C9B6-4F39-4095-8716-01203B41137E} = {E2B58A61-452A-4B58-93DA-4DDB77BD9206}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {AE622423-92CC-4E60-ADDA-E76DEFF6CB96}
