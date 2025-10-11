@@ -50,6 +50,29 @@
             "Uno.GameEndedNotification": "#/components/schemas/Uno.GameEndedNotification",
             "Uno.RoundStartedNotification": "#/components/schemas/Uno.RoundStartedNotification",
             "Uno.RoundEndedNotification": "#/components/schemas/Uno.RoundEndedNotification",
+            "TruthOrTrump.PlayerViewOfGame": "#/components/schemas/TruthOrTrump.PlayerViewOfGame",
+            "TruthOrTrump.ClaimRequest": "#/components/schemas/TruthOrTrump.ClaimRequest",
+            "TruthOrTrump.PlayCardRequest": "#/components/schemas/TruthOrTrump.PlayCardRequest",
+            "TruthOrTrump.DrawCardRequest": "#/components/schemas/TruthOrTrump.DrawCardRequest",
+            "TruthOrTrump.PassRequest": "#/components/schemas/TruthOrTrump.PassRequest",
+            "TruthOrTrump.ChallengeRequest": "#/components/schemas/TruthOrTrump.ChallengeRequest",
+            "TruthOrTrump.ChallengeResponse": "#/components/schemas/TruthOrTrump.ChallengeResponse",
+            "TruthOrTrump.CardResponse": "#/components/schemas/TruthOrTrump.CardResponse",
+            "TruthOrTrump.PlayerPutCardNotification": "#/components/schemas/TruthOrTrump.PlayerPutCardNotification",
+            "TruthOrTrump.PlayerPlayedCardNotification": "#/components/schemas/TruthOrTrump.PlayerPlayedCardNotification",
+            "TruthOrTrump.PlayerDrewCardNotification": "#/components/schemas/TruthOrTrump.PlayerDrewCardNotification",
+            "TruthOrTrump.PlayerPassedNotification": "#/components/schemas/TruthOrTrump.PlayerPassedNotification",
+            "TruthOrTrump.PlayerClaimedCardNotification": "#/components/schemas/TruthOrTrump.PlayerClaimedCardNotification",
+            "TruthOrTrump.PlayerChallengedNotification": "#/components/schemas/TruthOrTrump.PlayerChallengedNotification",
+            "TruthOrTrump.DrawPhaseCompletedNotification": "#/components/schemas/TruthOrTrump.DrawPhaseCompletedNotification",
+            "TruthOrTrump.ItsYourTurnNotification": "#/components/schemas/TruthOrTrump.ItsYourTurnNotification",
+            "TruthOrTrump.ItsPlayersTurnNotification": "#/components/schemas/TruthOrTrump.ItsPlayersTurnNotification",
+            "TruthOrTrump.ItsYourTurnToChallengeNotification": "#/components/schemas/TruthOrTrump.ItsYourTurnToChallengeNotification",
+            "TruthOrTrump.ItsPlayersTurnToChallengeNotification": "#/components/schemas/TruthOrTrump.ItsPlayersTurnToChallengeNotification",
+            "TruthOrTrump.GameStartedNotification": "#/components/schemas/TruthOrTrump.GameStartedNotification",
+            "TruthOrTrump.GameEndedNotification": "#/components/schemas/TruthOrTrump.GameEndedNotification",
+            "TruthOrTrump.PlayerIsDoneNotification": "#/components/schemas/TruthOrTrump.PlayerIsDoneNotification",
+            "TruthOrTrump.PlayerEliminatedNotification": "#/components/schemas/TruthOrTrump.PlayerEliminatedNotification",
             "TexasHoldEm.PlayerViewOfGame": "#/components/schemas/TexasHoldEm.PlayerViewOfGame",
             "TexasHoldEm.PlayerBettedNotification": "#/components/schemas/TexasHoldEm.PlayerBettedNotification",
             "TexasHoldEm.PlayerAllInNotification": "#/components/schemas/TexasHoldEm.PlayerAllInNotification",
@@ -189,6 +212,11 @@
             "Uno.PutWildRequest": "#/components/schemas/Uno.PutWildRequest",
             "Uno.DrawCardRequest": "#/components/schemas/Uno.DrawCardRequest",
             "Uno.PassRequest": "#/components/schemas/Uno.PassRequest",
+            "TruthOrTrump.ClaimRequest": "#/components/schemas/TruthOrTrump.ClaimRequest",
+            "TruthOrTrump.PlayCardRequest": "#/components/schemas/TruthOrTrump.PlayCardRequest",
+            "TruthOrTrump.DrawCardRequest": "#/components/schemas/TruthOrTrump.DrawCardRequest",
+            "TruthOrTrump.PassRequest": "#/components/schemas/TruthOrTrump.PassRequest",
+            "TruthOrTrump.ChallengeRequest": "#/components/schemas/TruthOrTrump.ChallengeRequest",
             "TexasHoldEm.BetRequest": "#/components/schemas/TexasHoldEm.BetRequest",
             "TexasHoldEm.FoldRequest": "#/components/schemas/TexasHoldEm.FoldRequest",
             "TexasHoldEm.CheckRequest": "#/components/schemas/TexasHoldEm.CheckRequest",
@@ -252,6 +280,21 @@
             "Uno.GameEndedNotification": "#/components/schemas/Uno.GameEndedNotification",
             "Uno.RoundStartedNotification": "#/components/schemas/Uno.RoundStartedNotification",
             "Uno.RoundEndedNotification": "#/components/schemas/Uno.RoundEndedNotification",
+            "TruthOrTrump.PlayerPutCardNotification": "#/components/schemas/TruthOrTrump.PlayerPutCardNotification",
+            "TruthOrTrump.PlayerPlayedCardNotification": "#/components/schemas/TruthOrTrump.PlayerPlayedCardNotification",
+            "TruthOrTrump.PlayerDrewCardNotification": "#/components/schemas/TruthOrTrump.PlayerDrewCardNotification",
+            "TruthOrTrump.PlayerPassedNotification": "#/components/schemas/TruthOrTrump.PlayerPassedNotification",
+            "TruthOrTrump.PlayerClaimedCardNotification": "#/components/schemas/TruthOrTrump.PlayerClaimedCardNotification",
+            "TruthOrTrump.PlayerChallengedNotification": "#/components/schemas/TruthOrTrump.PlayerChallengedNotification",
+            "TruthOrTrump.DrawPhaseCompletedNotification": "#/components/schemas/TruthOrTrump.DrawPhaseCompletedNotification",
+            "TruthOrTrump.ItsYourTurnNotification": "#/components/schemas/TruthOrTrump.ItsYourTurnNotification",
+            "TruthOrTrump.ItsPlayersTurnNotification": "#/components/schemas/TruthOrTrump.ItsPlayersTurnNotification",
+            "TruthOrTrump.ItsYourTurnToChallengeNotification": "#/components/schemas/TruthOrTrump.ItsYourTurnToChallengeNotification",
+            "TruthOrTrump.ItsPlayersTurnToChallengeNotification": "#/components/schemas/TruthOrTrump.ItsPlayersTurnToChallengeNotification",
+            "TruthOrTrump.GameStartedNotification": "#/components/schemas/TruthOrTrump.GameStartedNotification",
+            "TruthOrTrump.GameEndedNotification": "#/components/schemas/TruthOrTrump.GameEndedNotification",
+            "TruthOrTrump.PlayerIsDoneNotification": "#/components/schemas/TruthOrTrump.PlayerIsDoneNotification",
+            "TruthOrTrump.PlayerEliminatedNotification": "#/components/schemas/TruthOrTrump.PlayerEliminatedNotification",
             "TexasHoldEm.PlayerBettedNotification": "#/components/schemas/TexasHoldEm.PlayerBettedNotification",
             "TexasHoldEm.PlayerAllInNotification": "#/components/schemas/TexasHoldEm.PlayerAllInNotification",
             "TexasHoldEm.PlayerCheckedNotification": "#/components/schemas/TexasHoldEm.PlayerCheckedNotification",
@@ -342,6 +385,9 @@
             "Yaniv.PutCardsResponse": "#/components/schemas/Yaniv.PutCardsResponse",
             "Uno.UnoCardResponse": "#/components/schemas/Uno.UnoCardResponse",
             "Uno.PlayerViewOfGame": "#/components/schemas/Uno.PlayerViewOfGame",
+            "TruthOrTrump.PlayerViewOfGame": "#/components/schemas/TruthOrTrump.PlayerViewOfGame",
+            "TruthOrTrump.ChallengeResponse": "#/components/schemas/TruthOrTrump.ChallengeResponse",
+            "TruthOrTrump.CardResponse": "#/components/schemas/TruthOrTrump.CardResponse",
             "TexasHoldEm.PlayerViewOfGame": "#/components/schemas/TexasHoldEm.PlayerViewOfGame",
             "Idiot.SwapCardsResponse": "#/components/schemas/Idiot.SwapCardsResponse",
             "Idiot.PullInResponse": "#/components/schemas/Idiot.PullInResponse",
@@ -1311,6 +1357,825 @@
           }
         ]
       },
+      "TruthOrTrump.PlayerViewOfGame": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "hand": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              },
+              "currentCard": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "suit": {
+                    "type": "string"
+                  }
+                },
+                "nullable": true
+              },
+              "score": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "otherPlayers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TruthOrTrump.OtherTruthOrTrumpPlayer"
+                }
+              },
+              "hasAnyChallengedClaim": {
+                "type": "boolean"
+              },
+              "waitingForChallenges": {
+                "type": "boolean"
+              },
+              "lastClaimedRank": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "discardPileCount": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "stockPileCount": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "isYourTurnToChallenge": {
+                "type": "boolean"
+              },
+              "lastPlayerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "inTrumpPot": {
+                "type": "boolean"
+              },
+              "trumpPotSize": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "trumpPotClaims": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.OtherTruthOrTrumpPlayer": {
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "hasChallengedClaim": {
+            "type": "boolean"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isEliminated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TruthOrTrump.ClaimRequest": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "card": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "suit": {
+                    "type": "string"
+                  }
+                },
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.PlayCardRequest": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "actualCard": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "suit": {
+                    "type": "string"
+                  }
+                },
+                "nullable": true
+              },
+              "claimedRank": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.DrawCardRequest": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      },
+      "TruthOrTrump.PassRequest": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      },
+      "TruthOrTrump.ChallengeRequest": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "card": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "suit": {
+                    "type": "string"
+                  }
+                },
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.ChallengeResponse": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "successful": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.CardResponse": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "card": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "suit": {
+                    "type": "string"
+                  }
+                },
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerPutCardNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "card": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "suit": {
+                    "type": "string"
+                  }
+                },
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerPlayedCardNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "claimedRank": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerDrewCardNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerPassedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerClaimedCardNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "claimedCard": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "suit": {
+                    "type": "string"
+                  }
+                },
+                "nullable": true
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerChallengedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "challengerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "challengeeId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "wasSuccessful": {
+                "type": "boolean"
+              },
+              "actualCard": {
+                "type": "object",
+                "properties": {
+                  "rank": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "suit": {
+                    "type": "string"
+                  }
+                },
+                "nullable": true
+              },
+              "claimedRank": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.DrawPhaseCompletedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object"
+          }
+        ]
+      },
+      "TruthOrTrump.ItsYourTurnNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerViewOfGame": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Protocol.DecksterResponse"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "hand": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Common.Card"
+                        }
+                      },
+                      "currentCard": {
+                        "type": "object",
+                        "properties": {
+                          "rank": {
+                            "type": "integer",
+                            "format": "int32"
+                          },
+                          "suit": {
+                            "type": "string"
+                          }
+                        },
+                        "nullable": true
+                      },
+                      "score": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "otherPlayers": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/TruthOrTrump.OtherTruthOrTrumpPlayer"
+                        }
+                      },
+                      "hasAnyChallengedClaim": {
+                        "type": "boolean"
+                      },
+                      "waitingForChallenges": {
+                        "type": "boolean"
+                      },
+                      "lastClaimedRank": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "discardPileCount": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "stockPileCount": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "isYourTurnToChallenge": {
+                        "type": "boolean"
+                      },
+                      "lastPlayerId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "inTrumpPot": {
+                        "type": "boolean"
+                      },
+                      "trumpPotSize": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "trumpPotClaims": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "format": "int32"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.ItsPlayersTurnNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.ItsYourTurnToChallengeNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerViewOfGame": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Protocol.DecksterResponse"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "hand": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Common.Card"
+                        }
+                      },
+                      "currentCard": {
+                        "type": "object",
+                        "properties": {
+                          "rank": {
+                            "type": "integer",
+                            "format": "int32"
+                          },
+                          "suit": {
+                            "type": "string"
+                          }
+                        },
+                        "nullable": true
+                      },
+                      "score": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "otherPlayers": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/TruthOrTrump.OtherTruthOrTrumpPlayer"
+                        }
+                      },
+                      "hasAnyChallengedClaim": {
+                        "type": "boolean"
+                      },
+                      "waitingForChallenges": {
+                        "type": "boolean"
+                      },
+                      "lastClaimedRank": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "discardPileCount": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "stockPileCount": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "isYourTurnToChallenge": {
+                        "type": "boolean"
+                      },
+                      "lastPlayerId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "inTrumpPot": {
+                        "type": "boolean"
+                      },
+                      "trumpPotSize": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "trumpPotClaims": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "format": "int32"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "lastPlayerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "claimedRank": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.ItsPlayersTurnToChallengeNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "lastPlayerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "claimedRank": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.GameStartedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "gameId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "playerViewOfGame": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Protocol.DecksterResponse"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "hand": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/Common.Card"
+                        }
+                      },
+                      "currentCard": {
+                        "type": "object",
+                        "properties": {
+                          "rank": {
+                            "type": "integer",
+                            "format": "int32"
+                          },
+                          "suit": {
+                            "type": "string"
+                          }
+                        },
+                        "nullable": true
+                      },
+                      "score": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "otherPlayers": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/TruthOrTrump.OtherTruthOrTrumpPlayer"
+                        }
+                      },
+                      "hasAnyChallengedClaim": {
+                        "type": "boolean"
+                      },
+                      "waitingForChallenges": {
+                        "type": "boolean"
+                      },
+                      "lastClaimedRank": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "discardPileCount": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "stockPileCount": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "isYourTurnToChallenge": {
+                        "type": "boolean"
+                      },
+                      "lastPlayerId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "inTrumpPot": {
+                        "type": "boolean"
+                      },
+                      "trumpPotSize": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "trumpPotClaims": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "format": "int32"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.GameEndedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "players": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.PlayerData"
+                }
+              },
+              "winnerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "winnerName": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerIsDoneNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerEliminatedNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "playerName": {
+                "type": "string"
+              },
+              "finalScore": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ]
+      },
       "TexasHoldEm.PlayerViewOfGame": {
         "type": "object",
         "allOf": [
@@ -1852,7 +2717,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "cardFacingUp": {
                 "type": "object",
@@ -1864,7 +2730,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -1983,7 +2850,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "cardNowFacingUp": {
                 "type": "object",
@@ -1995,7 +2863,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -2058,7 +2927,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "pullInCards": {
                 "type": "array",
@@ -2093,7 +2963,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "cardNowFacingUp": {
                 "type": "object",
@@ -2105,7 +2976,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -2243,7 +3115,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -2447,7 +3320,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -2472,7 +3346,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "newSuit": {
                 "type": "string"
@@ -2522,7 +3397,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -2551,7 +3427,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -2580,7 +3457,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "newSuit": {
                 "type": "string"
@@ -2657,7 +3535,8 @@
                           "suit": {
                             "type": "string"
                           }
-                        }
+                        },
+                        "nullable": true
                       },
                       "currentSuit": {
                         "type": "string"
@@ -2709,7 +3588,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "currentSuit": {
                 "type": "string"
@@ -2803,7 +3683,8 @@
                           "suit": {
                             "type": "string"
                           }
-                        }
+                        },
+                        "nullable": true
                       },
                       "currentSuit": {
                         "type": "string"
@@ -3265,7 +4146,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               },
               "claimedToBeCard": {
                 "type": "object",
@@ -3277,7 +4159,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -3306,7 +4189,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }
@@ -3383,7 +4267,8 @@
                   "suit": {
                     "type": "string"
                   }
-                }
+                },
+                "nullable": true
               }
             }
           }

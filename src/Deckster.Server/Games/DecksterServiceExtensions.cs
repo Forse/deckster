@@ -5,6 +5,7 @@ using Deckster.Server.Games.CrazyEights;
 using Deckster.Server.Games.Gabong;
 using Deckster.Server.Games.Idiot;
 using Deckster.Server.Games.TexasHoldEm;
+using Deckster.Server.Games.TruthOrTrump;
 using Deckster.Server.Games.Uno;
 using Deckster.Server.Games.Yaniv;
 
@@ -24,6 +25,7 @@ public static class DecksterServiceExtensions
         services.AddTransient<IdiotGameHost>();
         services.AddTransient<YanivGameHost>();
         services.AddTransient<CardsAgainstHumanityGameHost>();
+        services.AddTransient<TruthOrTrumpGameHost>();
         return services;
     }
 }

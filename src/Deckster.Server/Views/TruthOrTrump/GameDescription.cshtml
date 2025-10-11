@@ -1,0 +1,79 @@
+@using Deckster.Server.ContentNegotiation.Html
+
+<h1>@Context.GetTitle()</h1>
+<small style="opacity: 0.6; font-style: italic;">&#x2022; AI-generated game description</small>
+<pre class="break-words">
+Truth or Trump is a strategic bluffing card game where players make claims about their cards and challenge each other's honesty.
+
+&#9733; OBJECTIVE:
+Be the first player to reach 20 points, or be the last player remaining when others are eliminated at -20 points.
+
+&#9658; BASIC GAMEPLAY:
+Each player starts with 5 cards and takes turns playing cards face-down while declaring what rank they played.
+You can tell the truth OR bluff about the card you play - but other players can challenge your claim!
+
+&#9632; TURN PHASES:
+
+1. PLAY PHASE:
+- Play any card from your hand face-down
+- Declare what rank you claim it to be (can be truth or lie)
+- Cards go to the discard pile, hands are refilled to 5 cards
+
+2. CHALLENGE PHASE:
+- Other players (clockwise) get turns to either CHALLENGE or PASS
+- If all players pass, you score points for your unchallenged claim
+- If someone challenges, the card is revealed!
+
+3. SCORING:
+Truth (not challenged):     +1 point  (Safe play)
+Bluff (not challenged):     +2 points (Rewarded risk)
+Truth (when challenged):    +2 points (Rewarded honesty)
+Caught bluffing:            -3 points (Punished dishonesty)
+False challenge:            -2 points (Punished wrong accusation)
+
+&#9824; TRUMP CARDS (ACES):
+Aces are special "auto-truth" cards - claims made with Aces CANNOT be challenged successfully!
+Even if you play an Ace and claim it's a King, challengers will always lose.
+This gives Aces strategic value as "safe bluffs."
+
+&#9650; TRUMPPOT SYSTEM:
+The advanced feature that creates escalating drama!
+
+When there's already a card in the discard pile, you can choose to:
+- Start a NEW round (normal play), OR  
+- Play ON TOP to start a "TrumpPot" (higher stakes!)
+
+&#8599; TRUMPPOT RULES:
+- You MUST declare a rank HIGHER than the previous claim
+- Example: Last claim "Jack" ? You must claim "Queen" or higher
+- The pile grows: Jack ? Queen ? King ? Ace...
+- All cards stay face-down until someone challenges!
+
+&#9888; TRUMPPOT SCORING:
+- Challenge penalties are AMPLIFIED: Regular penalty + Number of cards in pot
+- Example with 4 cards in TrumpPot:
+  * False challenge: -2 + (-4) = -6 points!
+  * Caught bluffing: -3 + (-4) = -7 points!
+- The bigger the pot, the more dangerous it becomes!
+
+&#9733; STRATEGIC DEPTH:
+- Small TrumpPots: Moderate risk, worth challenging
+- Large TrumpPots: MASSIVE penalties, think very carefully!
+- Trump cards protect you even in TrumpPots
+- Players must balance risk vs reward as stakes escalate
+
+&#9632; WINNING CONDITIONS:
+- Reach +20 points (winner)
+- Survive when others hit -20 points (eliminated)
+- Last player standing wins
+
+&#8226; STRATEGY TIPS:
+- Use Aces strategically for guaranteed "safe bluffs"
+- Build large TrumpPots to intimidate challengers
+- Challenge small TrumpPots but be very careful with large ones
+- Mix truth and bluffs to keep opponents guessing
+- Remember: bigger risks = bigger rewards (or penalties!)
+
+Truth or Trump combines the psychology of poker with the strategy of trick-taking games, 
+creating intense moments of escalating tension as TrumpPots grow larger and stakes get higher!
+</pre>
