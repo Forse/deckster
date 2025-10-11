@@ -18,7 +18,7 @@ export class CardScene {
     private opponentNameLabels: { [playerId: string]: THREE.Sprite } = {};
     private static bgTexture: THREE.Texture | null = null;
     private static textureLoader = new THREE.TextureLoader();
-    private isAnimatingTrick: boolean = false;
+    public isAnimatingTrick: boolean = false;
     private isAnimatingCardPlay: boolean = false;
 
     public onCardClick?: (card: Card3D) => void;

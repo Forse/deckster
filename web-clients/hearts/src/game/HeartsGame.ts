@@ -16,6 +16,7 @@ export class HeartsGame {
     private myTurn: boolean = false;
     private currentTrickNumber: number = 0;
     private currentRoundNumber: number = 1;
+    private queuedCardPlays: Array<{playerId: string, card: any}> = [];
 
     constructor(scene: CardScene, ui: GameUI) {
         this.scene = scene;
@@ -318,11 +319,6 @@ export class HeartsGame {
 
         this.client.onPlayerPlayedCard(async (data) => {
             console.log('🃏 PlayerPlayedCard notification:', data);
-            console.log('  - Notification playerId:', data.playerId);
-            console.log('  - My playerId:', this.playerId);
-            console.log('  - Are they equal?', data.playerId === this.playerId);
-            console.log('  - Type of notification playerId:', typeof data.playerId);
-            console.log('  - Type of my playerId:', typeof this.playerId);
 
             // Skip if this is our own card - playCard will handle everything
             if (data.playerId === this.playerId) {
@@ -330,25 +326,15 @@ export class HeartsGame {
                 return;
             }
 
-            // Detect if this is the start of a new trick (no cards on table)
-            if (this.scene.currentTrickCards.length === 0) {
-                this.currentTrickNumber++;
-                this.ui.logNewTrick(this.currentTrickNumber);
+            // If trick animation is running, queue this notification
+            if (this.scene.isAnimatingTrick) {
+                console.log('⏸️ Trick animation in progress - queuing card play');
+                this.queuedCardPlays.push({ playerId: data.playerId, card: data.card });
+                return;
             }
 
-            // Get player name and format card
-            const playerName = this.playerNames.get(data.playerId) ?? 'Unknown';
-            const cardStr = this.formatCard(data.card);
-
-            // Log to dev console
-            this.ui.logCardPlay(playerName, cardStr);
-
-            // Get player's position in the scene
-            const playerPosition = this.playerPositions.get(data.playerId) ?? 0;
-            console.log(`Player ${data.playerId} at position ${playerPosition} played card:`, data.card);
-
-            // Add the played card to the trick at the correct position
-            await this.scene.addTrickCard(data.card, playerPosition);
+            // Process the card play immediately
+            await this.processCardPlay(data.playerId, data.card);
         });
 
         this.client.onTrickCompleted(async (data) => {
@@ -371,6 +357,9 @@ export class HeartsGame {
 
             // Animate cards to winner (animation handles disposal internally)
             await this.scene.animateTrickToWinner(winnerPosition, 1500);
+
+            // Process any queued card plays that arrived during animation
+            await this.processQueuedCardPlays();
         });
 
         this.client.onRoundEnded((data) => {
@@ -586,6 +575,42 @@ export class HeartsGame {
         } catch (error) {
             console.error('Error playing card:', error);
             this.ui.showMessage('Failed to play card');
+        }
+    }
+
+    private async processCardPlay(playerId: string, card: any): Promise<void> {
+        // Detect if this is the start of a new trick (no cards on table)
+        if (this.scene.currentTrickCards.length === 0) {
+            this.currentTrickNumber++;
+            this.ui.logNewTrick(this.currentTrickNumber);
+        }
+
+        // Get player name and format card
+        const playerName = this.playerNames.get(playerId) ?? 'Unknown';
+        const cardStr = this.formatCard(card);
+
+        // Log to dev console
+        this.ui.logCardPlay(playerName, cardStr);
+
+        // Get player's position in the scene
+        const playerPosition = this.playerPositions.get(playerId) ?? 0;
+        console.log(`Player ${playerId} at position ${playerPosition} played card:`, card);
+
+        // Add the played card to the trick at the correct position
+        await this.scene.addTrickCard(card, playerPosition);
+    }
+
+    private async processQueuedCardPlays(): Promise<void> {
+        if (this.queuedCardPlays.length === 0) {
+            return;
+        }
+
+        console.log(`▶️ Processing ${this.queuedCardPlays.length} queued card play(s)`);
+
+        // Process all queued plays in order
+        while (this.queuedCardPlays.length > 0) {
+            const queued = this.queuedCardPlays.shift()!;
+            await this.processCardPlay(queued.playerId, queued.card);
         }
     }
 
