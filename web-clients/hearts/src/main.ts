@@ -34,43 +34,131 @@ function init() {
     const game = new HeartsGame(scene, ui);
     console.log('Game controller initialized');
 
-    // Setup connect button
+    // UI state management
+    const createGameBtn = document.getElementById('create-game-btn');
+    const joinGameBtn = document.getElementById('join-game-btn');
+    const joinSection = document.getElementById('join-section');
+    const createdGameSection = document.getElementById('created-game-section');
     const connectBtn = document.getElementById('connect-btn');
-    if (connectBtn) {
-        connectBtn.addEventListener('click', async () => {
-            const inputs = ui.getConnectionInputs();
+    const createdGameIdInput = document.getElementById('created-game-id') as HTMLInputElement;
+    const copyGameIdBtn = document.getElementById('copy-game-id-btn');
+    const connectToCreatedBtn = document.getElementById('connect-to-created-btn');
 
-            // Trim whitespace from inputs
-            const playerName = inputs.playerName.trim();
-            const gameId = inputs.gameId.trim();
+    let currentGameId = '';
 
-            if (!playerName || !gameId) {
-                ui.setConnectionStatus('Please fill in all fields');
-                return;
-            }
+    // Show join section
+    joinGameBtn?.addEventListener('click', () => {
+        if (joinSection) joinSection.style.display = 'block';
+        if (createdGameSection) createdGameSection.style.display = 'none';
+    });
 
-            // Generate player ID and use default server URL
-            const playerId = generateGuid();
+    // Create game button
+    createGameBtn?.addEventListener('click', async () => {
+        const playerNameInput = document.getElementById('player-name') as HTMLInputElement;
+        const playerName = playerNameInput.value.trim();
+
+        if (!playerName) {
+            ui.setConnectionStatus('Please enter your name');
+            return;
+        }
+
+        try {
+            ui.setConnectionStatus('Creating game...');
+            if (createGameBtn) (createGameBtn as HTMLButtonElement).disabled = true;
+
             const serverUrl = 'ws://localhost:13992';
+            const gameId = await game.createGame(serverUrl, playerName);
 
-            console.log('Connection details:');
-            console.log('- Server URL:', serverUrl);
-            console.log('- Player ID:', playerId);
-            console.log('- Player Name:', playerName);
-            console.log('- Game ID:', gameId);
+            currentGameId = gameId;
+            if (createdGameIdInput) createdGameIdInput.value = gameId;
 
-            try {
-                await game.connect(
-                    serverUrl,
-                    playerId,
-                    playerName,
-                    gameId
-                );
-            } catch (error) {
-                console.error('Failed to connect:', error);
-            }
-        });
-    }
+            if (joinSection) joinSection.style.display = 'none';
+            if (createdGameSection) createdGameSection.style.display = 'block';
+
+            ui.setConnectionStatus('Game created successfully!');
+            console.log('Game created with ID:', gameId);
+        } catch (error) {
+            console.error('Failed to create game:', error);
+            ui.setConnectionStatus('Failed to create game: ' + (error instanceof Error ? error.message : String(error)));
+        } finally {
+            if (createGameBtn) (createGameBtn as HTMLButtonElement).disabled = false;
+        }
+    });
+
+    // Copy game ID button
+    copyGameIdBtn?.addEventListener('click', () => {
+        if (createdGameIdInput) {
+            createdGameIdInput.select();
+            navigator.clipboard.writeText(createdGameIdInput.value).then(() => {
+                const originalText = copyGameIdBtn.textContent;
+                copyGameIdBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyGameIdBtn.textContent = originalText;
+                }, 2000);
+            });
+        }
+    });
+
+    // Connect to created game
+    connectToCreatedBtn?.addEventListener('click', async () => {
+        const playerNameInput = document.getElementById('player-name') as HTMLInputElement;
+        const playerName = playerNameInput.value.trim();
+
+        if (!playerName) {
+            ui.setConnectionStatus('Please enter your name');
+            return;
+        }
+
+        const playerId = generateGuid();
+        const serverUrl = 'ws://localhost:13992';
+
+        console.log('Connection details:');
+        console.log('- Server URL:', serverUrl);
+        console.log('- Player ID:', playerId);
+        console.log('- Player Name:', playerName);
+        console.log('- Game ID:', currentGameId);
+
+        try {
+            await game.connect(serverUrl, playerId, playerName, currentGameId);
+        } catch (error) {
+            console.error('Failed to connect:', error);
+        }
+    });
+
+    // Join existing game button
+    connectBtn?.addEventListener('click', async () => {
+        const inputs = ui.getConnectionInputs();
+
+        // Trim whitespace from inputs
+        const playerName = inputs.playerName.trim();
+        const gameId = inputs.gameId.trim();
+
+        if (!playerName || !gameId) {
+            ui.setConnectionStatus('Please fill in all fields');
+            return;
+        }
+
+        // Generate player ID and use default server URL
+        const playerId = generateGuid();
+        const serverUrl = 'ws://localhost:13992';
+
+        console.log('Connection details:');
+        console.log('- Server URL:', serverUrl);
+        console.log('- Player ID:', playerId);
+        console.log('- Player Name:', playerName);
+        console.log('- Game ID:', gameId);
+
+        try {
+            await game.connect(
+                serverUrl,
+                playerId,
+                playerName,
+                gameId
+            );
+        } catch (error) {
+            console.error('Failed to connect:', error);
+        }
+    });
 
     console.log('Hearts Web Client ready!');
 }

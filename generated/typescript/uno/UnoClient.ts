@@ -69,26 +69,26 @@ export class UnoClientImpl implements UnoClient {
 
     private handleNotification(notification: any): void {
         switch (notification.type) {
-            case 'GameStarted':
-                this.gameStartedHandlers.forEach(h => h(notification.data));
+            case 'Uno.GameStartedNotification':
+                this.gameStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPutCard':
-                this.playerPutCardHandlers.forEach(h => h(notification.data));
+            case 'Uno.PlayerPutCardNotification':
+                this.playerPutCardHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPutWild':
-                this.playerPutWildHandlers.forEach(h => h(notification.data));
+            case 'Uno.PlayerPutWildNotification':
+                this.playerPutWildHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerDrewCard':
-                this.playerDrewCardHandlers.forEach(h => h(notification.data));
+            case 'Uno.PlayerDrewCardNotification':
+                this.playerDrewCardHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPassed':
-                this.playerPassedHandlers.forEach(h => h(notification.data));
+            case 'Uno.PlayerPassedNotification':
+                this.playerPassedHandlers.forEach(h => h(notification));
                 break;
-            case 'GameEnded':
-                this.gameEndedHandlers.forEach(h => h(notification.data));
+            case 'Uno.GameEndedNotification':
+                this.gameEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'ItsYourTurn':
-                this.itsYourTurnHandlers.forEach(h => h(notification.data));
+            case 'Uno.ItsYourTurnNotification':
+                this.itsYourTurnHandlers.forEach(h => h(notification));
                 break;
         }
     }
@@ -172,97 +172,89 @@ export class UnoClientImpl implements UnoClient {
 
     async putCard(request: PutCardRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutCard',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Uno.PutCardRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async putWild(request: PutWildRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutWild',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Uno.PutWildRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async drawCard(request: DrawCardRequest): Promise<UnoCardResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'DrawCard',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Uno.DrawCardRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async pass(request: PassRequest): Promise<EmptyResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'Pass',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Uno.PassRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 

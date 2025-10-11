@@ -94,41 +94,41 @@ export class BullshitClientImpl implements BullshitClient {
 
     private handleNotification(notification: any): void {
         switch (notification.type) {
-            case 'GameStarted':
-                this.gameStartedHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.GameStartedNotification':
+                this.gameStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerDrewCard':
-                this.playerDrewCardHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.PlayerDrewCardNotification':
+                this.playerDrewCardHandlers.forEach(h => h(notification));
                 break;
-            case 'ItsYourTurn':
-                this.itsYourTurnHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.ItsYourTurnNotification':
+                this.itsYourTurnHandlers.forEach(h => h(notification));
                 break;
-            case 'ItsPlayersTurn':
-                this.itsPlayersTurnHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.ItsPlayersTurnNotification':
+                this.itsPlayersTurnHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPassed':
-                this.playerPassedHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.PlayerPassedNotification':
+                this.playerPassedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPutCard':
-                this.playerPutCardHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.PlayerPutCardNotification':
+                this.playerPutCardHandlers.forEach(h => h(notification));
                 break;
-            case 'GameEnded':
-                this.gameEndedHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.GameEndedNotification':
+                this.gameEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerIsDone':
-                this.playerIsDoneHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.PlayerIsDoneNotification':
+                this.playerIsDoneHandlers.forEach(h => h(notification));
                 break;
-            case 'DiscardPileShuffled':
-                this.discardPileShuffledHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.DiscardPileShuffledNotification':
+                this.discardPileShuffledHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayersBullshitHasBeenCalled':
-                this.playersBullshitHasBeenCalledHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.BullshitBroadcastNotification':
+                this.playersBullshitHasBeenCalledHandlers.forEach(h => h(notification));
                 break;
-            case 'YourBullshitHasBeenCalled':
-                this.yourBullshitHasBeenCalledHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.BullshitPlayerNotification':
+                this.yourBullshitHasBeenCalledHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerAccusedFalseBullshit':
-                this.playerAccusedFalseBullshitHandlers.forEach(h => h(notification.data));
+            case 'Bullshit.FalseBullshitCallNotification':
+                this.playerAccusedFalseBullshitHandlers.forEach(h => h(notification));
                 break;
         }
     }
@@ -267,97 +267,89 @@ export class BullshitClientImpl implements BullshitClient {
 
     async putCard(request: PutCardRequest): Promise<EmptyResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutCard',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Bullshit.PutCardRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async drawCard(request: DrawCardRequest): Promise<CardResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'DrawCard',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Bullshit.DrawCardRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async pass(request: PassRequest): Promise<EmptyResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'Pass',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Bullshit.PassRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async callBullshit(request: BullshitRequest): Promise<BullshitResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'CallBullshit',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Bullshit.BullshitRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 

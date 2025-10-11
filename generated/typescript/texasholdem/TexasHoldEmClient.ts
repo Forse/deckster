@@ -88,38 +88,38 @@ export class TexasHoldEmClientImpl implements TexasHoldEmClient {
 
     private handleNotification(notification: any): void {
         switch (notification.type) {
-            case 'GameStarted':
-                this.gameStartedHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.GameStartedNotification':
+                this.gameStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'ItsYourTurn':
-                this.itsYourTurnHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.ItsYourTurnNotification':
+                this.itsYourTurnHandlers.forEach(h => h(notification));
                 break;
-            case 'RoundStarted':
-                this.roundStartedHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.NewRoundStartedNotification':
+                this.roundStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'RoundEnded':
-                this.roundEndedHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.RoundEndedNotification':
+                this.roundEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerBetted':
-                this.playerBettedHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.PlayerBettedNotification':
+                this.playerBettedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerAllIn':
-                this.playerAllInHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.PlayerAllInNotification':
+                this.playerAllInHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerChecked':
-                this.playerCheckedHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.PlayerCheckedNotification':
+                this.playerCheckedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerFolded':
-                this.playerFoldedHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.PlayerFoldedNotification':
+                this.playerFoldedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerCalled':
-                this.playerCalledHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.PlayerCalledNotification':
+                this.playerCalledHandlers.forEach(h => h(notification));
                 break;
-            case 'NewCardsRevealed':
-                this.newCardsRevealedHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.NewCardsRevealed':
+                this.newCardsRevealedHandlers.forEach(h => h(notification));
                 break;
-            case 'GameEnded':
-                this.gameEndedHandlers.forEach(h => h(notification.data));
+            case 'TexasHoldEm.GameEndedNotification':
+                this.gameEndedHandlers.forEach(h => h(notification));
                 break;
         }
     }
@@ -247,97 +247,89 @@ export class TexasHoldEmClientImpl implements TexasHoldEmClient {
 
     async playerBetRequest(request: BetRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PlayerBetRequest',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'TexasHoldEm.BetRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async playerFoldRequest(request: FoldRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PlayerFoldRequest',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'TexasHoldEm.FoldRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async playerCheckRequest(request: CheckRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PlayerCheckRequest',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'TexasHoldEm.CheckRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async playerCallRequest(request: CallRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PlayerCallRequest',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'TexasHoldEm.CallRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 

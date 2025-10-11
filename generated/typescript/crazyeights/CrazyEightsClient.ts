@@ -84,35 +84,35 @@ export class CrazyEightsClientImpl implements CrazyEightsClient {
 
     private handleNotification(notification: any): void {
         switch (notification.type) {
-            case 'GameStarted':
-                this.gameStartedHandlers.forEach(h => h(notification.data));
+            case 'CrazyEights.GameStartedNotification':
+                this.gameStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerDrewCard':
-                this.playerDrewCardHandlers.forEach(h => h(notification.data));
+            case 'CrazyEights.PlayerDrewCardNotification':
+                this.playerDrewCardHandlers.forEach(h => h(notification));
                 break;
-            case 'ItsYourTurn':
-                this.itsYourTurnHandlers.forEach(h => h(notification.data));
+            case 'CrazyEights.ItsYourTurnNotification':
+                this.itsYourTurnHandlers.forEach(h => h(notification));
                 break;
-            case 'ItsPlayersTurn':
-                this.itsPlayersTurnHandlers.forEach(h => h(notification.data));
+            case 'CrazyEights.ItsPlayersTurnNotification':
+                this.itsPlayersTurnHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPassed':
-                this.playerPassedHandlers.forEach(h => h(notification.data));
+            case 'CrazyEights.PlayerPassedNotification':
+                this.playerPassedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPutCard':
-                this.playerPutCardHandlers.forEach(h => h(notification.data));
+            case 'CrazyEights.PlayerPutCardNotification':
+                this.playerPutCardHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPutEight':
-                this.playerPutEightHandlers.forEach(h => h(notification.data));
+            case 'CrazyEights.PlayerPutEightNotification':
+                this.playerPutEightHandlers.forEach(h => h(notification));
                 break;
-            case 'GameEnded':
-                this.gameEndedHandlers.forEach(h => h(notification.data));
+            case 'CrazyEights.GameEndedNotification':
+                this.gameEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerIsDone':
-                this.playerIsDoneHandlers.forEach(h => h(notification.data));
+            case 'CrazyEights.PlayerIsDoneNotification':
+                this.playerIsDoneHandlers.forEach(h => h(notification));
                 break;
-            case 'DiscardPileShuffled':
-                this.discardPileShuffledHandlers.forEach(h => h(notification.data));
+            case 'CrazyEights.DiscardPileShuffledNotification':
+                this.discardPileShuffledHandlers.forEach(h => h(notification));
                 break;
         }
     }
@@ -229,97 +229,89 @@ export class CrazyEightsClientImpl implements CrazyEightsClient {
 
     async putCard(request: PutCardRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutCard',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'CrazyEights.PutCardRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async putEight(request: PutEightRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutEight',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'CrazyEights.PutEightRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async drawCard(request: DrawCardRequest): Promise<CardResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'DrawCard',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'CrazyEights.DrawCardRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async pass(request: PassRequest): Promise<EmptyResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'Pass',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'CrazyEights.PassRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 

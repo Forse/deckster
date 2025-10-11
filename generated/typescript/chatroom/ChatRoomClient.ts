@@ -35,8 +35,8 @@ export class ChatRoomClientImpl implements ChatRoomClient {
 
     private handleNotification(notification: any): void {
         switch (notification.type) {
-            case 'PlayerSaid':
-                this.playerSaidHandlers.forEach(h => h(notification.data));
+            case 'ChatRoom.ChatNotification':
+                this.playerSaidHandlers.forEach(h => h(notification));
                 break;
         }
     }
@@ -54,25 +54,23 @@ export class ChatRoomClientImpl implements ChatRoomClient {
 
     async chatAsync(request: SendChatRequest): Promise<ChatResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'ChatAsync',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'ChatRoom.SendChatRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 

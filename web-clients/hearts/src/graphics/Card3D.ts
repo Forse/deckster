@@ -4,124 +4,249 @@ import { Card, Suit } from '@generated/hearts/types';
 export class Card3D {
     public mesh: THREE.Group;
     public card: Card;
-    private cardGeometry: THREE.PlaneGeometry;
-    private cardMaterial: THREE.MeshStandardMaterial;
+    private cardGeometry: THREE.ExtrudeGeometry;
+    private cardMaterials: THREE.Material[];
     private isHovered = false;
     private isSelected = false;
+    private static cardBackTexture: THREE.Texture | null = null;
+    private static textureLoader = new THREE.TextureLoader();
+    private static textureCache = new Map<string, THREE.Texture>();
 
     constructor(card: Card, position: THREE.Vector3) {
         this.card = card;
         this.mesh = new THREE.Group();
         this.mesh.position.copy(position);
 
-        // Create card geometry
-        this.cardGeometry = new THREE.PlaneGeometry(1.2, 1.7);
+        // Create 3D card geometry with rounded corners
+        const cardWidth = 1.2;
+        const cardHeight = 1.7;
+        const cardThickness = 0.02; // Small thickness for 3D effect
+        const cornerRadius = 0.08; // Rounded corner radius
 
-        // Create card material with color based on card
-        this.cardMaterial = new THREE.MeshStandardMaterial({
-            color: this.getCardColor(),
-            side: THREE.DoubleSide,
+        // Create geometry and fix UV mapping
+        this.cardGeometry = this.createRoundedCardGeometry(cardWidth, cardHeight, cardThickness, cornerRadius);
+        this.fixUVMapping(this.cardGeometry, cardWidth, cardHeight);
+
+        // Load the specific card texture
+        const cardTexture = this.loadCardTexture(card.rank, card.suit);
+
+        // Load card back texture if not already loaded
+        if (!Card3D.cardBackTexture) {
+            Card3D.cardBackTexture = Card3D.textureLoader.load('/bg.png');
+            Card3D.cardBackTexture.wrapS = THREE.ClampToEdgeWrapping;
+            Card3D.cardBackTexture.wrapT = THREE.ClampToEdgeWrapping;
+        }
+
+        // Create materials for the card
+        const edgeMaterial = new THREE.MeshStandardMaterial({
+            color: 0xffffff, // White edges
+            roughness: 0.5,
+            metalness: 0.1,
         });
 
-        const cardMesh = new THREE.Mesh(this.cardGeometry, this.cardMaterial);
+        const backMaterial = new THREE.MeshStandardMaterial({
+            map: Card3D.cardBackTexture,
+            roughness: 0.5,
+            metalness: 0.1,
+        });
+
+        const frontMaterial = new THREE.MeshStandardMaterial({
+            map: cardTexture,
+            roughness: 0.3,
+            metalness: 0.1,
+        });
+
+        // ExtrudeGeometry uses material index 0 for shape faces, 1 for bevel, 2 for extrude sides
+        // We need to use an array of materials
+        this.cardMaterials = [
+            frontMaterial,   // Shape front face (material index 0)
+            backMaterial,    // Shape back face (material index 1)
+            edgeMaterial,    // Bevel/sides (material index 2)
+        ];
+
+        const cardMesh = new THREE.Mesh(this.cardGeometry, this.cardMaterials);
+        // Don't rotate here - rotation will be applied when placing the card
         this.mesh.add(cardMesh);
-
-        // Add card border
-        const borderGeometry = new THREE.EdgesGeometry(this.cardGeometry);
-        const borderMaterial = new THREE.LineBasicMaterial({ color: 0x000000, linewidth: 2 });
-        const border = new THREE.LineSegments(borderGeometry, borderMaterial);
-        this.mesh.add(border);
-
-        // Add card text (simplified - would use texture in production)
-        this.addCardDetails();
 
         this.mesh.userData = { card: this };
     }
 
-    private getCardColor(): number {
-        switch (this.card.suit) {
-            case Suit.Hearts:
-                return 0xff6b6b;
-            case Suit.Diamonds:
-                return 0xff9999;
-            case Suit.Clubs:
-                return 0x333333;
-            case Suit.Spades:
-                return 0x1a1a1a;
-            default:
-                return 0xffffff;
+    private getSuitName(suit: Suit): string {
+        switch (suit) {
+            case Suit.Clubs: return 'club';
+            case Suit.Diamonds: return 'diamond';
+            case Suit.Hearts: return 'heart';
+            case Suit.Spades: return 'spade';
+            default: return 'heart';
         }
     }
 
-    private addCardDetails(): void {
-        // Create a simple representation using geometry
-        // In production, you'd use textures with actual card images
+    private loadCardTexture(rank: number, suit: Suit): THREE.Texture {
+        const suitName = this.getSuitName(suit);
+        const texturePath = `/${suitName}/${rank}_${suitName}.png`;
 
-        // Add rank indicator (simplified)
-        const rankGeometry = new THREE.CircleGeometry(0.2, 16);
-        const rankMaterial = new THREE.MeshBasicMaterial({
-            color: this.card.suit === Suit.Hearts || this.card.suit === Suit.Diamonds ? 0xff0000 : 0x000000
-        });
-        const rankMesh = new THREE.Mesh(rankGeometry, rankMaterial);
-        rankMesh.position.set(-0.4, 0.6, 0.01);
-        this.mesh.add(rankMesh);
+        console.log(`Loading card texture: ${texturePath} for rank=${rank}, suit=${suit}`);
 
-        // Add suit indicator
-        const suitGeometry = new THREE.CircleGeometry(0.3, this.getSuitSegments());
-        const suitMaterial = new THREE.MeshBasicMaterial({
-            color: this.card.suit === Suit.Hearts || this.card.suit === Suit.Diamonds ? 0xff0000 : 0x000000
-        });
-        const suitMesh = new THREE.Mesh(suitGeometry, suitMaterial);
-        suitMesh.position.set(0, 0, 0.01);
-        this.mesh.add(suitMesh);
-    }
-
-    private getSuitSegments(): number {
-        // Different number of segments for visual distinction
-        switch (this.card.suit) {
-            case Suit.Hearts:
-                return 3;
-            case Suit.Diamonds:
-                return 4;
-            case Suit.Clubs:
-                return 5;
-            case Suit.Spades:
-                return 6;
-            default:
-                return 16;
+        // Check cache first
+        if (Card3D.textureCache.has(texturePath)) {
+            console.log(`Using cached texture: ${texturePath}`);
+            return Card3D.textureCache.get(texturePath)!;
         }
+
+        // Load and cache the texture with error handling
+        const texture = Card3D.textureLoader.load(
+            texturePath,
+            // onLoad callback
+            () => {
+                console.log(`Successfully loaded texture: ${texturePath}`);
+            },
+            // onProgress callback
+            undefined,
+            // onError callback
+            (error) => {
+                console.error(`Failed to load texture: ${texturePath}`, error);
+            }
+        );
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.wrapS = THREE.ClampToEdgeWrapping;
+        texture.wrapT = THREE.ClampToEdgeWrapping;
+        texture.flipY = false; // Don't flip - we'll handle orientation in UV mapping
+        texture.colorSpace = THREE.SRGBColorSpace;
+
+        Card3D.textureCache.set(texturePath, texture);
+        return texture;
     }
 
-    public getRankString(): string {
-        const ranks = ['', '', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-        return ranks[this.card.rank] || '?';
+    private createRoundedCardGeometry(
+        width: number,
+        height: number,
+        depth: number,
+        radius: number
+    ): THREE.ExtrudeGeometry {
+        // Create a rounded rectangle shape
+        // Shape will be in XY plane, extruded along Z axis
+        const shape = new THREE.Shape();
+        const x = -width / 2;
+        const y = -height / 2;
+
+        // Start at bottom-left corner (after radius)
+        shape.moveTo(x + radius, y);
+
+        // Bottom edge
+        shape.lineTo(x + width - radius, y);
+
+        // Bottom-right corner
+        shape.quadraticCurveTo(x + width, y, x + width, y + radius);
+
+        // Right edge
+        shape.lineTo(x + width, y + height - radius);
+
+        // Top-right corner
+        shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+
+        // Top edge
+        shape.lineTo(x + radius, y + height);
+
+        // Top-left corner
+        shape.quadraticCurveTo(x, y + height, x, y + height - radius);
+
+        // Left edge
+        shape.lineTo(x, y + radius);
+
+        // Bottom-left corner (close the shape)
+        shape.quadraticCurveTo(x, y, x + radius, y);
+
+        // Extrude settings - extrude along Z to create depth
+        const extrudeSettings: THREE.ExtrudeGeometryOptions = {
+            depth: depth,
+            bevelEnabled: true,
+            bevelThickness: depth * 0.1,
+            bevelSize: depth * 0.1,
+            bevelSegments: 2,
+        };
+
+        const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+
+        // Don't rotate here - we'll rotate after fixing UVs
+        return geometry;
     }
 
-    public getSuitString(): string {
-        switch (this.card.suit) {
-            case Suit.Hearts:
-                return '♥';
-            case Suit.Diamonds:
-                return '♦';
-            case Suit.Clubs:
-                return '♣';
-            case Suit.Spades:
-                return '♠';
-            default:
-                return '?';
+    private fixUVMapping(geometry: THREE.ExtrudeGeometry, width: number, height: number): void {
+        const uvAttribute = geometry.attributes.uv;
+        const positionAttribute = geometry.attributes.position;
+
+        // Before rotation, ExtrudeGeometry has front face at min Z (base) and back at max Z (extruded)
+        let maxZ = -Infinity;
+        let minZ = Infinity;
+        for (let i = 0; i < positionAttribute.count; i++) {
+            const z = positionAttribute.getZ(i);
+            maxZ = Math.max(maxZ, z);
+            minZ = Math.min(minZ, z);
         }
+
+        const depth = maxZ - minZ;
+        const tolerance = depth * 0.4; // Larger tolerance to catch beveled edges
+
+        console.log(`UV Mapping - maxZ: ${maxZ}, minZ: ${minZ}, depth: ${depth}, tolerance: ${tolerance}`);
+
+        // Map both front face (minZ) and back face (maxZ) to full texture
+        let frontVertexCount = 0;
+        let backVertexCount = 0;
+
+        for (let i = 0; i < positionAttribute.count; i++) {
+            const x = positionAttribute.getX(i);
+            const y = positionAttribute.getY(i);
+            const z = positionAttribute.getZ(i);
+
+            // Front face (base of extrusion at minZ) - this will be the top when rotated
+            if (z <= minZ + tolerance) {
+                const u = (x + width / 2) / width;
+                const v = (y + height / 2) / height;
+                const clampedU = Math.max(0, Math.min(1, u));
+                const clampedV = Math.max(0, Math.min(1, v));
+                uvAttribute.setXY(i, clampedU, clampedV);
+                frontVertexCount++;
+            }
+            // Back face (top of extrusion at maxZ) - this will be the bottom when rotated
+            else if (z >= maxZ - tolerance) {
+                const u = (x + width / 2) / width;
+                const v = (y + height / 2) / height;
+                const clampedU = Math.max(0, Math.min(1, u));
+                const clampedV = Math.max(0, Math.min(1, v));
+                uvAttribute.setXY(i, clampedU, clampedV);
+                backVertexCount++;
+            }
+        }
+
+        console.log(`Updated UVs for ${frontVertexCount} front vertices and ${backVertexCount} back vertices`);
+
+        uvAttribute.needsUpdate = true;
+
+        // Now rotate the geometry so front face (minZ) faces up
+        geometry.rotateX(-Math.PI / 2);
     }
+
 
     public setHovered(hovered: boolean): void {
         if (this.isHovered === hovered) return;
         this.isHovered = hovered;
 
         if (hovered && !this.isSelected) {
-            this.mesh.position.y += 0.3;
-            this.cardMaterial.emissive = new THREE.Color(0x444444);
+            this.mesh.position.y += 0.2; // Lift card slightly when hovered
+            // Apply emissive to all materials that support it
+            this.cardMaterials.forEach(mat => {
+                if (mat instanceof THREE.MeshStandardMaterial) {
+                    mat.emissive = new THREE.Color(0x444444);
+                }
+            });
         } else if (!this.isSelected) {
-            this.mesh.position.y -= 0.3;
-            this.cardMaterial.emissive = new THREE.Color(0x000000);
+            this.mesh.position.y -= 0.2;
+            this.cardMaterials.forEach(mat => {
+                if (mat instanceof THREE.MeshStandardMaterial) {
+                    mat.emissive = new THREE.Color(0x000000);
+                }
+            });
         }
     }
 
@@ -129,11 +254,19 @@ export class Card3D {
         this.isSelected = selected;
 
         if (selected) {
-            this.mesh.position.y = 0.5;
-            this.cardMaterial.emissive = new THREE.Color(0x888888);
+            this.mesh.position.y = 0.4; // Lift selected card higher
+            this.cardMaterials.forEach(mat => {
+                if (mat instanceof THREE.MeshStandardMaterial) {
+                    mat.emissive = new THREE.Color(0x888888);
+                }
+            });
         } else {
-            this.mesh.position.y = 0;
-            this.cardMaterial.emissive = new THREE.Color(0x000000);
+            this.mesh.position.y = 0.1; // Reset to table height
+            this.cardMaterials.forEach(mat => {
+                if (mat instanceof THREE.MeshStandardMaterial) {
+                    mat.emissive = new THREE.Color(0x000000);
+                }
+            });
         }
     }
 
@@ -166,6 +299,6 @@ export class Card3D {
 
     public dispose(): void {
         this.cardGeometry.dispose();
-        this.cardMaterial.dispose();
+        this.cardMaterials.forEach(mat => mat.dispose());
     }
 }

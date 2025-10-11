@@ -97,41 +97,41 @@ export class IdiotClientImpl implements IdiotClient {
 
     private handleNotification(notification: any): void {
         switch (notification.type) {
-            case 'ItsTimeToSwapCards':
-                this.itsTimeToSwapCardsHandlers.forEach(h => h(notification.data));
+            case 'Idiot.ItsTimeToSwapCardsNotification':
+                this.itsTimeToSwapCardsHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerIsReady':
-                this.playerIsReadyHandlers.forEach(h => h(notification.data));
+            case 'Idiot.PlayerIsReadyNotification':
+                this.playerIsReadyHandlers.forEach(h => h(notification));
                 break;
-            case 'GameHasStarted':
-                this.gameHasStartedHandlers.forEach(h => h(notification.data));
+            case 'Idiot.GameStartedNotification':
+                this.gameHasStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'GameEnded':
-                this.gameEndedHandlers.forEach(h => h(notification.data));
+            case 'Idiot.GameEndedNotification':
+                this.gameEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'ItsYourTurn':
-                this.itsYourTurnHandlers.forEach(h => h(notification.data));
+            case 'Idiot.ItsYourTurnNotification':
+                this.itsYourTurnHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerDrewCards':
-                this.playerDrewCardsHandlers.forEach(h => h(notification.data));
+            case 'Idiot.PlayerDrewCardsNotification':
+                this.playerDrewCardsHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPutCards':
-                this.playerPutCardsHandlers.forEach(h => h(notification.data));
+            case 'Idiot.PlayerPutCardsNotification':
+                this.playerPutCardsHandlers.forEach(h => h(notification));
                 break;
-            case 'DiscardPileFlushed':
-                this.discardPileFlushedHandlers.forEach(h => h(notification.data));
+            case 'Idiot.DiscardPileFlushedNotification':
+                this.discardPileFlushedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerIsDone':
-                this.playerIsDoneHandlers.forEach(h => h(notification.data));
+            case 'Idiot.PlayerIsDoneNotification':
+                this.playerIsDoneHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerSwappedCards':
-                this.playerSwappedCardsHandlers.forEach(h => h(notification.data));
+            case 'Idiot.PlayerSwappedCardsNotification':
+                this.playerSwappedCardsHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerAttemptedPuttingCard':
-                this.playerAttemptedPuttingCardHandlers.forEach(h => h(notification.data));
+            case 'Idiot.PlayerAttemptedPuttingCardNotification':
+                this.playerAttemptedPuttingCardHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPulledInDiscardPile':
-                this.playerPulledInDiscardPileHandlers.forEach(h => h(notification.data));
+            case 'Idiot.PlayerPulledInDiscardPileNotification':
+                this.playerPulledInDiscardPileHandlers.forEach(h => h(notification));
                 break;
         }
     }
@@ -270,169 +270,155 @@ export class IdiotClientImpl implements IdiotClient {
 
     async iamReady(request: IamReadyRequest): Promise<EmptyResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'IamReady',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Idiot.IamReadyRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async swapCards(request: SwapCardsRequest): Promise<SwapCardsResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'SwapCards',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Idiot.SwapCardsRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async putCardsFromHand(request: PutCardsFromHandRequest): Promise<DrawCardsResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutCardsFromHand',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Idiot.PutCardsFromHandRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async putCardsFacingUp(request: PutCardsFacingUpRequest): Promise<EmptyResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutCardsFacingUp',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Idiot.PutCardsFacingUpRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async putCardFacingDown(request: PutCardFacingDownRequest): Promise<PutBlindCardResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutCardFacingDown',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Idiot.PutCardFacingDownRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async putChanceCard(request: PutChanceCardRequest): Promise<PutBlindCardResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutChanceCard',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Idiot.PutChanceCardRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async pullInDiscardPile(request: PullInDiscardPileRequest): Promise<PullInResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PullInDiscardPile',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Idiot.PullInDiscardPileRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 

@@ -74,29 +74,29 @@ export class GabongClientImpl implements GabongClient {
 
     private handleNotification(notification: any): void {
         switch (notification.type) {
-            case 'GameStarted':
-                this.gameStartedHandlers.forEach(h => h(notification.data));
+            case 'Gabong.GameStartedNotification':
+                this.gameStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPutCard':
-                this.playerPutCardHandlers.forEach(h => h(notification.data));
+            case 'Gabong.PlayerPutCardNotification':
+                this.playerPutCardHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerDrewCard':
-                this.playerDrewCardHandlers.forEach(h => h(notification.data));
+            case 'Gabong.PlayerDrewCardNotification':
+                this.playerDrewCardHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerDrewPenaltyCard':
-                this.playerDrewPenaltyCardHandlers.forEach(h => h(notification.data));
+            case 'Gabong.PlayerDrewPenaltyCardNotification':
+                this.playerDrewPenaltyCardHandlers.forEach(h => h(notification));
                 break;
-            case 'GameEnded':
-                this.gameEndedHandlers.forEach(h => h(notification.data));
+            case 'Gabong.GameEndedNotification':
+                this.gameEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'RoundStarted':
-                this.roundStartedHandlers.forEach(h => h(notification.data));
+            case 'Gabong.RoundStartedNotification':
+                this.roundStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'RoundEnded':
-                this.roundEndedHandlers.forEach(h => h(notification.data));
+            case 'Gabong.RoundEndedNotification':
+                this.roundEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerLostTheirTurn':
-                this.playerLostTheirTurnHandlers.forEach(h => h(notification.data));
+            case 'Gabong.PlayerLostTheirTurnNotification':
+                this.playerLostTheirTurnHandlers.forEach(h => h(notification));
                 break;
         }
     }
@@ -191,121 +191,111 @@ export class GabongClientImpl implements GabongClient {
 
     async drawCard(request: DrawCardRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'DrawCard',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Gabong.DrawCardRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async playGabong(request: PlayGabongRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PlayGabong',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Gabong.PlayGabongRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async playBonga(request: PlayBongaRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PlayBonga',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Gabong.PlayBongaRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async pass(request: PassRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'Pass',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Gabong.PassRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async putCard(request: PutCardRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutCard',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Gabong.PutCardRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 

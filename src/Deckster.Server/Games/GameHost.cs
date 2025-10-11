@@ -37,7 +37,7 @@ public abstract class GameHost : IGameHost
 
     public abstract Task StartAsync();
 
-    public bool TryAddPlayer(IServerChannel channel, [MaybeNullWhen(true)] out string error)
+    public virtual bool TryAddPlayer(IServerChannel channel, [MaybeNullWhen(true)] out string error)
     {
         if (PlayerLimit.HasValue && Players.Count >= PlayerLimit.Value)
         {

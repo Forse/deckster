@@ -158,10 +158,10 @@ public class TypeScriptClientGenerator : ClientGenerator
                 {
                     foreach (var notification in meta.Notifications)
                     {
-                        Source.AppendLine($"case '{notification.Name}':");
+                        Source.AppendLine($"case '{notification.Message.Type}':");
                         using (Source.Indent())
                         {
-                            Source.AppendLine($"this.{notification.Name.ToCamelCase()}Handlers.forEach(h => h(notification.data));");
+                            Source.AppendLine($"this.{notification.Name.ToCamelCase()}Handlers.forEach(h => h(notification));");
                             Source.AppendLine("break;");
                         }
                     }
@@ -209,24 +209,30 @@ public class TypeScriptClientGenerator : ClientGenerator
                     Source.AppendLine("return new Promise((resolve, reject) => {");
                     using (Source.Indent())
                     {
-                        Source.AppendLine("const request = {");
-                        using (Source.Indent())
+                        // If there's a single parameter named "request", spread it and add the type
+                        if (method.Parameters.Count() == 1 && method.Parameters.First().Name == "request")
                         {
-                            Source.AppendLine($"type: '{method.Name}',");
-                            if (method.Parameters.Any())
+                            Source.AppendLine("const requestPayload = {");
+                            using (Source.Indent())
                             {
-                                Source.AppendLine("data: {");
-                                using (Source.Indent())
-                                {
-                                    foreach (var param in method.Parameters)
-                                    {
-                                        Source.AppendLine($"{param.Name}: {param.Name},");
-                                    }
-                                }
-                                Source.AppendLine("}");
+                                Source.AppendLine("...request,");
+                                Source.AppendLine($"type: '{method.Parameters.First().Type.Type}'");
                             }
+                            Source.AppendLine("};");
                         }
-                        Source.AppendLine("};");
+                        else
+                        {
+                            Source.AppendLine("const requestPayload = {");
+                            using (Source.Indent())
+                            {
+                                foreach (var param in method.Parameters)
+                                {
+                                    Source.AppendLine($"{param.Name}: {param.Name},");
+                                }
+                                Source.AppendLine($"type: 'Unknown'");
+                            }
+                            Source.AppendLine("};");
+                        }
                         Source.AppendLine();
                         Source.AppendLine("const messageHandler = (event: MessageEvent) => {");
                         using (Source.Indent())
@@ -234,24 +240,24 @@ public class TypeScriptClientGenerator : ClientGenerator
                             Source.AppendLine("const response = JSON.parse(event.data);");
                             if (returnType != "void")
                             {
-                                Source.AppendLine("if (response.error) {");
+                                Source.AppendLine("if (response.hasError) {");
                                 using (Source.Indent())
                                 {
-                                    Source.AppendLine("reject(new Error(response.error));");
+                                    Source.AppendLine("reject(new Error(response.error || 'Unknown error'));");
                                 }
                                 Source.AppendLine("} else {");
                                 using (Source.Indent())
                                 {
-                                    Source.AppendLine("resolve(response.data);");
+                                    Source.AppendLine("resolve(response);");
                                 }
                                 Source.AppendLine("}");
                             }
                             else
                             {
-                                Source.AppendLine("if (response.error) {");
+                                Source.AppendLine("if (response.hasError) {");
                                 using (Source.Indent())
                                 {
-                                    Source.AppendLine("reject(new Error(response.error));");
+                                    Source.AppendLine("reject(new Error(response.error || 'Unknown error'));");
                                 }
                                 Source.AppendLine("} else {");
                                 using (Source.Indent())
@@ -265,7 +271,7 @@ public class TypeScriptClientGenerator : ClientGenerator
                         Source.AppendLine("};");
                         Source.AppendLine();
                         Source.AppendLine("this.actionSocket.addEventListener('message', messageHandler);");
-                        Source.AppendLine("this.actionSocket.send(JSON.stringify(request));");
+                        Source.AppendLine("this.actionSocket.send(JSON.stringify(requestPayload));");
                     }
                     Source.AppendLine("});");
                 }

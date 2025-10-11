@@ -62,23 +62,23 @@ export class YanivClientImpl implements YanivClient {
 
     private handleNotification(notification: any): void {
         switch (notification.type) {
-            case 'PlayerPutCards':
-                this.playerPutCardsHandlers.forEach(h => h(notification.data));
+            case 'Yaniv.PlayerPutCardsNotification':
+                this.playerPutCardsHandlers.forEach(h => h(notification));
                 break;
-            case 'ItsYourTurn':
-                this.itsYourTurnHandlers.forEach(h => h(notification.data));
+            case 'Yaniv.ItsYourTurnNotification':
+                this.itsYourTurnHandlers.forEach(h => h(notification));
                 break;
-            case 'RoundStarted':
-                this.roundStartedHandlers.forEach(h => h(notification.data));
+            case 'Yaniv.RoundStartedNotification':
+                this.roundStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'RoundEnded':
-                this.roundEndedHandlers.forEach(h => h(notification.data));
+            case 'Yaniv.RoundEndedNotification':
+                this.roundEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'GameEnded':
-                this.gameEndedHandlers.forEach(h => h(notification.data));
+            case 'Yaniv.GameEndedNotification':
+                this.gameEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'DiscardPileShuffled':
-                this.discardPileShuffledHandlers.forEach(h => h(notification.data));
+            case 'Yaniv.DiscardPileShuffledNotification':
+                this.discardPileShuffledHandlers.forEach(h => h(notification));
                 break;
         }
     }
@@ -151,49 +151,45 @@ export class YanivClientImpl implements YanivClient {
 
     async callYaniv(request: CallYanivRequest): Promise<EmptyResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'CallYaniv',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Yaniv.CallYanivRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 
     async putCards(request: PutCardsRequest): Promise<PutCardsResponse> {
         return new Promise((resolve, reject) => {
-            const request = {
-                type: 'PutCards',
-                data: {
-                    request: request,
-                }
+            const requestPayload = {
+                ...request,
+                type: 'Yaniv.PutCardsRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
 
             this.actionSocket.addEventListener('message', messageHandler);
-            this.actionSocket.send(JSON.stringify(request));
+            this.actionSocket.send(JSON.stringify(requestPayload));
         });
     }
 

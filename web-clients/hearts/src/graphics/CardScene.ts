@@ -13,23 +13,30 @@ export class CardScene {
     public currentTrickCards: Card3D[] = [];
     private hoveredCard: Card3D | null = null;
     private selectedCards: Card3D[] = [];
+    private opponentCards: { [playerId: string]: THREE.Group } = {};
+    private opponentAvatars: { [playerId: string]: THREE.Mesh } = {};
+    private opponentNameLabels: { [playerId: string]: THREE.Sprite } = {};
+    private static bgTexture: THREE.Texture | null = null;
+    private static textureLoader = new THREE.TextureLoader();
+    private isAnimatingTrick: boolean = false;
 
     public onCardClick?: (card: Card3D) => void;
 
     constructor(container: HTMLElement) {
         // Initialize scene
         this.scene = new THREE.Scene();
-        this.scene.background = new THREE.Color(0x1a472a);
+        this.scene.background = new THREE.Color(0x222222);
 
-        // Initialize camera
+        // Initialize camera with better angle for card game
         this.camera = new THREE.PerspectiveCamera(
-            75,
+            60,
             window.innerWidth / window.innerHeight,
             0.1,
             1000
         );
-        this.camera.position.set(0, 10, 12);
-        this.camera.lookAt(0, 0, 0);
+        // Position camera lower and closer for better card view
+        this.camera.position.set(0, 8, 10);
+        this.camera.lookAt(0, 0, -2);
 
         // Initialize renderer
         this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -56,6 +63,114 @@ export class CardScene {
         this.animate();
     }
 
+    private createMonkeyTexture(): THREE.CanvasTexture {
+        // Create a canvas to draw the monkey emoji
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+
+        if (ctx) {
+            // Fill background with semi-transparent brown circle
+            ctx.fillStyle = '#8B4513';
+            ctx.beginPath();
+            ctx.arc(128, 128, 120, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Add border
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Draw monkey emoji
+            ctx.font = '180px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🐵', 128, 128);
+        }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.needsUpdate = true;
+        return texture;
+    }
+
+    private createNameLabelSprite(name: string): THREE.Sprite {
+        // Create a canvas to draw the text
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        if (!ctx) {
+            // Fallback if context can't be created
+            const texture = new THREE.CanvasTexture(canvas);
+            const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+            return new THREE.Sprite(spriteMaterial);
+        }
+
+        // Set font to measure text
+        ctx.font = 'bold 48px Arial';
+        const textMetrics = ctx.measureText(name);
+        const textWidth = textMetrics.width;
+
+        // Set canvas size with padding
+        const padding = 20;
+        canvas.width = textWidth + padding * 2;
+        canvas.height = 80;
+
+        // Need to set font again after resizing canvas
+        ctx.font = 'bold 48px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Draw background with rounded rectangle
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+        this.roundRect(ctx, 0, 0, canvas.width, canvas.height, 15);
+        ctx.fill();
+
+        // Draw white border
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.lineWidth = 3;
+        this.roundRect(ctx, 0, 0, canvas.width, canvas.height, 15);
+        ctx.stroke();
+
+        // Draw text
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(name, canvas.width / 2, canvas.height / 2);
+
+        // Create sprite
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.needsUpdate = true;
+        const spriteMaterial = new THREE.SpriteMaterial({
+            map: texture,
+            transparent: true,
+            depthTest: false, // Always render on top
+        });
+        const sprite = new THREE.Sprite(spriteMaterial);
+
+        // Scale sprite to appropriate size (width based on text, height fixed)
+        const scale = 1.0; // Reduced from 2.5 to 1.0
+        sprite.scale.set(
+            (canvas.width / canvas.height) * scale,
+            scale,
+            1
+        );
+
+        return sprite;
+    }
+
+    private roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number): void {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+    }
+
     private setupLights(): void {
         // Ambient light
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
@@ -73,10 +188,15 @@ export class CardScene {
     }
 
     private createTable(): void {
-        // Create table surface
-        const tableGeometry = new THREE.CylinderGeometry(8, 8, 0.2, 32);
+        // Load table texture (stretched, not repeated)
+        const tableTexture = CardScene.textureLoader.load('/bg_table.png');
+        tableTexture.wrapS = THREE.ClampToEdgeWrapping;
+        tableTexture.wrapT = THREE.ClampToEdgeWrapping;
+
+        // Create table surface with texture (increased segments for smoother edges)
+        const tableGeometry = new THREE.CylinderGeometry(8, 8, 0.2, 128); // Increased from 32 to 128
         const tableMaterial = new THREE.MeshStandardMaterial({
-            color: 0x0a5a2a,
+            map: tableTexture,
             roughness: 0.8,
             metalness: 0.1,
         });
@@ -85,8 +205,8 @@ export class CardScene {
         table.receiveShadow = true;
         this.scene.add(table);
 
-        // Add table border
-        const borderGeometry = new THREE.TorusGeometry(8, 0.15, 16, 32);
+        // Add table border (increased segments for smoother torus)
+        const borderGeometry = new THREE.TorusGeometry(8, 0.15, 32, 128); // Increased from 16,32 to 32,128
         const borderMaterial = new THREE.MeshStandardMaterial({ color: 0x8b4513 });
         const border = new THREE.Mesh(borderGeometry, borderMaterial);
         border.rotation.x = Math.PI / 2;
@@ -94,43 +214,295 @@ export class CardScene {
         this.scene.add(border);
     }
 
-    public addPlayerCards(cards: Card[]): void {
+    public async addPlayerCards(cards: Card[]): Promise<void> {
         // Clear existing cards
         this.clearPlayerCards();
 
-        // Create 3D cards
-        const cardCount = cards.length;
-        const spacing = 1.5;
-        const startX = -(cardCount - 1) * spacing / 2;
+        // Sort cards by suit first, then by rank
+        const sortedCards = [...cards].sort((a, b) => {
+            // Get suit order (convert string to number if needed)
+            const suitOrder = (suit: any): number => {
+                if (typeof suit === 'string') {
+                    switch (suit) {
+                        case 'Clubs': return 0;
+                        case 'Diamonds': return 1;
+                        case 'Hearts': return 2;
+                        case 'Spades': return 3;
+                        default: return 0;
+                    }
+                }
+                return suit;
+            };
 
-        cards.forEach((card, index) => {
-            const position = new THREE.Vector3(
-                startX + index * spacing,
-                0,
-                5
-            );
+            const suitA = suitOrder(a.suit);
+            const suitB = suitOrder(b.suit);
+
+            // First compare by suit
+            if (suitA !== suitB) {
+                return suitA - suitB;
+            }
+
+            // Then compare by rank
+            return a.rank - b.rank;
+        });
+
+        // Create 3D cards laid flat on the table in a row
+        const N = sortedCards.length; // number of cards
+        const cardSpacing = 1.3; // horizontal spacing between cards
+        const baseZ = 5; // base z position (closer to camera)
+        const baseY = 0.1; // cards on table surface
+
+        sortedCards.forEach((card, i) => {
+            // Position cards in a horizontal row
+            const startX = -(N - 1) * cardSpacing / 2;
+            const x = startX + i * cardSpacing;
+
+            const position = new THREE.Vector3(x, baseY, baseZ);
             const card3D = new Card3D(card, position);
+
+            // Lay cards flat on table (no rotation)
+            card3D.mesh.rotation.x = -Math.PI / 2; // Rotate to lay flat
+            card3D.mesh.rotation.z = 0; // No fan effect
+
+            // Adjust card order for proper overlap (higher index = on top)
+            card3D.mesh.renderOrder = i;
+
             this.playerCards.push(card3D);
             this.scene.add(card3D.mesh);
         });
     }
 
-    public addTrickCard(card: Card, playerIndex: number): void {
-        // Position cards in the center based on player position
+    public updateOpponentCards(playerId: string, numberOfCards: number, playerIndex: number, playerName?: string): void {
+        // Remove existing cards for this opponent
+        if (this.opponentCards[playerId]) {
+            this.scene.remove(this.opponentCards[playerId]);
+            this.opponentCards[playerId].clear();
+        }
+
+        // Remove existing avatar if it exists
+        if (this.opponentAvatars[playerId]) {
+            this.scene.remove(this.opponentAvatars[playerId]);
+        }
+
+        // Remove existing name label if it exists
+        if (this.opponentNameLabels[playerId]) {
+            this.scene.remove(this.opponentNameLabels[playerId]);
+            this.opponentNameLabels[playerId].material.map?.dispose();
+            this.opponentNameLabels[playerId].material.dispose();
+        }
+
+        // Create a group for this opponent's cards
+        const cardGroup = new THREE.Group();
+        this.opponentCards[playerId] = cardGroup;
+
+        // Define positions for opponents (left, top, right)
         const positions = [
-            new THREE.Vector3(0, 0, 2),      // South (current player)
-            new THREE.Vector3(-2, 0, 0),     // West
-            new THREE.Vector3(0, 0, -2),     // North
-            new THREE.Vector3(2, 0, 0),      // East
+            { x: -7, z: 0, baseRotation: Math.PI / 2 },    // Left opponent
+            { x: 0, z: -7, baseRotation: Math.PI },        // Top opponent (across)
+            { x: 7, z: 0, baseRotation: -Math.PI / 2 },    // Right opponent
+        ];
+
+        // Adjust playerIndex to skip current player position (0)
+        const opponentPosition = positions[playerIndex % 3];
+
+        // Load background texture for card backs if not already loaded
+        if (!CardScene.bgTexture) {
+            CardScene.bgTexture = CardScene.textureLoader.load('/bg.png');
+            CardScene.bgTexture.wrapS = THREE.ClampToEdgeWrapping;
+            CardScene.bgTexture.wrapT = THREE.ClampToEdgeWrapping;
+        }
+
+        // Create face-down cards using correct fanning formula
+        const N = numberOfCards;
+        const theta = Math.PI / 4; // 45 degrees fan for opponents
+        const R = 5; // Smaller radius for opponents
+
+        for (let i = 0; i < N; i++) {
+            // Create face-down card with bg texture
+            const cardGeometry = new THREE.PlaneGeometry(0.9, 1.3);
+            const cardMaterial = new THREE.MeshStandardMaterial({
+                map: CardScene.bgTexture,
+                side: THREE.DoubleSide,
+            });
+            const cardMesh = new THREE.Mesh(cardGeometry, cardMaterial);
+
+            // Calculate angle using correct formula: αᵢ = -θ/2 + (i / (N - 1)) * θ
+            const alpha = N > 1 ? -theta/2 + (i / (N - 1)) * theta : 0;
+
+            // Apply fanning formula relative to opponent position
+            const fanX = R * Math.sin(alpha);
+            const fanZ = -R * Math.cos(alpha) + R;
+
+            if (opponentPosition.x !== 0) {
+                // Left or right opponent - rotate fan coordinates
+                cardMesh.position.set(
+                    opponentPosition.x + fanZ * 0.3,
+                    0.5,
+                    fanX
+                );
+                cardMesh.rotation.y = opponentPosition.baseRotation + alpha;
+            } else {
+                // Top opponent - fan along X axis
+                cardMesh.position.set(
+                    fanX,
+                    0.5,
+                    opponentPosition.z - fanZ * 0.3
+                );
+                cardMesh.rotation.y = opponentPosition.baseRotation + alpha;
+            }
+
+            // Add slight tilt and render order for overlap
+            cardMesh.rotation.x = -Math.PI / 15;
+            cardMesh.renderOrder = i;
+
+            cardGroup.add(cardMesh);
+        }
+
+        this.scene.add(cardGroup);
+
+        // Create monkey head avatar behind the cards
+        const monkeyTexture = this.createMonkeyTexture();
+        const avatarGeometry = new THREE.CircleGeometry(1.5, 32);
+        const avatarMaterial = new THREE.MeshStandardMaterial({
+            map: monkeyTexture,
+            transparent: true,
+            side: THREE.DoubleSide,
+        });
+        const avatar = new THREE.Mesh(avatarGeometry, avatarMaterial);
+
+        // Position avatar behind the cards based on opponent position
+        if (opponentPosition.x !== 0) {
+            // Left or right opponent
+            avatar.position.set(
+                opponentPosition.x + (opponentPosition.x > 0 ? 1.5 : -1.5),
+                1.5,
+                0
+            );
+            avatar.rotation.y = opponentPosition.baseRotation;
+        } else {
+            // Top opponent
+            avatar.position.set(
+                0,
+                1.5,
+                opponentPosition.z + (opponentPosition.z > 0 ? 1.5 : -1.5)
+            );
+            avatar.rotation.y = opponentPosition.baseRotation;
+        }
+
+        this.opponentAvatars[playerId] = avatar;
+        this.scene.add(avatar);
+
+        // Create name label sprite above the avatar (if name is provided)
+        if (playerName) {
+            const nameLabel = this.createNameLabelSprite(playerName);
+
+            // Position label above the avatar
+            // Sprite will automatically billboard (face camera)
+            if (opponentPosition.x !== 0) {
+                // Left or right opponent
+                nameLabel.position.set(
+                    opponentPosition.x + (opponentPosition.x > 0 ? 1.5 : -1.5),
+                    3.5, // Above the avatar
+                    0
+                );
+            } else {
+                // Top opponent
+                nameLabel.position.set(
+                    0,
+                    3.5, // Above the avatar
+                    opponentPosition.z + (opponentPosition.z > 0 ? 1.5 : -1.5)
+                );
+            }
+
+            this.opponentNameLabels[playerId] = nameLabel;
+            this.scene.add(nameLabel);
+        }
+    }
+
+    public async addTrickCard(card: Card, playerIndex: number): Promise<void> {
+        // Position cards in the center based on player position, laid flat on table
+        const positions = [
+            new THREE.Vector3(0, 0.11, 2),      // South (current player)
+            new THREE.Vector3(-2, 0.11, 0),     // West
+            new THREE.Vector3(0, 0.11, -2),     // North
+            new THREE.Vector3(2, 0.11, 0),      // East
         ];
 
         const position = positions[playerIndex % 4];
         const card3D = new Card3D(card, position);
+
+        // Lay the card flat on the table
+        card3D.mesh.rotation.x = -Math.PI / 2; // Rotate to lay flat on table
+        card3D.mesh.rotation.z = 0;
+
         this.currentTrickCards.push(card3D);
         this.scene.add(card3D.mesh);
     }
 
+    public async animateTrickToWinner(winnerPosition: number, delay: number = 1000): Promise<void> {
+        if (this.currentTrickCards.length === 0) return;
+
+        // Mark that we're animating
+        this.isAnimatingTrick = true;
+
+        try {
+            // Determine target position based on winner
+            let targetPosition: THREE.Vector3;
+
+            switch (winnerPosition) {
+                case 0: // South (current player)
+                    targetPosition = new THREE.Vector3(0, 0.5, 6);
+                    break;
+                case 1: // West (left)
+                    targetPosition = new THREE.Vector3(-6, 0.5, 0);
+                    break;
+                case 2: // North (across)
+                    targetPosition = new THREE.Vector3(0, 0.5, -6);
+                    break;
+                case 3: // East (right)
+                    targetPosition = new THREE.Vector3(6, 0.5, 0);
+                    break;
+                default:
+                    targetPosition = new THREE.Vector3(0, 0.5, 0);
+            }
+
+            // Wait for the delay to let players see the trick
+            await new Promise(resolve => setTimeout(resolve, delay));
+
+            // Animate all trick cards to the winner's position
+            const animations = this.currentTrickCards.map((card, index) => {
+                // Slightly offset each card so they stack
+                const offset = new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.3,
+                    index * 0.05,
+                    (Math.random() - 0.5) * 0.3
+                );
+                const finalPosition = targetPosition.clone().add(offset);
+                return card.animateToPosition(finalPosition, 500);
+            });
+
+            // Wait for all animations to complete
+            await Promise.all(animations);
+
+            // Wait a bit more so players can see where the cards went
+            await new Promise(resolve => setTimeout(resolve, 500));
+        } finally {
+            // Always mark animation as complete, even if there was an error
+            this.isAnimatingTrick = false;
+        }
+    }
+
+    public isAnimating(): boolean {
+        return this.isAnimatingTrick;
+    }
+
     public clearTrick(): void {
+        // Don't clear trick if animation is in progress
+        if (this.isAnimatingTrick) {
+            console.log('Skipping clearTrick - animation in progress');
+            return;
+        }
+
         this.currentTrickCards.forEach(card => {
             this.scene.remove(card.mesh);
             card.dispose();
@@ -145,6 +517,32 @@ export class CardScene {
         });
         this.playerCards = [];
         this.selectedCards = [];
+    }
+
+    public clearOpponentCards(): void {
+        Object.keys(this.opponentCards).forEach(playerId => {
+            this.scene.remove(this.opponentCards[playerId]);
+            this.opponentCards[playerId].clear();
+        });
+        this.opponentCards = {};
+
+        // Also clear avatars
+        Object.keys(this.opponentAvatars).forEach(playerId => {
+            this.scene.remove(this.opponentAvatars[playerId]);
+            this.opponentAvatars[playerId].geometry.dispose();
+            if (this.opponentAvatars[playerId].material instanceof THREE.Material) {
+                this.opponentAvatars[playerId].material.dispose();
+            }
+        });
+        this.opponentAvatars = {};
+
+        // Also clear name labels
+        Object.keys(this.opponentNameLabels).forEach(playerId => {
+            this.scene.remove(this.opponentNameLabels[playerId]);
+            this.opponentNameLabels[playerId].material.map?.dispose();
+            this.opponentNameLabels[playerId].material.dispose();
+        });
+        this.opponentNameLabels = {};
     }
 
     public removePlayerCard(card: Card): void {
@@ -164,17 +562,26 @@ export class CardScene {
     }
 
     private rearrangePlayerCards(): void {
-        const cardCount = this.playerCards.length;
-        const spacing = 1.5;
-        const startX = -(cardCount - 1) * spacing / 2;
+        const N = this.playerCards.length; // number of cards
+        const cardSpacing = 1.3; // horizontal spacing - same as addPlayerCards
+        const baseZ = 5; // base z position - same as addPlayerCards
 
-        this.playerCards.forEach((card, index) => {
-            const targetPosition = new THREE.Vector3(
-                startX + index * spacing,
-                card.mesh.position.y,
-                5
-            );
+        this.playerCards.forEach((card, i) => {
+            // Position cards in a horizontal row
+            const startX = -(N - 1) * cardSpacing / 2;
+            const x = startX + i * cardSpacing;
+
+            const targetPosition = new THREE.Vector3(x, card.mesh.position.y, baseZ);
+
+            // Animate position
             card.animateToPosition(targetPosition, 300);
+
+            // Update rotation to keep cards flat
+            setTimeout(() => {
+                card.mesh.rotation.x = -Math.PI / 2;
+                card.mesh.rotation.z = 0;
+                card.mesh.renderOrder = i;
+            }, 150); // Rotate halfway through animation
         });
     }
 
@@ -260,9 +667,32 @@ export class CardScene {
     }
 
     private onWindowResize(): void {
-        this.camera.aspect = window.innerWidth / window.innerHeight;
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        // Update camera aspect ratio
+        this.camera.aspect = width / height;
+
+        // Adjust camera position based on aspect ratio to keep scene in view
+        // For narrow screens (portrait), move camera back
+        // For wide screens (landscape), keep camera closer
+        const baseDistance = 10;
+        const aspectRatio = width / height;
+
+        if (aspectRatio < 1) {
+            // Portrait mode - move camera back more
+            this.camera.position.set(0, 8, baseDistance * (1.5 / aspectRatio));
+        } else {
+            // Landscape mode - normal distance
+            this.camera.position.set(0, 8, baseDistance);
+        }
+
+        this.camera.lookAt(0, 0, -2);
         this.camera.updateProjectionMatrix();
-        this.renderer.setSize(window.innerWidth, window.innerHeight);
+
+        // Update renderer size
+        this.renderer.setSize(width, height);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     }
 
     private animate(): void {

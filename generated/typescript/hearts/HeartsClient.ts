@@ -86,38 +86,38 @@ export class HeartsClientImpl implements HeartsClient {
 
     private handleNotification(notification: any): void {
         switch (notification.type) {
-            case 'GameStarted':
-                this.gameStartedHandlers.forEach(h => h(notification.data));
+            case 'Hearts.GameStartedNotification':
+                this.gameStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'PassingPhaseStarted':
-                this.passingPhaseStartedHandlers.forEach(h => h(notification.data));
+            case 'Hearts.PassingPhaseStartedNotification':
+                this.passingPhaseStartedHandlers.forEach(h => h(notification));
                 break;
-            case 'AllPlayersPassed':
-                this.allPlayersPassedHandlers.forEach(h => h(notification.data));
+            case 'Hearts.AllPlayersPassedNotification':
+                this.allPlayersPassedHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPassedCards':
-                this.playerPassedCardsHandlers.forEach(h => h(notification.data));
+            case 'Hearts.PlayerPassedCardsNotification':
+                this.playerPassedCardsHandlers.forEach(h => h(notification));
                 break;
-            case 'ItsYourTurn':
-                this.itsYourTurnHandlers.forEach(h => h(notification.data));
+            case 'Hearts.ItsYourTurnNotification':
+                this.itsYourTurnHandlers.forEach(h => h(notification));
                 break;
-            case 'ItsPlayersTurn':
-                this.itsPlayersTurnHandlers.forEach(h => h(notification.data));
+            case 'Hearts.ItsPlayersTurnNotification':
+                this.itsPlayersTurnHandlers.forEach(h => h(notification));
                 break;
-            case 'PlayerPlayedCard':
-                this.playerPlayedCardHandlers.forEach(h => h(notification.data));
+            case 'Hearts.PlayerPlayedCardNotification':
+                this.playerPlayedCardHandlers.forEach(h => h(notification));
                 break;
-            case 'TrickCompleted':
-                this.trickCompletedHandlers.forEach(h => h(notification.data));
+            case 'Hearts.TrickCompletedNotification':
+                this.trickCompletedHandlers.forEach(h => h(notification));
                 break;
-            case 'RoundEnded':
-                this.roundEndedHandlers.forEach(h => h(notification.data));
+            case 'Hearts.RoundEndedNotification':
+                this.roundEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'GameEnded':
-                this.gameEndedHandlers.forEach(h => h(notification.data));
+            case 'Hearts.GameEndedNotification':
+                this.gameEndedHandlers.forEach(h => h(notification));
                 break;
-            case 'HeartsWereBroken':
-                this.heartsWereBrokenHandlers.forEach(h => h(notification.data));
+            case 'Hearts.HeartsAreBrokenNotification':
+                this.heartsWereBrokenHandlers.forEach(h => h(notification));
                 break;
         }
     }
@@ -246,18 +246,16 @@ export class HeartsClientImpl implements HeartsClient {
     async passCards(request: PassCardsRequest): Promise<PassCardsResponse> {
         return new Promise((resolve, reject) => {
             const requestPayload = {
-                type: 'PassCards',
-                data: {
-                    request: request,
-                }
+                ...request,
+                type: 'Hearts.PassCardsRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };
@@ -270,18 +268,16 @@ export class HeartsClientImpl implements HeartsClient {
     async playCard(request: PlayCardRequest): Promise<PlayerViewOfGame> {
         return new Promise((resolve, reject) => {
             const requestPayload = {
-                type: 'PlayCard',
-                data: {
-                    request: request,
-                }
+                ...request,
+                type: 'Hearts.PlayCardRequest'
             };
 
             const messageHandler = (event: MessageEvent) => {
                 const response = JSON.parse(event.data);
-                if (response.error) {
-                    reject(new Error(response.error));
+                if (response.hasError) {
+                    reject(new Error(response.error || 'Unknown error'));
                 } else {
-                    resolve(response.data);
+                    resolve(response);
                 }
                 this.actionSocket.removeEventListener('message', messageHandler);
             };

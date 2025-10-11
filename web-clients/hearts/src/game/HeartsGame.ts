@@ -9,6 +9,7 @@ export class HeartsGame {
     private scene: CardScene;
     private ui: GameUI;
     private playerId: string = '';
+    private playerPositions: Map<string, number> = new Map(); // Maps playerId to position (0-3)
 
     private passingPhase: boolean = false;
     private myTurn: boolean = false;
@@ -21,9 +22,60 @@ export class HeartsGame {
         this.scene.onCardClick = this.handleCardClick.bind(this);
     }
 
-    public async connect(serverUrl: string, playerId: string, playerName: string, gameId: string): Promise<void> {
-        this.playerId = playerId;
+    public async createGame(serverUrl: string, playerName: string): Promise<string> {
+        try {
+            console.log('Creating new game...');
 
+            // First, authenticate to get access token
+            const httpUrl = serverUrl.replace('ws://', 'http://').replace('wss://', 'https://');
+            console.log('Authenticating with:', httpUrl + '/login');
+
+            const loginResponse = await fetch(`${httpUrl}/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username: playerName,
+                    password: 'default-password'
+                }),
+                credentials: 'include'
+            });
+
+            console.log('Login response status:', loginResponse.status);
+
+            if (!loginResponse.ok) {
+                const errorText = await loginResponse.text();
+                console.error('Login failed:', errorText);
+                throw new Error(`Authentication failed: ${loginResponse.status} ${loginResponse.statusText}`);
+            }
+
+            await loginResponse.json();
+            console.log('Authenticated successfully');
+
+            // Create the game
+            console.log('Creating Hearts game...');
+            const createResponse = await fetch(`${httpUrl}/hearts/create`, {
+                method: 'POST',
+                credentials: 'include'
+            });
+
+            if (!createResponse.ok) {
+                const errorText = await createResponse.text();
+                throw new Error(`Failed to create game: ${createResponse.status} ${createResponse.statusText}\n${errorText}`);
+            }
+
+            const gameInfo = await createResponse.json();
+            console.log('Game created:', gameInfo);
+
+            return gameInfo.id;
+        } catch (error) {
+            console.error('Error creating game:', error);
+            throw error;
+        }
+    }
+
+    public async connect(serverUrl: string, playerId: string, playerName: string, gameId: string): Promise<void> {
         try {
             console.log('Starting connection process...');
             this.ui.setConnectionStatus('Authenticating...');
@@ -57,6 +109,10 @@ export class HeartsGame {
             console.log('Authenticated successfully:', userData);
             const accessToken = userData.accessToken;
 
+            // Use the authenticated user's ID, not the passed-in playerId
+            this.playerId = userData.id;
+            console.log('Using player ID from auth:', this.playerId);
+
             this.ui.setConnectionStatus('Authenticated. Connecting to game...');
             console.log('Attempting to connect to game:', gameId);
 
@@ -85,16 +141,28 @@ export class HeartsGame {
             console.log('Notification socket connected');
             this.ui.setConnectionStatus('Connected!');
 
+            // Add logging to notification socket BEFORE creating client
+            console.log('Setting up notification socket logging...');
+            notificationSocket.addEventListener('message', (event) => {
+                console.log('📨 RAW notification received:', event.data);
+            });
+
             // Create Hearts client
+            console.log('Creating Hearts client...');
             this.client = new HeartsClientImpl(actionSocket, notificationSocket);
+            console.log('Hearts client created');
 
             // Setup event handlers
+            console.log('Setting up event handlers...');
             this.setupEventHandlers();
+            console.log('Event handlers set up');
 
             // Hide connection panel
+            console.log('Hiding connection panel and showing game UI...');
             this.ui.hideConnectionPanel();
-            this.ui.setStatus('Connected to game');
+            this.ui.setStatus('Connected to game. Waiting for game to start...');
             this.ui.showMessage('Connected to Hearts game!');
+            console.log('Connection complete. Waiting for game events...');
 
         } catch (error) {
             console.error('Connection error:', error);
@@ -119,12 +187,20 @@ export class HeartsGame {
                     const data = JSON.parse(event.data);
                     console.log('Parsed data:', data);
 
-                    if (data.connectionId) {
+                    // Check for ConnectionId (capital C) - this is what the server sends in HelloSuccessMessage
+                    if (data.ConnectionId || data.connectionId) {
+                        const connectionId = data.ConnectionId || data.connectionId;
                         socket.removeEventListener('message', messageHandler);
-                        resolve(data.connectionId);
+                        console.log('Extracted connection ID:', connectionId);
+                        resolve(connectionId);
+                    } else if (data.ErrorMessage || data.errorMessage) {
+                        // Server sent an error
+                        const errorMsg = data.ErrorMessage || data.errorMessage;
+                        console.error('Server error:', errorMsg);
+                        reject(new Error('Server error: ' + errorMsg));
                     } else {
-                        console.error('Message does not contain connectionId:', data);
-                        reject(new Error('No connectionId in response. Received: ' + JSON.stringify(data)));
+                        console.error('Message does not contain ConnectionId:', data);
+                        reject(new Error('No ConnectionId in response. Received: ' + JSON.stringify(data)));
                     }
                 } catch (error) {
                     console.error('Failed to parse message:', error, 'Raw data:', event.data);
@@ -165,10 +241,14 @@ export class HeartsGame {
     }
 
     private setupEventHandlers(): void {
-        if (!this.client) return;
+        if (!this.client) {
+            console.error('Cannot setup event handlers: client is null');
+            return;
+        }
 
+        console.log('Registering GameStarted handler...');
         this.client.onGameStarted((data) => {
-            console.log('Game started:', data);
+            console.log('🎮 Game started event received!', data);
             this.ui.showMessage('Game started!');
             this.ui.setStatus('Game in progress');
 
@@ -177,8 +257,9 @@ export class HeartsGame {
             }
         });
 
+        console.log('Registering PassingPhaseStarted handler...');
         this.client.onPassingPhaseStarted((data) => {
-            console.log('Passing phase started:', data);
+            console.log('🎴 Passing phase started event received!', data);
             this.passingPhase = true;
             const direction = this.getPassDirectionString(data.passDirection);
             this.ui.showMessage(`Pass 3 cards ${direction}`);
@@ -202,8 +283,9 @@ export class HeartsGame {
             console.log('Player passed cards:', data);
         });
 
+        console.log('Registering ItsYourTurn handler...');
         this.client.onItsYourTurn((data) => {
-            console.log('Your turn:', data);
+            console.log('✋ Your turn event received!', data);
             this.myTurn = true;
             this.ui.showMessage('Your turn!');
             this.ui.setStatus('Your turn - select a card to play');
@@ -216,28 +298,43 @@ export class HeartsGame {
 
         this.client.onItsPlayersTurn((data) => {
             console.log("It's another player's turn:", data);
-            this.myTurn = false;
-            this.ui.updateGameInfo({ isMyTurn: false });
-            this.ui.setStatus('Waiting for other players...');
+            console.log("My player ID:", this.playerId);
+            console.log("Turn player ID:", data.playerId);
+
+            // Only set myTurn to false if it's NOT our turn
+            if (data.playerId !== this.playerId) {
+                this.myTurn = false;
+                this.ui.updateGameInfo({ isMyTurn: false });
+                this.ui.setStatus('Waiting for other players...');
+            } else {
+                console.log("Received ItsPlayersTurn for my own ID - this might be a server notification about me playing");
+            }
         });
 
-        this.client.onPlayerPlayedCard((data) => {
+        this.client.onPlayerPlayedCard(async (data) => {
             console.log('Player played card:', data);
-            // Note: In production, you'd map playerId to position
-            const playerPosition = 0; // Simplified
-            this.scene.addTrickCard(data.card, playerPosition);
+
+            // Get player's position in the scene
+            const playerPosition = this.playerPositions.get(data.playerId) ?? 0;
+            console.log(`Player ${data.playerId} at position ${playerPosition} played card:`, data.card);
+
+            // Add the played card to the trick at the correct position
+            await this.scene.addTrickCard(data.card, playerPosition);
         });
 
-        this.client.onTrickCompleted((data) => {
+        this.client.onTrickCompleted(async (data) => {
             console.log('Trick completed:', data);
             this.ui.showMessage(
                 `${data.winnerName || 'Player'} won the trick! (+${data.points} points)`
             );
 
-            // Clear trick after a delay
-            setTimeout(() => {
-                this.scene.clearTrick();
-            }, 2000);
+            // Get winner's position
+            const winnerPosition = this.playerPositions.get(data.winnerId) ?? 0;
+            console.log(`Winner ${data.winnerName} (ID: ${data.winnerId}) is at position ${winnerPosition}`);
+
+            // Animate cards to winner, then clear
+            await this.scene.animateTrickToWinner(winnerPosition, 1500);
+            this.scene.clearTrick();
         });
 
         this.client.onRoundEnded((data) => {
@@ -271,7 +368,7 @@ export class HeartsGame {
         });
     }
 
-    private updateGameState(state: PlayerViewOfGame): void {
+    private async updateGameState(state: PlayerViewOfGame): Promise<void> {
         console.log('Updating game state:', state);
 
         // Update UI
@@ -284,15 +381,39 @@ export class HeartsGame {
 
         // Update cards in hand
         if (state.cards) {
-            this.scene.addPlayerCards(state.cards);
+            await this.scene.addPlayerCards(state.cards);
+        }
+
+        // Update opponent cards and track player positions
+        if (state.otherPlayers) {
+            // Current player is always position 0
+            this.playerPositions.set(this.playerId, 0);
+
+            state.otherPlayers.forEach((player, index) => {
+                // Opponent positions: 1 (left/west), 2 (across/north), 3 (right/east)
+                this.playerPositions.set(player.playerId, index + 1);
+
+                this.scene.updateOpponentCards(
+                    player.playerId,
+                    player.numberOfCards,
+                    index,
+                    player.name // Pass the player name
+                );
+            });
         }
 
         // Update current trick
-        if (state.currentTrick) {
+        // Only update trick if there are cards to show
+        // If currentTrick is empty or undefined, clearTrick will be skipped if animation is in progress
+        if (state.currentTrick && state.currentTrick.length > 0) {
             this.scene.clearTrick();
-            state.currentTrick.forEach((cardPlay, index) => {
-                this.scene.addTrickCard(cardPlay.card, index);
-            });
+            for (const cardPlay of state.currentTrick) {
+                const index = state.currentTrick.indexOf(cardPlay);
+                await this.scene.addTrickCard(cardPlay.card, index);
+            }
+        } else if (state.currentTrick && state.currentTrick.length === 0) {
+            // Empty trick means we should clear (but animation protection will prevent clearing mid-animation)
+            this.scene.clearTrick();
         }
     }
 
@@ -312,6 +433,10 @@ export class HeartsGame {
     }
 
     private async handleCardClick(card: Card3D): Promise<void> {
+        console.log('Card clicked:', card.card);
+        console.log('Passing phase:', this.passingPhase);
+        console.log('My turn:', this.myTurn);
+
         if (this.passingPhase) {
             // Handle card passing
             const selectedCards = this.scene.getSelectedCards();
@@ -324,6 +449,8 @@ export class HeartsGame {
             // Handle card playing
             this.ui.setStatus('Playing card...');
             await this.playCard(card.card);
+        } else {
+            console.log('Not my turn or not in correct phase');
         }
     }
 
@@ -360,6 +487,10 @@ export class HeartsGame {
         if (!this.client) return;
 
         try {
+            console.log('Playing card:', card);
+            console.log('Player ID:', this.playerId);
+            console.log('My turn:', this.myTurn);
+
             const response = await this.client.playCard({
                 playerId: this.playerId,
                 card: card,
@@ -372,9 +503,9 @@ export class HeartsGame {
             } else {
                 this.myTurn = false;
                 this.scene.removePlayerCard(card);
-                this.scene.addTrickCard(card, 0); // Current player position
+                await this.scene.addTrickCard(card, 0); // Current player position
                 this.ui.setStatus('Waiting for other players...');
-                this.updateGameState(response);
+                await this.updateGameState(response);
             }
         } catch (error) {
             console.error('Error playing card:', error);
