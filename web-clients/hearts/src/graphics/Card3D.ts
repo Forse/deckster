@@ -72,12 +72,25 @@ export class Card3D {
     }
 
     private getSuitName(suit: Suit): string {
+        console.log(`getSuitName called with suit value:`, suit, `type: ${typeof suit}`);
+
+        // Handle both numeric enum values and string values from server
+        if (typeof suit === 'string') {
+            const suitStr = suit.toLowerCase();
+            if (suitStr === 'clubs') return 'club';
+            if (suitStr === 'diamonds') return 'diamond';
+            if (suitStr === 'hearts') return 'heart';
+            if (suitStr === 'spades') return 'spade';
+        }
+
         switch (suit) {
             case Suit.Clubs: return 'club';
             case Suit.Diamonds: return 'diamond';
             case Suit.Hearts: return 'heart';
             case Suit.Spades: return 'spade';
-            default: return 'heart';
+            default:
+                console.warn(`Unknown suit value: ${suit}, defaulting to heart`);
+                return 'heart';
         }
     }
 
@@ -85,7 +98,7 @@ export class Card3D {
         const suitName = this.getSuitName(suit);
         const texturePath = `/${suitName}/${rank}_${suitName}.png`;
 
-        console.log(`Loading card texture: ${texturePath} for rank=${rank}, suit=${suit}`);
+        console.log(`Loading card texture: ${texturePath} for rank=${rank}, suit=${suit} (${typeof suit})`);
 
         // Check cache first
         if (Card3D.textureCache.has(texturePath)) {
