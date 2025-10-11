@@ -226,6 +226,7 @@ class DecksterApp {
             case 'TexasHoldEm.PlayerCheckedNotification':
             case 'TexasHoldEm.PlayerCalledNotification':
             case 'TexasHoldEm.PlayerFoldedNotification':
+            case 'TexasHoldEm.PlayerAllInNotification':
                 console.log('Player action:', notification);
                 // Update chip stacks after player actions
                 if (notification.playerViewOfGame) {
@@ -307,8 +308,9 @@ class DecksterApp {
         this.currentCommunityCards = [];
         this.roundNumber++;
 
-        // Clear bet chips from previous round
+        // Clear bet chips and fold labels from previous round
         this.scene.clearAllBets();
+        this.scene.clearAllFoldLabels();
 
         this.updateGameView(view);
 

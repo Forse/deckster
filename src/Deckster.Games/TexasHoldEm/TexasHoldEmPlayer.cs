@@ -20,9 +20,11 @@ public class TexasHoldEmPlayer
 
     public int StackSize { get; private set; }
     public int CurrentRoundBet { get; private set; }
+    public int CurrentStreetBet { get; private set; }  // Bet amount for current street only
     public bool IsAllIn { get; private set; }
     public bool HasFolded { get; private set; }
     public bool HasChecked { get; private set; }
+    public bool HasActedThisStreet { get; internal set; }
     public bool IsEliminated { get; private set; }
 
     public int HandScore(List<Card> communityCards)
@@ -43,11 +45,13 @@ public class TexasHoldEmPlayer
     public void Check()
     {
         HasChecked = true;
+        HasActedThisStreet = true;
     }
 
     public void Fold()
     {
         HasFolded = true;
+        HasActedThisStreet = true;
     }
 
     public void Bet(int betSize)
@@ -56,27 +60,26 @@ public class TexasHoldEmPlayer
         {
             StackSize -= betSize;
             CurrentRoundBet += betSize;
+            CurrentStreetBet += betSize;
         }
         else
         {
             CurrentRoundBet += StackSize;
+            CurrentStreetBet += StackSize;
             StackSize = 0;
             IsAllIn = true;
         }
-    }
-
-    public void Call(int maxBet)
-    {
-        var bet = maxBet - CurrentRoundBet;
-        Bet(bet);
+        HasActedThisStreet = true;
     }
 
     public bool IsStillInRound() => !IsEliminated && !HasFolded;
     public void ResetRound(List<Card> cards, int blindSize)
     {
         CurrentRoundBet = 0;
+        CurrentStreetBet = 0;
         HasFolded = false;
         HasChecked = false;
+        HasActedThisStreet = false;
         IsAllIn = false;
         if (StackSize < blindSize)
         {
@@ -90,5 +93,14 @@ public class TexasHoldEmPlayer
     public void GiveWinnings(int winnings)
     {
         StackSize += winnings;
+    }
+
+    public void ResetStreet()
+    {
+        // Reset betting state for new street (flop, turn, river)
+        // but keep CurrentRoundBet since it accumulates throughout the hand
+        CurrentStreetBet = 0;  // Reset street-specific bet amount
+        HasChecked = false;
+        HasActedThisStreet = false;
     }
 }

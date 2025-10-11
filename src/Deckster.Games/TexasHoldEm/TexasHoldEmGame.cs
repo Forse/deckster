@@ -37,6 +37,7 @@ public class TexasHoldEmGame : GameObject
     public int CurrentBigBlind { get; private set; }
     public int CurrentSmallBlind { get; private set; }
     public int RoundNumber { get; private set; }
+    public int BigBlindPlayerIndex { get; private set; }  // Track big blind player for pre-flop option
 
     public TexasHoldEmPlayer CurrentPlayer => State == GameState.Finished ? TexasHoldEmPlayer.Null : Players[CurrentPlayerIndex];
 
@@ -79,16 +80,40 @@ public class TexasHoldEmGame : GameObject
         }
 
         Deck = Deck.KnuthShuffle(Seed);
+
+        // Find first non-eliminated player to start from
         CurrentPlayerIndex = StartingPlayerIndex;
+        if (CurrentPlayer.IsEliminated)
+        {
+            CurrentPlayerIndex = GetNextNonEliminatedPlayerIndex(CurrentPlayerIndex);
+        }
+
         foreach (var player in Players)
         {
             var cards = Deck.PopUpTo(2);
             player.ResetRound(cards, CurrentBigBlind);
         }
 
-        CurrentPlayer.Bet(CurrentSmallBlind);
+        // Post small blind
+        if (!CurrentPlayer.IsEliminated)
+        {
+            CurrentPlayer.Bet(CurrentSmallBlind);
+            // Blinds are forced bets, but shouldn't count as "acted this street"
+            // since the player should still get to act
+            CurrentPlayer.HasActedThisStreet = false;
+        }
+
         MoveToNextPlayer();
-        CurrentPlayer.Bet(CurrentBigBlind);
+
+        // Post big blind
+        BigBlindPlayerIndex = CurrentPlayerIndex;  // Track who posted big blind
+        if (!CurrentPlayer.IsEliminated)
+        {
+            CurrentPlayer.Bet(CurrentBigBlind);
+            // Big blind gets option to act
+            CurrentPlayer.HasActedThisStreet = false;
+        }
+
         MoveToNextPlayer();
     }
 
@@ -97,7 +122,7 @@ public class TexasHoldEmGame : GameObject
         IncrementSeed();
         var playerId = request.PlayerId;
         var bet = request.Bet;
-        var maxBet = Players.Max(i => i.CurrentRoundBet);
+        var maxStreetBet = Players.Max(i => i.CurrentStreetBet);
 
         PlayerViewOfGame response;
         if (!TryGetCurrentPlayer(playerId, out var player))
@@ -107,9 +132,10 @@ public class TexasHoldEmGame : GameObject
             return response;
         }
 
-        if (player.CurrentRoundBet + bet <= maxBet && CurrentPlayer.StackSize < bet)
+        // Bet must either exceed current street bet OR be an all-in
+        if (player.CurrentStreetBet + bet <= maxStreetBet && CurrentPlayer.StackSize > bet)
         {
-            response = new PlayerViewOfGame { Error = "Insufficient bet. You are not going all in or exceeding biggest bet." };
+            response = new PlayerViewOfGame { Error = "Insufficient bet. You must raise above the current bet or go all-in." };
             await RespondAsync(playerId, response);
             return response;
         }
@@ -160,7 +186,7 @@ public class TexasHoldEmGame : GameObject
     {
         IncrementSeed();
         var playerId = request.PlayerId;
-        var maxBet = Players.Max(i => i.CurrentRoundBet);
+        var maxStreetBet = Players.Max(i => i.CurrentStreetBet);
 
         PlayerViewOfGame response;
         if (!TryGetCurrentPlayer(playerId, out var player))
@@ -170,9 +196,10 @@ public class TexasHoldEmGame : GameObject
             return response;
         }
 
-        if (player.CurrentRoundBet != maxBet)
+        // Can only check if no one has bet on this street OR if you've already matched the street bet
+        if (player.CurrentStreetBet != maxStreetBet)
         {
-            response = new PlayerViewOfGame { Error = "You can not check if your current bet does not match biggest bet" };
+            response = new PlayerViewOfGame { Error = "You can not check if you haven't matched the current street bet" };
             await RespondAsync(playerId, response);
             return response;
         }
@@ -192,7 +219,7 @@ public class TexasHoldEmGame : GameObject
     {
         IncrementSeed();
         var playerId = request.PlayerId;
-        var maxBet = Players.Max(i => i.CurrentRoundBet);
+        var maxStreetBet = Players.Max(i => i.CurrentStreetBet);
 
         PlayerViewOfGame response;
         if (!TryGetCurrentPlayer(playerId, out var player))
@@ -202,7 +229,9 @@ public class TexasHoldEmGame : GameObject
             return response;
         }
 
-        player.Call(maxBet);
+        // Call needs to match the current street bet
+        var amountToCall = maxStreetBet - player.CurrentStreetBet;
+        player.Bet(amountToCall);
         
         response = GetPlayerViewOfGame(player);
         await RespondAsync(playerId, response);
@@ -311,15 +340,21 @@ public class TexasHoldEmGame : GameObject
 
     private async Task MoveToNextPlayerOrFinishAsync()
     {
+        Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] Called. CardsInPlay={CardsInPlay.Count}");
+
         var gameState = GetState();
+        Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] GameState={gameState}");
+
         if (gameState == GameState.Finished)
         {
+            Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] Game finished, ending game");
             await GameEnded.InvokeOrDefault(new GameEndedNotification());
             return;
         }
 
         if (gameState == GameState.Waiting)
         {
+            Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] Game waiting, returning");
             return;
         }
 
@@ -396,8 +431,16 @@ public class TexasHoldEmGame : GameObject
             return;
         }
 
-        if (IsBettingDone())
+        // Check if there are any players who can still act (not all-in and still in round)
+        var playersWhoCanAct = Players.Where(p => p.IsStillInRound() && !p.IsAllIn).ToList();
+        Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] Players who can act: {playersWhoCanAct.Count}");
+        Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] IsBettingDone: {IsBettingDone()}");
+
+        // If everyone is all-in OR betting is done, reveal cards
+        if (playersWhoCanAct.Count == 0 || IsBettingDone())
         {
+            Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] Revealing cards (all-in or betting done)");
+
             List<Card> cards = [];
             if (CardsInPlay.Count == 0)
             {
@@ -409,20 +452,47 @@ public class TexasHoldEmGame : GameObject
             }
 
             CardsInPlay.AddRange(cards);
+            Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] Revealed {cards.Count} cards, total on table: {CardsInPlay.Count}");
             await NewCardsRevealed.InvokeOrDefault(new NewCardsRevealed { Cards = cards });
-            CurrentPlayerIndex = StartingPlayerIndex;
-            if (!CurrentPlayer.IsStillInRound())
-            {
-                CurrentPlayerIndex = GetNextPlayerIndex();
-            }
 
-            await ItsYourTurn.InvokeOrDefault(CurrentPlayer.Id, new ItsYourTurnNotification
+            // Reset betting street for all players (new betting round)
+            foreach (var player in Players)
             {
-                PlayerViewOfGame = GetPlayerViewOfGame(CurrentPlayer)
-            });
+                player.ResetStreet();
+            }
+            Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] Reset betting street for all players");
+
+            // Re-check after revealing cards
+            playersWhoCanAct = Players.Where(p => p.IsStillInRound() && !p.IsAllIn).ToList();
+
+            if (playersWhoCanAct.Any())
+            {
+                Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] Starting new betting round with {playersWhoCanAct.Count} players");
+                // There are players who can still act, so start new betting round
+                CurrentPlayerIndex = StartingPlayerIndex;
+                if (!CurrentPlayer.IsStillInRound() || CurrentPlayer.IsAllIn)
+                {
+                    CurrentPlayerIndex = GetNextPlayerIndex();
+                }
+
+                await ItsYourTurn.InvokeOrDefault(CurrentPlayer.Id, new ItsYourTurnNotification
+                {
+                    PlayerViewOfGame = GetPlayerViewOfGame(CurrentPlayer)
+                });
+            }
+            else
+            {
+                Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] Everyone all-in, continuing to reveal cards");
+                // Everyone is all-in, continue revealing cards automatically until river
+                // Add a delay so players can see each card being revealed
+                await Task.Delay(2000);
+                await MoveToNextPlayerOrFinishAsync();
+            }
         }
         else
         {
+            Console.WriteLine($"[MoveToNextPlayerOrFinishAsync] Moving to next player (betting not done)");
+            // Betting not done and there are players who can act - move to next player
             MoveToNextPlayer();
             await ItsYourTurn.InvokeOrDefault(CurrentPlayer.Id, new ItsYourTurnNotification
             {
@@ -439,42 +509,165 @@ public class TexasHoldEmGame : GameObject
     private int GetNextPlayerIndex()
     {
         var index = CurrentPlayerIndex;
+        var attempts = 0;
+        var maxAttempts = Players.Count;
         var foundNext = false;
-        while (!foundNext)
+
+        // Get the current maximum street bet to determine who needs to act
+        // Include all-in players in max bet calculation since others need to match their bet
+        var playersStillInGame = Players.Where(p => p.IsStillInRound()).ToList();
+        var currentMaxStreetBet = playersStillInGame.Any() ? playersStillInGame.Max(p => p.CurrentStreetBet) : 0;
+
+        Console.WriteLine($"[GetNextPlayerIndex] Starting from player index {CurrentPlayerIndex}");
+        Console.WriteLine($"[GetNextPlayerIndex] Current max street bet: {currentMaxStreetBet}");
+        Console.WriteLine($"[GetNextPlayerIndex] Player states:");
+        for (int i = 0; i < Players.Count; i++)
+        {
+            var p = Players[i];
+            Console.WriteLine($"  Player {i} ({p.Name}): Eliminated={p.IsEliminated}, IsStillInRound={p.IsStillInRound()}, IsAllIn={p.IsAllIn}, HasFolded={p.HasFolded}, CurrentStreetBet={p.CurrentStreetBet}, HasActedThisStreet={p.HasActedThisStreet}");
+        }
+
+        while (!foundNext && attempts < maxAttempts)
         {
             index++;
+            attempts++;
+
             if (index >= Players.Count)
             {
                 index = 0;
             }
 
-            foundNext =  Players[index].IsStillInRound() && !Players[index].IsAllIn;
+            var player = Players[index];
+
+            // A player needs to act if they:
+            // 1. Are still in the round (not folded/eliminated)
+            // 2. Are not all-in
+            // 3. Either:
+            //    a. Haven't acted this street yet, OR
+            //    b. Have acted but haven't matched the current street bet (due to a raise)
+            if (!player.IsEliminated && player.IsStillInRound() && !player.IsAllIn)
+            {
+                // Check if this player needs to act
+                if (!player.HasActedThisStreet || player.CurrentStreetBet < currentMaxStreetBet)
+                {
+                    foundNext = true;
+                    Console.WriteLine($"[GetNextPlayerIndex] Player {index} ({player.Name}) needs to act: HasActedThisStreet={player.HasActedThisStreet}, CurrentStreetBet={player.CurrentStreetBet}, MaxBet={currentMaxStreetBet}");
+                }
+            }
         }
 
+        // If we couldn't find a valid next player, return current index
+        // This can happen when everyone is all-in or eliminated
+        if (!foundNext)
+        {
+            Console.WriteLine($"[GetNextPlayerIndex] WARNING: Could not find next player! Returning current index {CurrentPlayerIndex}");
+            Console.WriteLine($"[GetNextPlayerIndex] Game may be stuck. State: CardsInPlay={CardsInPlay.Count}, IsBettingDone={IsBettingDone()}");
+            return CurrentPlayerIndex;
+        }
+
+        Console.WriteLine($"[GetNextPlayerIndex] Found next player: index {index} ({Players[index].Name})");
         return index;
+    }
+
+    private int GetNextNonEliminatedPlayerIndex(int startIndex)
+    {
+        var index = startIndex;
+        var attempts = 0;
+        var maxAttempts = Players.Count;
+
+        while (attempts < maxAttempts)
+        {
+            index++;
+            attempts++;
+
+            if (index >= Players.Count)
+            {
+                index = 0;
+            }
+
+            if (!Players[index].IsEliminated)
+            {
+                return index;
+            }
+        }
+
+        // If all players are eliminated (shouldn't happen), return start index
+        return startIndex;
     }
 
     private bool IsBettingDone()
     {
         var playersStillInGame = Players.Where(p => p.IsStillInRound()).ToList();
+        Console.WriteLine($"[IsBettingDone] Players still in game: {playersStillInGame.Count}");
+
         if (playersStillInGame.Count == 1)
         {
+            Console.WriteLine($"[IsBettingDone] Only 1 player left, betting done");
             return true;
         }
 
-        var currentBet = playersStillInGame.Max(i => i.CurrentRoundBet);
+        var currentStreetBet = playersStillInGame.Max(i => i.CurrentStreetBet);
+        Console.WriteLine($"[IsBettingDone] Current max street bet: {currentStreetBet}");
+
+        // Check if we're pre-flop (no community cards yet)
+        bool isPreFlop = CardsInPlay.Count == 0;
+
+        // Check if all players have either:
+        // 1. Matched the current street bet AND acted this street, OR
+        // 2. Are all-in
         foreach (var player in playersStillInGame)
         {
-            if (player.CurrentRoundBet == currentBet || player.IsAllIn)
+            Console.WriteLine($"[IsBettingDone] Checking {player.Name}: CurrentStreetBet={player.CurrentStreetBet}, IsAllIn={player.IsAllIn}, HasActedThisStreet={player.HasActedThisStreet}");
+
+            if (player.IsAllIn)
             {
                 continue;
             }
+
+            // Special case: Pre-flop big blind option
+            // Big blind gets to act even if everyone just called the big blind
+            if (isPreFlop && Players.IndexOf(player) == BigBlindPlayerIndex)
+            {
+                // Big blind needs to have acted if:
+                // 1. Someone raised beyond the big blind, OR
+                // 2. They've already had their option (HasActedThisStreet is true)
+                if (currentStreetBet > CurrentBigBlind || player.HasActedThisStreet)
+                {
+                    // Big blind must have acted
+                    if (!player.HasActedThisStreet)
+                    {
+                        Console.WriteLine($"[IsBettingDone] Big blind {player.Name} hasn't acted after raise, betting NOT done");
+                        return false;
+                    }
+                }
+                else
+                {
+                    // Everyone just called the big blind, big blind gets option
+                    if (!player.HasActedThisStreet)
+                    {
+                        Console.WriteLine($"[IsBettingDone] Big blind {player.Name} hasn't had option yet, betting NOT done");
+                        return false;
+                    }
+                }
+            }
             else
             {
+                // Non-big-blind players must have acted this street
+                if (!player.HasActedThisStreet)
+                {
+                    Console.WriteLine($"[IsBettingDone] {player.Name} hasn't acted this street, betting NOT done");
+                    return false;
+                }
+            }
+
+            if (player.CurrentStreetBet != currentStreetBet)
+            {
+                Console.WriteLine($"[IsBettingDone] {player.Name} hasn't matched the street bet, betting NOT done");
                 return false;
             }
         }
 
+        Console.WriteLine($"[IsBettingDone] All players matched and acted or all-in, betting done");
         return true;
     }
 

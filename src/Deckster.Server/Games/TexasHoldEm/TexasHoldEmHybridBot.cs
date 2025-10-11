@@ -82,10 +82,8 @@ public class TexasHoldEmHybridBot
                     break;
 
                 case PokerAction.Call:
-                    var maxBet = view.OtherPlayers.Any() ? view.OtherPlayers.Max(p => p.CurrentBet) : 0;
-                    var callAmount = maxBet - view.CurrentBet;
-                    await _client.PlayerBetRequestAsync(callAmount);
-                    _logger.LogInformation("Calling ${Amount}", callAmount);
+                    await _client.PlayerCallRequestAsync();
+                    _logger.LogInformation("Calling");
                     break;
 
                 case PokerAction.Bet:

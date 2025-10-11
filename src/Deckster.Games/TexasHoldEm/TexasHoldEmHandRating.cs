@@ -34,7 +34,7 @@ public class TexasHoldEmHandRating
         if (HasStraightFlush(cards))
         {
             baseScore = 15;
-            kickers = GetStraightHighCards(cards);
+            kickers = GetStraightFlushHighCards(cards);
         }
         else if (HasFourEquals(cards))
         {
@@ -148,6 +148,27 @@ public class TexasHoldEmHandRating
         return cards.Where(c => c.Suit == flushSuit).OrderByDescending(c => NormalizeRank(c.Rank)).Take(5).Select(c => NormalizeRank(c.Rank)).ToList();
     }
 
+    private List<int> GetStraightFlushHighCards(List<Card> cards)
+    {
+        // Find the suit that has the straight flush
+        var cardsBySuit = cards.GroupBy(c => c.Suit);
+
+        foreach (var suitGroup in cardsBySuit)
+        {
+            if (suitGroup.Count() >= 5)
+            {
+                var cardsInSuit = suitGroup.ToList();
+                if (HasStraight(cardsInSuit))
+                {
+                    // Return the high card of this straight
+                    return GetStraightHighCards(cardsInSuit);
+                }
+            }
+        }
+
+        return new List<int> { 0 };
+    }
+
     private List<int> GetStraightHighCards(List<Card> cards)
     {
         var distinctRanks = cards.Select(i => i.Rank).Distinct().ToHashSet();
@@ -173,7 +194,25 @@ public class TexasHoldEmHandRating
 
     public bool HasStraightFlush(List<Card> cards)
     {
-        return HasStraight(cards) && HasFlush(cards);
+        // A straight flush requires 5 cards of the same suit that form a straight
+        // We need to check each suit separately
+        var cardsBySuit = cards.GroupBy(c => c.Suit);
+
+        foreach (var suitGroup in cardsBySuit)
+        {
+            // Need at least 5 cards of the same suit
+            if (suitGroup.Count() >= 5)
+            {
+                var cardsInSuit = suitGroup.ToList();
+                // Check if these cards of the same suit form a straight
+                if (HasStraight(cardsInSuit))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public bool HasFullHouse(List<Card> cards)
@@ -233,7 +272,7 @@ public class TexasHoldEmHandRating
 
     public Card HighCard(List<Card> cards)
     {
-        return cards.MaxBy(i => i.Rank);
+        return cards.MaxBy(i => NormalizeRank(i.Rank));
     }
 
     public string GetHandDescription(List<Card> cards)

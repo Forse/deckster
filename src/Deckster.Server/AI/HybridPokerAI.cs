@@ -121,8 +121,12 @@ public class HybridPokerAI
             // Build prompt
             var prompt = BuildPrompt(view, traditionalDecision);
 
+            _logger.LogInformation("{BotName}: prompt {Prompt}", _botName, prompt);
+
             // Call LLM
             var response = await _ollamaService.GenerateAsync(prompt, "llama3.2:3b", cancellationToken);
+
+            _logger.LogInformation("{BotName}: response {Response}", _botName, response);
 
             if (string.IsNullOrWhiteSpace(response))
             {

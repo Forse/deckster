@@ -26,6 +26,7 @@ export class ThreeScene {
         this.potChips = null; // Chips in the center pot
         this.potLabel = null; // Text label for pot
         this.winnerLabel = null; // Winner announcement label
+        this.playerFoldLabels = []; // "FOLDED" labels for each player
         this.animationId = null;
 
         this.init();
@@ -39,7 +40,7 @@ export class ThreeScene {
         // Create camera - slightly isometric angle for adventure game feel
         const aspect = this.container.clientWidth / this.container.clientHeight;
         this.camera = new THREE.PerspectiveCamera(60, aspect, 0.1, 1000);
-        this.camera.position.set(0, 10, 14);
+        this.camera.position.set(0, 12, 16);
         this.camera.lookAt(0, 0, 0);
 
         // Create renderer - smooth and colorful
@@ -82,8 +83,8 @@ export class ThreeScene {
         this.controls.screenSpacePanning = false;
 
         // Limit camera distance
-        this.controls.minDistance = 8;
-        this.controls.maxDistance = 30;
+        this.controls.minDistance = 12;
+        this.controls.maxDistance = 35;
 
         // Limit vertical rotation (don't go below table)
         this.controls.maxPolarAngle = Math.PI / 2; // Don't go below horizon
@@ -490,7 +491,7 @@ export class ThreeScene {
         card.castShadow = true;
         card.receiveShadow = true;
 
-        // Add suit and rank text (smooth adventure game style)
+        // Draw traditional playing card design
         const canvas = document.createElement('canvas');
         canvas.width = 256;
         canvas.height = 384;
@@ -500,18 +501,10 @@ export class ThreeScene {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Decorative border with gradient
-        const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        gradient.addColorStop(0, '#d4af37');
-        gradient.addColorStop(1, '#b8860b');
-        ctx.strokeStyle = gradient;
-        ctx.lineWidth = 8;
-        ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
-
-        // Draw suit symbol
-        ctx.font = 'bold 100px serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        // Simple border
+        ctx.strokeStyle = '#cccccc';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, canvas.width - 2, canvas.height - 2);
 
         const suitSymbols = {
             'Hearts': '♥',
@@ -521,27 +514,56 @@ export class ThreeScene {
         };
 
         const suitColors = {
-            'Hearts': '#e74c3c',  // Vibrant red
-            'Diamonds': '#e74c3c',
-            'Clubs': '#2c3e50',   // Deep blue-black
-            'Spades': '#2c3e50'
+            'Hearts': '#dc143c',  // Red
+            'Diamonds': '#dc143c',
+            'Clubs': '#000000',   // Black
+            'Spades': '#000000'
         };
 
-        ctx.fillStyle = suitColors[suit] || '#000000';
-        ctx.fillText(suitSymbols[suit] || '?', canvas.width / 2, canvas.height / 2);
+        const color = suitColors[suit] || '#000000';
+        const symbol = suitSymbols[suit] || '?';
 
-        // Draw rank with shadow (use displayRank instead of rank)
-        ctx.font = 'bold 60px serif';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
-        ctx.shadowBlur = 3;
-        ctx.shadowOffsetX = 2;
-        ctx.shadowOffsetY = 2;
-        ctx.fillText(displayRank, 50, 60);
-        ctx.fillText(displayRank, canvas.width - 50, canvas.height - 60);
+        // Draw corners (rank + small suit)
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Top-left corner
+        ctx.font = 'bold 32px Arial';
+        ctx.fillText(displayRank, 28, 30);
+        ctx.font = '24px serif';
+        ctx.fillText(symbol, 28, 55);
+
+        // Bottom-right corner (rotated)
+        ctx.save();
+        ctx.translate(canvas.width - 28, canvas.height - 30);
+        ctx.rotate(Math.PI);
+        ctx.font = 'bold 32px Arial';
+        ctx.fillText(displayRank, 0, 0);
+        ctx.font = '24px serif';
+        ctx.fillText(symbol, 0, 25);
+        ctx.restore();
+
+        // Draw center suit patterns based on rank
+        this.drawCardCenter(ctx, canvas.width, canvas.height, rank, symbol, color);
 
         const texture = new THREE.CanvasTexture(canvas);
         frontMaterial.map = texture;
         frontMaterial.needsUpdate = true;
+
+        // Create solid blue card back
+        const backCanvas = document.createElement('canvas');
+        backCanvas.width = 256;
+        backCanvas.height = 384;
+        const backCtx = backCanvas.getContext('2d');
+
+        // Solid blue background
+        backCtx.fillStyle = '#1e40af';
+        backCtx.fillRect(0, 0, backCanvas.width, backCanvas.height);
+
+        const backTexture = new THREE.CanvasTexture(backCanvas);
+        backMaterial.map = backTexture;
+        backMaterial.needsUpdate = true;
 
         cardGroup.add(card);
         cardGroup.position.set(position.x, position.y, position.z);
@@ -551,6 +573,149 @@ export class ThreeScene {
         cardGroup.userData = { suit, rank };
 
         return cardGroup;
+    }
+
+    drawCardCenter(ctx, width, height, rank, symbol, color) {
+        const centerX = width / 2;
+        const centerY = height / 2;
+
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Convert rank to number if it's a string
+        const numericRank = typeof rank === 'string' ? parseInt(rank) : rank;
+
+        if (numericRank === 1) {
+            // Ace - single large centered suit
+            ctx.font = '120px serif';
+            ctx.fillText(symbol, centerX, centerY);
+        } else if (numericRank >= 2 && numericRank <= 10) {
+            // Number cards - draw multiple suits in traditional patterns
+            this.drawNumberCardPattern(ctx, width, height, numericRank, symbol, color);
+        } else if (numericRank === 11) {
+            // Jack - simplified illustrated character
+            this.drawFaceCard(ctx, width, height, 'J', symbol, color);
+        } else if (numericRank === 12) {
+            // Queen - simplified illustrated character
+            this.drawFaceCard(ctx, width, height, 'Q', symbol, color);
+        } else if (numericRank === 13) {
+            // King - simplified illustrated character
+            this.drawFaceCard(ctx, width, height, 'K', symbol, color);
+        }
+    }
+
+    drawNumberCardPattern(ctx, width, height, rank, symbol, color) {
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const symbolSize = 48;
+        const spacing = 60;
+
+        ctx.font = `${symbolSize}px serif`;
+        ctx.fillStyle = color;
+
+        // Traditional pip arrangements for each rank
+        const positions = [];
+
+        if (rank === 2) {
+            positions.push({ x: centerX, y: 100 });
+            positions.push({ x: centerX, y: height - 100 });
+        } else if (rank === 3) {
+            positions.push({ x: centerX, y: 100 });
+            positions.push({ x: centerX, y: centerY });
+            positions.push({ x: centerX, y: height - 100 });
+        } else if (rank === 4) {
+            positions.push({ x: centerX - 40, y: 100 });
+            positions.push({ x: centerX + 40, y: 100 });
+            positions.push({ x: centerX - 40, y: height - 100 });
+            positions.push({ x: centerX + 40, y: height - 100 });
+        } else if (rank === 5) {
+            positions.push({ x: centerX - 40, y: 100 });
+            positions.push({ x: centerX + 40, y: 100 });
+            positions.push({ x: centerX, y: centerY });
+            positions.push({ x: centerX - 40, y: height - 100 });
+            positions.push({ x: centerX + 40, y: height - 100 });
+        } else if (rank === 6) {
+            positions.push({ x: centerX - 40, y: 100 });
+            positions.push({ x: centerX + 40, y: 100 });
+            positions.push({ x: centerX - 40, y: centerY });
+            positions.push({ x: centerX + 40, y: centerY });
+            positions.push({ x: centerX - 40, y: height - 100 });
+            positions.push({ x: centerX + 40, y: height - 100 });
+        } else if (rank === 7) {
+            positions.push({ x: centerX - 40, y: 100 });
+            positions.push({ x: centerX + 40, y: 100 });
+            positions.push({ x: centerX, y: 150 });
+            positions.push({ x: centerX - 40, y: centerY });
+            positions.push({ x: centerX + 40, y: centerY });
+            positions.push({ x: centerX - 40, y: height - 100 });
+            positions.push({ x: centerX + 40, y: height - 100 });
+        } else if (rank === 8) {
+            positions.push({ x: centerX - 40, y: 100 });
+            positions.push({ x: centerX + 40, y: 100 });
+            positions.push({ x: centerX, y: 150 });
+            positions.push({ x: centerX - 40, y: centerY });
+            positions.push({ x: centerX + 40, y: centerY });
+            positions.push({ x: centerX, y: height - 150 });
+            positions.push({ x: centerX - 40, y: height - 100 });
+            positions.push({ x: centerX + 40, y: height - 100 });
+        } else if (rank === 9) {
+            positions.push({ x: centerX - 40, y: 100 });
+            positions.push({ x: centerX + 40, y: 100 });
+            positions.push({ x: centerX - 40, y: 160 });
+            positions.push({ x: centerX + 40, y: 160 });
+            positions.push({ x: centerX, y: centerY });
+            positions.push({ x: centerX - 40, y: height - 160 });
+            positions.push({ x: centerX + 40, y: height - 160 });
+            positions.push({ x: centerX - 40, y: height - 100 });
+            positions.push({ x: centerX + 40, y: height - 100 });
+        } else if (rank === 10) {
+            positions.push({ x: centerX - 40, y: 100 });
+            positions.push({ x: centerX + 40, y: 100 });
+            positions.push({ x: centerX, y: 140 });
+            positions.push({ x: centerX - 40, y: 180 });
+            positions.push({ x: centerX + 40, y: 180 });
+            positions.push({ x: centerX - 40, y: height - 180 });
+            positions.push({ x: centerX + 40, y: height - 180 });
+            positions.push({ x: centerX, y: height - 140 });
+            positions.push({ x: centerX - 40, y: height - 100 });
+            positions.push({ x: centerX + 40, y: height - 100 });
+        }
+
+        // Draw all symbols
+        positions.forEach(pos => {
+            ctx.fillText(symbol, pos.x, pos.y);
+        });
+    }
+
+    drawFaceCard(ctx, width, height, face, symbol, color) {
+        const centerX = width / 2;
+        const centerY = height / 2;
+
+        // Draw a simplified face card design
+        ctx.fillStyle = color;
+
+        // Large centered suit symbol
+        ctx.font = '80px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(symbol, centerX, centerY);
+
+        // Draw decorative border around center
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(width * 0.25, height * 0.25, width * 0.5, height * 0.5);
+
+        // Small face letter at top and bottom
+        ctx.font = 'bold 48px Arial';
+        ctx.fillText(face, centerX, 120);
+
+        // Rotated face letter at bottom
+        ctx.save();
+        ctx.translate(centerX, height - 120);
+        ctx.rotate(Math.PI);
+        ctx.fillText(face, 0, 0);
+        ctx.restore();
     }
 
     createRoundedBoxGeometry(width, height, depth, radius) {
@@ -1133,6 +1298,113 @@ export class ThreeScene {
         return sprite;
     }
 
+    markPlayerAsFolded(playerIndex) {
+        // Remove any existing fold label
+        if (this.playerFoldLabels[playerIndex]) {
+            this.scene.remove(this.playerFoldLabels[playerIndex]);
+        }
+
+        // Get player positions
+        const dogConfigs = [
+            { x: 0, z: -10 },      // Player
+            { x: 9, z: 0 },        // East
+            { x: 0, z: 10 },       // North
+            { x: -9, z: 0 },       // West
+            { x: 6.5, z: -6.5 },   // SE
+            { x: 6.5, z: 6.5 },    // NE
+            { x: -6.5, z: 6.5 },   // NW
+            { x: -6.5, z: -6.5 }   // SW
+        ];
+
+        if (playerIndex >= dogConfigs.length) return;
+
+        const config = dogConfigs[playerIndex];
+
+        // Create "FOLDED" label with dark background
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+
+        // Semi-transparent dark background
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+        ctx.roundRect(10, 10, canvas.width - 20, canvas.height - 20, 10);
+        ctx.fill();
+
+        // Red border
+        ctx.strokeStyle = '#ff0000';
+        ctx.lineWidth = 4;
+        ctx.roundRect(10, 10, canvas.width - 20, canvas.height - 20, 10);
+        ctx.stroke();
+
+        // Text
+        ctx.font = 'bold 48px Arial';
+        ctx.fillStyle = '#ff4444';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('FOLDED', canvas.width / 2, canvas.height / 2);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        const material = new THREE.SpriteMaterial({ map: texture, transparent: true });
+        const sprite = new THREE.Sprite(material);
+        sprite.scale.set(2, 1, 1);
+
+        // Position above the dog
+        sprite.position.set(config.x, 3, config.z);
+        this.scene.add(sprite);
+        this.playerFoldLabels[playerIndex] = sprite;
+
+        // Dim the cards for this player
+        this.cards.forEach(card => {
+            // Check if this card belongs to this player based on position
+            const cardPlayerIndex = this.getPlayerIndexFromCardPosition(card.position);
+            if (cardPlayerIndex === playerIndex) {
+                // Make cards semi-transparent
+                card.traverse((child) => {
+                    if (child.material) {
+                        if (Array.isArray(child.material)) {
+                            child.material.forEach(mat => {
+                                mat.opacity = 0.3;
+                                mat.transparent = true;
+                            });
+                        } else {
+                            child.material.opacity = 0.3;
+                            child.material.transparent = true;
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    getPlayerIndexFromCardPosition(position) {
+        // Determine which player a card belongs to based on its position
+        // Player cards are at specific z positions
+        if (Math.abs(position.z - (-7)) < 2 && Math.abs(position.x) < 2) return 0; // Player
+        if (Math.abs(position.x - 6.5) < 2 && Math.abs(position.z) < 2) return 1; // East
+        if (Math.abs(position.z - 7) < 2) return 2; // North
+        if (Math.abs(position.x - (-6.5)) < 2 && Math.abs(position.z) < 2) return 3; // West
+        if (Math.abs(position.x - 4.5) < 2 && position.z < 0) return 4; // SE
+        if (Math.abs(position.x - 4.5) < 2 && position.z > 0) return 5; // NE
+        if (Math.abs(position.x - (-4.5)) < 2 && position.z > 0) return 6; // NW
+        if (Math.abs(position.x - (-4.5)) < 2 && position.z < 0) return 7; // SW
+        return -1; // Not found
+    }
+
+    clearPlayerFoldLabel(playerIndex) {
+        if (this.playerFoldLabels[playerIndex]) {
+            this.scene.remove(this.playerFoldLabels[playerIndex]);
+            this.playerFoldLabels[playerIndex] = null;
+        }
+    }
+
+    clearAllFoldLabels() {
+        this.playerFoldLabels.forEach(label => {
+            if (label) this.scene.remove(label);
+        });
+        this.playerFoldLabels = [];
+    }
+
     updateGameState(playerViewOfGame) {
         if (!playerViewOfGame) return;
 
@@ -1144,12 +1416,19 @@ export class ThreeScene {
             this.updatePlayerBet(0, playerViewOfGame.currentBet);
         }
 
-        // Update other players' stacks and bets
+        // Update other players' stacks and bets, and fold status
         if (playerViewOfGame.otherPlayers) {
             playerViewOfGame.otherPlayers.forEach((player, index) => {
                 this.updatePlayerStack(index + 1, player.stackSize);
                 if (player.currentBet !== undefined) {
                     this.updatePlayerBet(index + 1, player.currentBet);
+                }
+
+                // Show or hide fold label based on fold status
+                if (player.hasFolded) {
+                    this.markPlayerAsFolded(index + 1);
+                } else {
+                    this.clearPlayerFoldLabel(index + 1);
                 }
             });
         }
