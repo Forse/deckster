@@ -260,10 +260,15 @@ public class HeartsGame : GameObject
             LeadSuit = card.Suit;
         }
 
+        // Hearts are broken when a player plays a heart because they couldn't follow suit
         if (!HeartsAreBroken && card.Suit == Suit.Hearts && CurrentTrick.Count > 1)
         {
-            HeartsAreBroken = true;
-            await HeartsWereBroken.InvokeOrDefault(() => new HeartsAreBrokenNotification());
+            // Only break hearts if the player couldn't follow the lead suit
+            if (LeadSuit.HasValue && LeadSuit.Value != Suit.Hearts && !player.HasSuit(LeadSuit.Value))
+            {
+                HeartsAreBroken = true;
+                await HeartsWereBroken.InvokeOrDefault(() => new HeartsAreBrokenNotification());
+            }
         }
 
         var response = GetPlayerViewOfGame(player);
