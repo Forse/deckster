@@ -369,9 +369,8 @@ export class HeartsGame {
             const winnerPosition = this.playerPositions.get(data.winnerId) ?? 0;
             console.log(`Winner ${data.winnerName} (ID: ${data.winnerId}) is at position ${winnerPosition}`);
 
-            // Animate cards to winner, then clear
+            // Animate cards to winner (animation handles disposal internally)
             await this.scene.animateTrickToWinner(winnerPosition, 1500);
-            this.scene.clearTrick();
         });
 
         this.client.onRoundEnded((data) => {

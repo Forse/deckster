@@ -494,6 +494,12 @@ export class CardScene {
     public async animateTrickToWinner(winnerPosition: number, delay: number = 1000): Promise<void> {
         if (this.currentTrickCards.length === 0) return;
 
+        // Save the cards to animate and clear the array IMMEDIATELY
+        // This prevents new trick cards from being cleared with the old ones
+        const cardsToAnimate = [...this.currentTrickCards];
+        this.currentTrickCards = [];
+        console.log(`🎬 Starting trick animation with ${cardsToAnimate.length} cards. currentTrickCards cleared.`);
+
         // Mark that we're animating
         this.isAnimatingTrick = true;
 
@@ -521,8 +527,8 @@ export class CardScene {
             // Wait for the delay to let players see the trick
             await new Promise(resolve => setTimeout(resolve, delay));
 
-            // Animate all trick cards to the winner's position
-            const animations = this.currentTrickCards.map((card, index) => {
+            // Animate all saved trick cards to the winner's position
+            const animations = cardsToAnimate.map((card, index) => {
                 // Slightly offset each card so they stack
                 const offset = new THREE.Vector3(
                     (Math.random() - 0.5) * 0.3,
@@ -538,9 +544,17 @@ export class CardScene {
 
             // Wait a bit more so players can see where the cards went
             await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Dispose of the animated cards
+            console.log(`🗑️ Disposing ${cardsToAnimate.length} animated trick cards`);
+            cardsToAnimate.forEach(card => {
+                this.scene.remove(card.mesh);
+                card.dispose();
+            });
         } finally {
             // Always mark animation as complete, even if there was an error
             this.isAnimatingTrick = false;
+            console.log('✅ Trick animation complete');
         }
     }
 
