@@ -150,6 +150,87 @@
             font-weight: 500;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
         }
+
+        #dev-log {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 400px;
+            max-height: 400px;
+            background: rgba(0, 0, 0, 0.85);
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            pointer-events: auto;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #dev-log-header {
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            border-bottom: 1px solid #00ff00;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #dev-log-header h4 {
+            margin: 0;
+            color: #00ff00;
+            font-size: 14px;
+        }
+
+        #dev-log-clear {
+            background: transparent;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        #dev-log-clear:hover {
+            background: rgba(0, 255, 0, 0.1);
+        }
+
+        #dev-log-content {
+            padding: 10px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .log-entry {
+            margin: 4px 0;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(0, 255, 0, 0.2);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-trick-header {
+            color: #ffff00;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .log-card-play {
+            color: #00ff00;
+            padding-left: 10px;
+        }
+
+        .log-trick-result {
+            color: #ff6600;
+            font-weight: bold;
+            padding-left: 10px;
+            margin-bottom: 8px;
+        }
     </style>
 </head>
 <body>
@@ -192,6 +273,13 @@
             </div>
             <div id="message-display"></div>
             <div id="status">Waiting to connect...</div>
+            <div id="dev-log" class="hidden">
+                <div id="dev-log-header">
+                    <h4>Developer Log</h4>
+                    <button id="dev-log-clear">Clear</button>
+                </div>
+                <div id="dev-log-content"></div>
+            </div>
         </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

@@ -10,9 +10,12 @@ export class HeartsGame {
     private ui: GameUI;
     private playerId: string = '';
     private playerPositions: Map<string, number> = new Map(); // Maps playerId to position (0-3)
+    private playerNames: Map<string, string> = new Map(); // Maps playerId to player name
 
     private passingPhase: boolean = false;
     private myTurn: boolean = false;
+    private currentTrickNumber: number = 0;
+    private currentRoundNumber: number = 1;
 
     constructor(scene: CardScene, ui: GameUI) {
         this.scene = scene;
@@ -111,6 +114,7 @@ export class HeartsGame {
 
             // Use the authenticated user's ID, not the passed-in playerId
             this.playerId = userData.id;
+            this.playerNames.set(this.playerId, playerName); // Track our own name
             console.log('Using player ID from auth:', this.playerId);
 
             this.ui.setConnectionStatus('Authenticated. Connecting to game...');
@@ -251,6 +255,7 @@ export class HeartsGame {
             console.log('🎮 Game started event received!', data);
             this.ui.showMessage('Game started!');
             this.ui.setStatus('Game in progress');
+            this.ui.showDevLog(); // Show developer log when game starts
 
             if (data.playerViewOfGame) {
                 this.updateGameState(data.playerViewOfGame);
@@ -314,6 +319,19 @@ export class HeartsGame {
         this.client.onPlayerPlayedCard(async (data) => {
             console.log('Player played card:', data);
 
+            // Detect if this is the start of a new trick (no cards on table)
+            if (this.scene.currentTrickCards.length === 0) {
+                this.currentTrickNumber++;
+                this.ui.logNewTrick(this.currentTrickNumber);
+            }
+
+            // Get player name and format card
+            const playerName = this.playerNames.get(data.playerId) ?? 'Unknown';
+            const cardStr = this.formatCard(data.card);
+
+            // Log to dev console
+            this.ui.logCardPlay(playerName, cardStr);
+
             // Skip if this is our own card - playCard will handle the animation
             if (data.playerId === this.playerId) {
                 console.log('Skipping notification for our own card - animation handled by playCard');
@@ -330,6 +348,14 @@ export class HeartsGame {
 
         this.client.onTrickCompleted(async (data) => {
             console.log('Trick completed:', data);
+
+            // Find the winning card
+            const winningPlay = data.trickCards.find(tc => tc.playerId === data.winnerId);
+            const winningCardStr = winningPlay ? this.formatCard(winningPlay.card) : 'Unknown';
+
+            // Log trick result
+            this.ui.logTrickResult(data.winnerName, winningCardStr, data.points);
+
             this.ui.showMessage(
                 `${data.winnerName || 'Player'} won the trick! (+${data.points} points)`
             );
@@ -350,6 +376,13 @@ export class HeartsGame {
             if (data.moonShooterName) {
                 message = `${data.moonShooterName} shot the moon!`;
             }
+
+            // Log round end
+            this.ui.logRoundEnd(this.currentRoundNumber);
+
+            // Reset trick counter for next round
+            this.currentTrickNumber = 0;
+            this.currentRoundNumber++;
 
             this.ui.showMessage(message, 5000);
             this.ui.setStatus('Round ended. Waiting for next round...');
@@ -398,6 +431,7 @@ export class HeartsGame {
             state.otherPlayers.forEach((player, index) => {
                 // Opponent positions: 1 (left/west), 2 (across/north), 3 (right/east)
                 this.playerPositions.set(player.playerId, index + 1);
+                this.playerNames.set(player.playerId, player.name);
 
                 this.scene.updateOpponentCards(
                     player.playerId,
@@ -504,6 +538,12 @@ export class HeartsGame {
             console.log('Player ID:', this.playerId);
             console.log('My turn:', this.myTurn);
 
+            // Detect if this is the start of a new trick
+            if (this.scene.currentTrickCards.length === 0) {
+                this.currentTrickNumber++;
+                this.ui.logNewTrick(this.currentTrickNumber);
+            }
+
             const response = await this.client.playCard({
                 playerId: this.playerId,
                 card: card,
@@ -515,6 +555,12 @@ export class HeartsGame {
                 this.ui.showMessage(`Error: ${response.error}`);
             } else {
                 this.myTurn = false;
+
+                // Log our own card play
+                const playerName = this.playerNames.get(this.playerId) ?? 'You';
+                const cardStr = this.formatCard(card);
+                this.ui.logCardPlay(playerName, cardStr);
+
                 // Use animated card play instead of instant removal
                 await this.scene.playCardWithAnimation(card, 0); // Current player position
                 this.ui.setStatus('Waiting for other players...');
@@ -524,5 +570,22 @@ export class HeartsGame {
             console.error('Error playing card:', error);
             this.ui.showMessage('Failed to play card');
         }
+    }
+
+    private formatCard(card: Card): string {
+        const rankNames: { [key: number]: string } = {
+            1: 'A', 11: 'J', 12: 'Q', 13: 'K'
+        };
+        const rank = rankNames[card.rank] || card.rank.toString();
+
+        const suitSymbols: { [key: string]: string } = {
+            'Hearts': '♥',
+            'Diamonds': '♦',
+            'Clubs': '♣',
+            'Spades': '♠'
+        };
+        const suit = suitSymbols[card.suit] || card.suit;
+
+        return `${rank}${suit}`;
     }
 }
