@@ -34,8 +34,8 @@ export class CardScene {
             0.1,
             1000
         );
-        // Position camera higher and further back for better overview
-        this.camera.position.set(0, 12, 16);
+        // Position camera for good table overview
+        this.camera.position.set(0, 10, 14);
         this.camera.lookAt(0, 0, 0);
 
         // Initialize renderer
@@ -680,15 +680,15 @@ export class CardScene {
         // Adjust camera position based on aspect ratio to keep scene in view
         // For narrow screens (portrait), move camera back more
         // For wide screens (landscape), keep camera closer
-        const baseDistance = 16;
+        const baseDistance = 14;
         const aspectRatio = width / height;
 
         if (aspectRatio < 1) {
             // Portrait mode - move camera back more
-            this.camera.position.set(0, 12, baseDistance * (1.5 / aspectRatio));
+            this.camera.position.set(0, 10, baseDistance * (1.5 / aspectRatio));
         } else {
             // Landscape mode - normal distance
-            this.camera.position.set(0, 12, baseDistance);
+            this.camera.position.set(0, 10, baseDistance);
         }
 
         this.camera.lookAt(0, 0, 0);
