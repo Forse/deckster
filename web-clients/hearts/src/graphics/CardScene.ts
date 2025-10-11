@@ -19,6 +19,7 @@ export class CardScene {
     private static bgTexture: THREE.Texture | null = null;
     private static textureLoader = new THREE.TextureLoader();
     private isAnimatingTrick: boolean = false;
+    private isAnimatingCardPlay: boolean = false;
 
     public onCardClick?: (card: Card3D) => void;
 
@@ -439,39 +440,47 @@ export class CardScene {
     }
 
     public async playCardWithAnimation(card: Card, playerIndex: number): Promise<void> {
-        // Find the card in playerCards
-        const cardIndex = this.playerCards.findIndex(c =>
-            c.card.rank === card.rank && c.card.suit === card.suit
-        );
+        // Mark that we're animating a card play
+        this.isAnimatingCardPlay = true;
 
-        if (cardIndex === -1) {
-            console.error('Card not found in playerCards:', card);
-            return;
+        try {
+            // Find the card in playerCards
+            const cardIndex = this.playerCards.findIndex(c =>
+                c.card.rank === card.rank && c.card.suit === card.suit
+            );
+
+            if (cardIndex === -1) {
+                console.error('Card not found in playerCards:', card);
+                return;
+            }
+
+            // Get the card3D object
+            const card3D = this.playerCards[cardIndex];
+
+            // Remove from playerCards array (but don't dispose or remove from scene yet)
+            this.playerCards.splice(cardIndex, 1);
+
+            // Get target position for the trick
+            const trickPositions = [
+                new THREE.Vector3(0, 0.11, 2),      // South (current player)
+                new THREE.Vector3(-2, 0.11, 0),     // West
+                new THREE.Vector3(0, 0.11, -2),     // North
+                new THREE.Vector3(2, 0.11, 0),      // East
+            ];
+            const targetPosition = trickPositions[playerIndex % 4];
+
+            // Animate the card to the trick position
+            await card3D.animateToPosition(targetPosition, 500);
+
+            // Add to currentTrickCards
+            this.currentTrickCards.push(card3D);
+
+            // Rearrange remaining player cards
+            this.rearrangePlayerCards();
+        } finally {
+            // Always clear the animation flag, even if there was an error
+            this.isAnimatingCardPlay = false;
         }
-
-        // Get the card3D object
-        const card3D = this.playerCards[cardIndex];
-
-        // Remove from playerCards array (but don't dispose or remove from scene yet)
-        this.playerCards.splice(cardIndex, 1);
-
-        // Get target position for the trick
-        const trickPositions = [
-            new THREE.Vector3(0, 0.11, 2),      // South (current player)
-            new THREE.Vector3(-2, 0.11, 0),     // West
-            new THREE.Vector3(0, 0.11, -2),     // North
-            new THREE.Vector3(2, 0.11, 0),      // East
-        ];
-        const targetPosition = trickPositions[playerIndex % 4];
-
-        // Animate the card to the trick position
-        await card3D.animateToPosition(targetPosition, 500);
-
-        // Add to currentTrickCards
-        this.currentTrickCards.push(card3D);
-
-        // Rearrange remaining player cards
-        this.rearrangePlayerCards();
     }
 
     public async animateTrickToWinner(winnerPosition: number, delay: number = 1000): Promise<void> {
@@ -528,7 +537,7 @@ export class CardScene {
     }
 
     public isAnimating(): boolean {
-        return this.isAnimatingTrick;
+        return this.isAnimatingTrick || this.isAnimatingCardPlay;
     }
 
     public clearTrick(): void {

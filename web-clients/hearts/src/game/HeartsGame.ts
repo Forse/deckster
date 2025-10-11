@@ -409,16 +409,23 @@ export class HeartsGame {
         }
 
         // Update current trick
-        // Only update trick if there are cards to show
-        // If currentTrick is empty or undefined, clearTrick will be skipped if animation is in progress
+        // Only update trick if there are cards to show AND we're not animating
+        // Skip trick update if animation is in progress to avoid duplicates
+        if (this.scene.isAnimating()) {
+            console.log('Skipping trick update - animation in progress');
+            return;
+        }
+
         if (state.currentTrick && state.currentTrick.length > 0) {
             this.scene.clearTrick();
             for (const cardPlay of state.currentTrick) {
-                const index = state.currentTrick.indexOf(cardPlay);
-                await this.scene.addTrickCard(cardPlay.card, index);
+                // Use the player's actual position, not the array index
+                const playerPosition = this.playerPositions.get(cardPlay.playerId) ?? 0;
+                console.log(`Adding trick card for player ${cardPlay.playerId} at position ${playerPosition}`);
+                await this.scene.addTrickCard(cardPlay.card, playerPosition);
             }
         } else if (state.currentTrick && state.currentTrick.length === 0) {
-            // Empty trick means we should clear (but animation protection will prevent clearing mid-animation)
+            // Empty trick means we should clear
             this.scene.clearTrick();
         }
     }
