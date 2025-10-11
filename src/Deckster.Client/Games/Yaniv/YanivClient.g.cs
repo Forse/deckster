@@ -75,7 +75,7 @@ public static class YanivClientConveniences
     /// </summary>
     public static Task<EmptyResponse> CallYanivAsync(this YanivClient self, CancellationToken cancellationToken = default)
     {
-        var request = new CallYanivRequest{  };
+        var request = new CallYanivRequest{ PlayerId = self.PlayerData.Id };
         return self.SendAsync<EmptyResponse>(request, false, cancellationToken);
     }
     /// <summary>
@@ -83,7 +83,7 @@ public static class YanivClientConveniences
     /// </summary>
     public static async Task CallYanivOrThrowAsync(this YanivClient self, CancellationToken cancellationToken = default)
     {
-        var request = new CallYanivRequest{  };
+        var request = new CallYanivRequest{ PlayerId = self.PlayerData.Id };
         var response = await self.SendAsync<EmptyResponse>(request, true, cancellationToken);
     }
     /// <summary>
@@ -91,7 +91,7 @@ public static class YanivClientConveniences
     /// </summary>
     public static Task<PutCardsResponse> PutCardsAsync(this YanivClient self, Card[] cards, DrawCardFrom drawCardFrom, CancellationToken cancellationToken = default)
     {
-        var request = new PutCardsRequest{ Cards = cards, DrawCardFrom = drawCardFrom };
+        var request = new PutCardsRequest{ PlayerId = self.PlayerData.Id, Cards = cards, DrawCardFrom = drawCardFrom };
         return self.SendAsync<PutCardsResponse>(request, false, cancellationToken);
     }
     /// <summary>
@@ -99,7 +99,7 @@ public static class YanivClientConveniences
     /// </summary>
     public static async Task<Card> PutCardsOrThrowAsync(this YanivClient self, Card[] cards, DrawCardFrom drawCardFrom, CancellationToken cancellationToken = default)
     {
-        var request = new PutCardsRequest{ Cards = cards, DrawCardFrom = drawCardFrom };
+        var request = new PutCardsRequest{ PlayerId = self.PlayerData.Id, Cards = cards, DrawCardFrom = drawCardFrom };
         var response = await self.SendAsync<PutCardsResponse>(request, true, cancellationToken);
         return response.DrawnCard;
     }

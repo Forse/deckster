@@ -118,7 +118,7 @@ public class CsharpClientGenerator : ClientGenerator
                 Source.AppendLine($"public static Task<{extension.ReturnType.ToDisplayString()}> {extension.Name}Async(this {ClientName} self, {parameters})");
                 using(Source.CodeBlock())
                 {
-                    var properties = extension.Parameters.Select(p => $"{p.Name.ToPascalCase()} = {p.Name}").StringJoined(", ");
+                    var properties = extension.Parameters.Select(p => $"{p.Name.ToPascalCase()} = {p.Name}").Prepend("PlayerId = self.PlayerData.Id").StringJoined(", ");
                     Source.AppendLine($"var request = new {extension.Method.Request.ParameterType.ToDisplayString()}{{ {properties} }};");
                     Source.AppendLine($"return self.SendAsync<{extension.ReturnType.ToDisplayString()}>(request, false, cancellationToken);");
                 }
@@ -156,7 +156,7 @@ public class CsharpClientGenerator : ClientGenerator
 
                     using (Source.CodeBlock())
                     {
-                        var properties = extension.Parameters.Select(p => $"{p.Name.ToPascalCase()} = {p.Name}").StringJoined(", ");
+                        var properties = extension.Parameters.Select(p => $"{p.Name.ToPascalCase()} = {p.Name}").Prepend("PlayerId = self.PlayerData.Id").StringJoined(", ");
                         Source.AppendLine($"var request = new {extension.Method.Request.ParameterType.ToDisplayString()}{{ {properties} }};");
                         Source.AppendLine($"var response = await self.SendAsync<{extension.Method.ResponseType.ToDisplayString()}>(request, true, cancellationToken);");
 

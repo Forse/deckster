@@ -106,7 +106,7 @@ public static class TexasHoldEmClientConveniences
     /// </summary>
     public static Task<PlayerViewOfGame> PlayerBetRequestAsync(this TexasHoldEmClient self, int bet, CancellationToken cancellationToken = default)
     {
-        var request = new BetRequest{ Bet = bet };
+        var request = new BetRequest{ PlayerId = self.PlayerData.Id, Bet = bet };
         return self.SendAsync<PlayerViewOfGame>(request, false, cancellationToken);
     }
     /// <summary>
@@ -114,7 +114,7 @@ public static class TexasHoldEmClientConveniences
     /// </summary>
     public static async Task<(List<Card> cards, List<Card> cardsOnTable, int stackSize, int currentBet, int potSize, int bigBlind, int numberOfRoundsUntilBigBlindIncreases, List<OtherPokerPlayers> otherPlayers, Guid nextRoundStartingPlayerId)> PlayerBetRequestOrThrowAsync(this TexasHoldEmClient self, int bet, CancellationToken cancellationToken = default)
     {
-        var request = new BetRequest{ Bet = bet };
+        var request = new BetRequest{ PlayerId = self.PlayerData.Id, Bet = bet };
         var response = await self.SendAsync<PlayerViewOfGame>(request, true, cancellationToken);
         return (response.Cards, response.CardsOnTable, response.StackSize, response.CurrentBet, response.PotSize, response.BigBlind, response.NumberOfRoundsUntilBigBlindIncreases, response.OtherPlayers, response.NextRoundStartingPlayerId);
     }
@@ -123,7 +123,7 @@ public static class TexasHoldEmClientConveniences
     /// </summary>
     public static Task<PlayerViewOfGame> PlayerFoldRequestAsync(this TexasHoldEmClient self, CancellationToken cancellationToken = default)
     {
-        var request = new FoldRequest{  };
+        var request = new FoldRequest{ PlayerId = self.PlayerData.Id };
         return self.SendAsync<PlayerViewOfGame>(request, false, cancellationToken);
     }
     /// <summary>
@@ -131,7 +131,7 @@ public static class TexasHoldEmClientConveniences
     /// </summary>
     public static async Task<(List<Card> cards, List<Card> cardsOnTable, int stackSize, int currentBet, int potSize, int bigBlind, int numberOfRoundsUntilBigBlindIncreases, List<OtherPokerPlayers> otherPlayers, Guid nextRoundStartingPlayerId)> PlayerFoldRequestOrThrowAsync(this TexasHoldEmClient self, CancellationToken cancellationToken = default)
     {
-        var request = new FoldRequest{  };
+        var request = new FoldRequest{ PlayerId = self.PlayerData.Id };
         var response = await self.SendAsync<PlayerViewOfGame>(request, true, cancellationToken);
         return (response.Cards, response.CardsOnTable, response.StackSize, response.CurrentBet, response.PotSize, response.BigBlind, response.NumberOfRoundsUntilBigBlindIncreases, response.OtherPlayers, response.NextRoundStartingPlayerId);
     }
@@ -140,7 +140,7 @@ public static class TexasHoldEmClientConveniences
     /// </summary>
     public static Task<PlayerViewOfGame> PlayerCheckRequestAsync(this TexasHoldEmClient self, CancellationToken cancellationToken = default)
     {
-        var request = new CheckRequest{  };
+        var request = new CheckRequest{ PlayerId = self.PlayerData.Id };
         return self.SendAsync<PlayerViewOfGame>(request, false, cancellationToken);
     }
     /// <summary>
@@ -148,7 +148,7 @@ public static class TexasHoldEmClientConveniences
     /// </summary>
     public static async Task<(List<Card> cards, List<Card> cardsOnTable, int stackSize, int currentBet, int potSize, int bigBlind, int numberOfRoundsUntilBigBlindIncreases, List<OtherPokerPlayers> otherPlayers, Guid nextRoundStartingPlayerId)> PlayerCheckRequestOrThrowAsync(this TexasHoldEmClient self, CancellationToken cancellationToken = default)
     {
-        var request = new CheckRequest{  };
+        var request = new CheckRequest{ PlayerId = self.PlayerData.Id };
         var response = await self.SendAsync<PlayerViewOfGame>(request, true, cancellationToken);
         return (response.Cards, response.CardsOnTable, response.StackSize, response.CurrentBet, response.PotSize, response.BigBlind, response.NumberOfRoundsUntilBigBlindIncreases, response.OtherPlayers, response.NextRoundStartingPlayerId);
     }
@@ -157,7 +157,7 @@ public static class TexasHoldEmClientConveniences
     /// </summary>
     public static Task<PlayerViewOfGame> PlayerCallRequestAsync(this TexasHoldEmClient self, CancellationToken cancellationToken = default)
     {
-        var request = new CallRequest{  };
+        var request = new CallRequest{ PlayerId = self.PlayerData.Id };
         return self.SendAsync<PlayerViewOfGame>(request, false, cancellationToken);
     }
     /// <summary>
@@ -165,7 +165,7 @@ public static class TexasHoldEmClientConveniences
     /// </summary>
     public static async Task<(List<Card> cards, List<Card> cardsOnTable, int stackSize, int currentBet, int potSize, int bigBlind, int numberOfRoundsUntilBigBlindIncreases, List<OtherPokerPlayers> otherPlayers, Guid nextRoundStartingPlayerId)> PlayerCallRequestOrThrowAsync(this TexasHoldEmClient self, CancellationToken cancellationToken = default)
     {
-        var request = new CallRequest{  };
+        var request = new CallRequest{ PlayerId = self.PlayerData.Id };
         var response = await self.SendAsync<PlayerViewOfGame>(request, true, cancellationToken);
         return (response.Cards, response.CardsOnTable, response.StackSize, response.CurrentBet, response.PotSize, response.BigBlind, response.NumberOfRoundsUntilBigBlindIncreases, response.OtherPlayers, response.NextRoundStartingPlayerId);
     }

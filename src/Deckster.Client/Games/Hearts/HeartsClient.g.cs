@@ -96,7 +96,7 @@ public static class HeartsClientConveniences
     /// </summary>
     public static Task<PassCardsResponse> PassCardsAsync(this HeartsClient self, List<Card> cards, CancellationToken cancellationToken = default)
     {
-        var request = new PassCardsRequest{ Cards = cards };
+        var request = new PassCardsRequest{ PlayerId = self.PlayerData.Id, Cards = cards };
         return self.SendAsync<PassCardsResponse>(request, false, cancellationToken);
     }
     /// <summary>
@@ -104,7 +104,7 @@ public static class HeartsClientConveniences
     /// </summary>
     public static async Task<List<Card>> PassCardsOrThrowAsync(this HeartsClient self, List<Card> cards, CancellationToken cancellationToken = default)
     {
-        var request = new PassCardsRequest{ Cards = cards };
+        var request = new PassCardsRequest{ PlayerId = self.PlayerData.Id, Cards = cards };
         var response = await self.SendAsync<PassCardsResponse>(request, true, cancellationToken);
         return response.ReceivedCards;
     }
@@ -113,7 +113,7 @@ public static class HeartsClientConveniences
     /// </summary>
     public static Task<PlayerViewOfGame> PlayCardAsync(this HeartsClient self, Card card, CancellationToken cancellationToken = default)
     {
-        var request = new PlayCardRequest{ Card = card };
+        var request = new PlayCardRequest{ PlayerId = self.PlayerData.Id, Card = card };
         return self.SendAsync<PlayerViewOfGame>(request, false, cancellationToken);
     }
     /// <summary>
@@ -121,7 +121,7 @@ public static class HeartsClientConveniences
     /// </summary>
     public static async Task<(List<Card> cards, List<OtherHeartsPlayer> otherPlayers, int roundNumber, PassDirection passDirection, bool hasPassed, List<CardPlay> currentTrick, int totalScore, int roundScore, bool heartsAreBroken, bool isMyTurn)> PlayCardOrThrowAsync(this HeartsClient self, Card card, CancellationToken cancellationToken = default)
     {
-        var request = new PlayCardRequest{ Card = card };
+        var request = new PlayCardRequest{ PlayerId = self.PlayerData.Id, Card = card };
         var response = await self.SendAsync<PlayerViewOfGame>(request, true, cancellationToken);
         return (response.Cards, response.OtherPlayers, response.RoundNumber, response.PassDirection, response.HasPassed, response.CurrentTrick, response.TotalScore, response.RoundScore, response.HeartsAreBroken, response.IsMyTurn);
     }

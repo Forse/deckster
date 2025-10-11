@@ -109,7 +109,7 @@ public static class BullshitClientConveniences
     /// </summary>
     public static Task<EmptyResponse> PutCardAsync(this BullshitClient self, Card actualCard, Card claimedToBeCard, CancellationToken cancellationToken = default)
     {
-        var request = new PutCardRequest{ ActualCard = actualCard, ClaimedToBeCard = claimedToBeCard };
+        var request = new PutCardRequest{ PlayerId = self.PlayerData.Id, ActualCard = actualCard, ClaimedToBeCard = claimedToBeCard };
         return self.SendAsync<EmptyResponse>(request, false, cancellationToken);
     }
     /// <summary>
@@ -117,7 +117,7 @@ public static class BullshitClientConveniences
     /// </summary>
     public static async Task PutCardOrThrowAsync(this BullshitClient self, Card actualCard, Card claimedToBeCard, CancellationToken cancellationToken = default)
     {
-        var request = new PutCardRequest{ ActualCard = actualCard, ClaimedToBeCard = claimedToBeCard };
+        var request = new PutCardRequest{ PlayerId = self.PlayerData.Id, ActualCard = actualCard, ClaimedToBeCard = claimedToBeCard };
         var response = await self.SendAsync<EmptyResponse>(request, true, cancellationToken);
     }
     /// <summary>
@@ -125,7 +125,7 @@ public static class BullshitClientConveniences
     /// </summary>
     public static Task<CardResponse> DrawCardAsync(this BullshitClient self, CancellationToken cancellationToken = default)
     {
-        var request = new DrawCardRequest{  };
+        var request = new DrawCardRequest{ PlayerId = self.PlayerData.Id };
         return self.SendAsync<CardResponse>(request, false, cancellationToken);
     }
     /// <summary>
@@ -133,7 +133,7 @@ public static class BullshitClientConveniences
     /// </summary>
     public static async Task<Card> DrawCardOrThrowAsync(this BullshitClient self, CancellationToken cancellationToken = default)
     {
-        var request = new DrawCardRequest{  };
+        var request = new DrawCardRequest{ PlayerId = self.PlayerData.Id };
         var response = await self.SendAsync<CardResponse>(request, true, cancellationToken);
         return response.Card;
     }
@@ -142,7 +142,7 @@ public static class BullshitClientConveniences
     /// </summary>
     public static Task<EmptyResponse> PassAsync(this BullshitClient self, CancellationToken cancellationToken = default)
     {
-        var request = new PassRequest{  };
+        var request = new PassRequest{ PlayerId = self.PlayerData.Id };
         return self.SendAsync<EmptyResponse>(request, false, cancellationToken);
     }
     /// <summary>
@@ -150,7 +150,7 @@ public static class BullshitClientConveniences
     /// </summary>
     public static async Task PassOrThrowAsync(this BullshitClient self, CancellationToken cancellationToken = default)
     {
-        var request = new PassRequest{  };
+        var request = new PassRequest{ PlayerId = self.PlayerData.Id };
         var response = await self.SendAsync<EmptyResponse>(request, true, cancellationToken);
     }
     /// <summary>
@@ -158,7 +158,7 @@ public static class BullshitClientConveniences
     /// </summary>
     public static Task<BullshitResponse> CallBullshitAsync(this BullshitClient self, CancellationToken cancellationToken = default)
     {
-        var request = new BullshitRequest{  };
+        var request = new BullshitRequest{ PlayerId = self.PlayerData.Id };
         return self.SendAsync<BullshitResponse>(request, false, cancellationToken);
     }
     /// <summary>
@@ -166,7 +166,7 @@ public static class BullshitClientConveniences
     /// </summary>
     public static async Task<Card[]> CallBullshitOrThrowAsync(this BullshitClient self, CancellationToken cancellationToken = default)
     {
-        var request = new BullshitRequest{  };
+        var request = new BullshitRequest{ PlayerId = self.PlayerData.Id };
         var response = await self.SendAsync<BullshitResponse>(request, true, cancellationToken);
         return response.PunishmentCards;
     }

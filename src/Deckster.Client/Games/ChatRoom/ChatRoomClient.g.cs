@@ -51,7 +51,7 @@ public static class ChatRoomClientConveniences
     /// </summary>
     public static Task<ChatResponse> ChatAsync(this ChatRoomClient self, string message, CancellationToken cancellationToken = default)
     {
-        var request = new SendChatRequest{ Message = message };
+        var request = new SendChatRequest{ PlayerId = self.PlayerData.Id, Message = message };
         return self.SendAsync<ChatResponse>(request, false, cancellationToken);
     }
     /// <summary>
@@ -59,7 +59,7 @@ public static class ChatRoomClientConveniences
     /// </summary>
     public static async Task ChatOrThrowAsync(this ChatRoomClient self, string message, CancellationToken cancellationToken = default)
     {
-        var request = new SendChatRequest{ Message = message };
+        var request = new SendChatRequest{ PlayerId = self.PlayerData.Id, Message = message };
         var response = await self.SendAsync<ChatResponse>(request, true, cancellationToken);
     }
 }
