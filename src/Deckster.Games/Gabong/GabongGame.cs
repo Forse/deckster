@@ -93,10 +93,13 @@ public partial class GabongGame : GameObject
         IsBetweenRounds = false;
     }
 
-    private async Task<PlayerViewOfGame?> HandleMaybeRoundEnded(bool outsideFactorsSaysItsFinished = false)
+    private async Task<PlayerViewOfGame?> HandleMaybeRoundEnded(GabongPlayer? triggeringPlayer = null, bool outsideFactorsSaysItsFinished = false)
     {
         if (State == GameState.RoundFinished || outsideFactorsSaysItsFinished)
         {
+            // Get the player view before ending the round (which clears/resets state)
+            var playerView = triggeringPlayer != null ? GetPlayerViewOfGame(triggeringPlayer) : null;
+
             EndRound();
             if (State == GameState.Finished)
             {
@@ -116,7 +119,7 @@ public partial class GabongGame : GameObject
                 await NotifyThatRoundHasStarted();
             }
 
-            return new PlayerViewOfGame("New Round Started");
+            return playerView;
         }
 
         return null;
@@ -317,7 +320,7 @@ public partial class GabongGame : GameObject
         if (State == GameState.Running && TryGetPlayer(e.PlayerId, out var player) &&
             player.Cards.Count > MAX_CARDS_IN_HAND)
         {
-            return HandleMaybeRoundEnded(true);
+            return HandleMaybeRoundEnded(player, outsideFactorsSaysItsFinished: true);
         }
 
         return Task.CompletedTask;

@@ -13,6 +13,7 @@ using Deckster.Server.Swagger;
 using JasperFx;
 using JasperFx.Events.Projections;
 using Marten;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.AspNetCore.WebSockets;
 using Microsoft.OpenApi;
@@ -34,6 +35,18 @@ public static class Startup
         });
         
         services.AddControllers();
+
+        // Add CORS for web client
+        services.AddCors(options =>
+        {
+            options.AddPolicy("AllowWebClient", builder =>
+            {
+                builder.WithOrigins("http://localhost:5000")
+                       .AllowAnyMethod()
+                       .AllowCredentials()
+                       .AllowAnyHeader();
+            });
+        });
 
         logger.LogInformation("Using {type} repo", config.Repo.Type);
         switch (config.Repo.Type)
@@ -130,12 +143,14 @@ public static class Startup
             o.DocumentTitle = "Deckster";
             o.RoutePrefix = "swagger";
         });
-        
+
         app.MapExtensionToAcceptHeader();
+        app.UseCors("AllowWebClient"); // Enable CORS
         app.UseAuthentication();
         app.LoadUser();
         app.UseWebSockets();
         app.UseRouting();
+        
         
         app.UseEndpoints(e =>
         {

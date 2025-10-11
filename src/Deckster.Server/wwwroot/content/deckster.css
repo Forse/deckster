@@ -1,13 +1,15 @@
 :root {
-    --border-color: #eee;
-    --primary-color-focus: #990000;
+    --border-color: light-dark(#eee, #222);
+    --primary-color-focus: light-dark(#990000, #660000);
     --primary-color: #cc0000;
+
+    color-scheme: light dark;
 }
 
 html {
     /*background-image: url('/content/deckster.jpg');*/
     background-blend-mode: overlay;
-    background-color: rgba(255, 255, 255, 0.9);
+    background-color: light-dark(rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0.8));
     background-repeat: no-repeat;
     background-attachment: fixed;
     background-size: 100% 100%;
@@ -31,23 +33,23 @@ button.suggestive {
 
 .main {
     border-radius: 7px;
-    background-color: rgba(200, 200, 200, 0.3);
+    background-color: light-dark(rgba(200, 200, 200, 0.3), rgba(30, 30, 30, 0.3));
     padding: 3rem;
     margin: 3rem;
     min-width: 50%;
-    box-shadow: .1rem .1rem .1rem rgba(200, 200, 200, 1);
+    box-shadow: .1rem .1rem .1rem light-dark(rgba(200, 200, 200, 1), rgba(30, 30, 30, 1));
 }
 
 .navbar {
-    border-radius: 7px;
-    color: white;
+    /* border-radius: 7px; */
+    color: light-dark(white, black);
     background-color: rgba(150, 0, 0, 0.3);
     display: flex;
     flex-direction: row;
     justify-content: space-around;
     align-items: baseline;
     font-size: 2rem;
-    border-top: 1px solid var(--border-color);
+    /* border-top: 1px solid var(--border-color); */
     border-bottom: 1px solid var(--border-color);
     line-height: 4rem;
     padding: .5rem;
@@ -56,7 +58,7 @@ button.suggestive {
 }
 
 .navbar a {
-    color: white;
+    color: light-dark(white, black);
 }
 
 .navbar a:hover {

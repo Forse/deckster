@@ -1,4 +1,4 @@
-using Deckster.Games;
+using Deckster.Core.Collections;
 
 namespace Deckster.Server.Games.Common.Fakes;
 

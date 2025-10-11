@@ -23,8 +23,6 @@ public class UnoClient(IClientChannel channel) : GameClient(channel)
     public event Action<PlayerPassedNotification>? PlayerPassed;
     public event Action<GameEndedNotification>? GameEnded;
     public event Action<ItsYourTurnNotification>? ItsYourTurn;
-    public event Action<RoundStartedNotification>? RoundStarted;
-    public event Action<RoundEndedNotification>? RoundEnded;
 
     public Task<PlayerViewOfGame> PutCardAsync(PutCardRequest request, CancellationToken cancellationToken = default)
     {
@@ -72,12 +70,6 @@ public class UnoClient(IClientChannel channel) : GameClient(channel)
                     return;
                 case ItsYourTurnNotification m:
                     ItsYourTurn?.Invoke(m);
-                    return;
-                case RoundStartedNotification m:
-                    RoundStarted?.Invoke(m);
-                    return;
-                case RoundEndedNotification m:
-                    RoundEnded?.Invoke(m);
                     return;
                 default:
                     return;
