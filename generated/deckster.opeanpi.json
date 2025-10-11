@@ -1419,6 +1419,20 @@
               "lastPlayerId": {
                 "type": "string",
                 "format": "uuid"
+              },
+              "inTrumpPot": {
+                "type": "boolean"
+              },
+              "trumpPotSize": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "trumpPotClaims": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32"
+                }
               }
             }
           }
@@ -1830,6 +1844,20 @@
                       "lastPlayerId": {
                         "type": "string",
                         "format": "uuid"
+                      },
+                      "inTrumpPot": {
+                        "type": "boolean"
+                      },
+                      "trumpPotSize": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "trumpPotClaims": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "format": "int32"
+                        }
                       }
                     }
                   }
@@ -1927,6 +1955,20 @@
                       "lastPlayerId": {
                         "type": "string",
                         "format": "uuid"
+                      },
+                      "inTrumpPot": {
+                        "type": "boolean"
+                      },
+                      "trumpPotSize": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "trumpPotClaims": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "format": "int32"
+                        }
                       }
                     }
                   }
@@ -2044,6 +2086,20 @@
                       "lastPlayerId": {
                         "type": "string",
                         "format": "uuid"
+                      },
+                      "inTrumpPot": {
+                        "type": "boolean"
+                      },
+                      "trumpPotSize": {
+                        "type": "integer",
+                        "format": "int32"
+                      },
+                      "trumpPotClaims": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "format": "int32"
+                        }
                       }
                     }
                   }

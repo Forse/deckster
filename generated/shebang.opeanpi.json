@@ -11511,12 +11511,15 @@
               "discardPileCount",
               "hand",
               "hasAnyChallengedClaim",
+              "inTrumpPot",
               "isYourTurnToChallenge",
               "lastClaimedRank",
               "lastPlayerId",
               "otherPlayers",
               "score",
               "stockPileCount",
+              "trumpPotClaims",
+              "trumpPotSize",
               "waitingForChallenges"
             ],
             "type": "object",
@@ -11564,6 +11567,20 @@
               "lastPlayerId": {
                 "type": "string",
                 "format": "uuid"
+              },
+              "inTrumpPot": {
+                "type": "boolean"
+              },
+              "trumpPotSize": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "trumpPotClaims": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32"
+                }
               }
             },
             "additionalProperties": false
@@ -11584,11 +11601,15 @@
               "currentPlayerIndex",
               "deck",
               "discardPile",
+              "inTrumpPot",
               "lastClaimedRank",
               "lastPlayerId",
               "players",
               "playersWhoHavePassed",
               "stockPile",
+              "trumpPot",
+              "trumpPotClaims",
+              "trumpPotPlayerIds",
               "waitingForChallenges"
             ],
             "type": "object",
@@ -11649,6 +11670,29 @@
                 "type": "string",
                 "format": "uuid",
                 "nullable": true
+              },
+              "trumpPot": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              },
+              "trumpPotClaims": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "trumpPotPlayerIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "inTrumpPot": {
+                "type": "boolean"
               },
               "players": {
                 "type": "array",
