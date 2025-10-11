@@ -260,9 +260,9 @@ export class CardScene {
             const position = new THREE.Vector3(x, baseY, baseZ);
             const card3D = new Card3D(card, position);
 
-            // Lay cards flat on table (no rotation)
-            card3D.mesh.rotation.x = -Math.PI / 2; // Rotate to lay flat
-            card3D.mesh.rotation.z = 0; // No fan effect
+            // Cards are already rotated to lay flat in the geometry
+            // No rotation needed - cards should be facing up correctly
+            // (The geometry rotation in Card3D handles the orientation)
 
             // Adjust card order for proper overlap (higher index = on top)
             card3D.mesh.renderOrder = i;
@@ -431,9 +431,15 @@ export class CardScene {
         const position = positions[playerIndex % 4];
         const card3D = new Card3D(card, position);
 
-        // Lay the card flat on the table
-        card3D.mesh.rotation.x = -Math.PI / 2; // Rotate to lay flat on table
-        card3D.mesh.rotation.z = 0;
+        // Cards are already rotated to lay flat in the geometry
+        // Rotate around Z axis based on player position
+        const rotations = [
+            0,               // South (current player) - no rotation
+            Math.PI / 2,     // West - rotate clockwise
+            Math.PI,         // North - flip 180
+            -Math.PI / 2,    // East - rotate counter-clockwise
+        ];
+        card3D.mesh.rotation.z = rotations[playerIndex % 4];
 
         this.currentTrickCards.push(card3D);
         this.scene.add(card3D.mesh);
@@ -576,12 +582,10 @@ export class CardScene {
             // Animate position
             card.animateToPosition(targetPosition, 300);
 
-            // Update rotation to keep cards flat
+            // Update render order
             setTimeout(() => {
-                card.mesh.rotation.x = -Math.PI / 2;
-                card.mesh.rotation.z = 0;
                 card.mesh.renderOrder = i;
-            }, 150); // Rotate halfway through animation
+            }, 150);
         });
     }
 

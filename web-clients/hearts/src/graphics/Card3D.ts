@@ -214,8 +214,9 @@ export class Card3D {
 
             // Front face (base of extrusion at minZ) - this will be the top when rotated
             if (z <= minZ + tolerance) {
+                // Only flip V coordinate to fix vertical orientation
                 const u = (x + width / 2) / width;
-                const v = (y + height / 2) / height;
+                const v = 1.0 - (y + height / 2) / height;
                 const clampedU = Math.max(0, Math.min(1, u));
                 const clampedV = Math.max(0, Math.min(1, v));
                 uvAttribute.setXY(i, clampedU, clampedV);
@@ -223,8 +224,9 @@ export class Card3D {
             }
             // Back face (top of extrusion at maxZ) - this will be the bottom when rotated
             else if (z >= maxZ - tolerance) {
+                // Only flip V coordinate to fix vertical orientation
                 const u = (x + width / 2) / width;
-                const v = (y + height / 2) / height;
+                const v = 1.0 - (y + height / 2) / height;
                 const clampedU = Math.max(0, Math.min(1, u));
                 const clampedV = Math.max(0, Math.min(1, v));
                 uvAttribute.setXY(i, clampedU, clampedV);
