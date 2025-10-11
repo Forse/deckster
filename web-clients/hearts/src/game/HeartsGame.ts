@@ -291,7 +291,9 @@ export class HeartsGame {
 
         console.log('Registering ItsYourTurn handler...');
         this.client.onItsYourTurn((data) => {
-            console.log('✋ Your turn event received!', data);
+            console.log('✋ Your turn event received!');
+            console.log('  - Setting myTurn = true');
+            console.log('  - Is animating:', this.scene.isAnimating());
             this.myTurn = true;
             this.ui.showMessage('Your turn!');
             this.ui.setStatus('Your turn - select a card to play');
@@ -300,6 +302,7 @@ export class HeartsGame {
             if (data.playerViewOfGame) {
                 this.updateGameState(data.playerViewOfGame);
             }
+            console.log('  - After updateGameState, myTurn =', this.myTurn);
         });
 
         this.client.onItsPlayersTurn((data) => {
@@ -408,6 +411,20 @@ export class HeartsGame {
         console.log('  - Current trick cards:', this.scene.currentTrickCards.length);
         console.log('  - Player cards before update:', this.scene.playerCards.length);
 
+        // Sync passing phase with server state
+        // If hasPassed is true OR passDirection is None, we're not in passing phase
+        const shouldBeInPassingPhase = !state.hasPassed && state.passDirection !== PassDirection.None;
+        if (this.passingPhase !== shouldBeInPassingPhase) {
+            console.log(`  - Syncing passingPhase: ${this.passingPhase} -> ${shouldBeInPassingPhase}`);
+            this.passingPhase = shouldBeInPassingPhase;
+        }
+
+        // Sync myTurn with server state
+        if (this.myTurn !== state.isMyTurn) {
+            console.log(`  - Syncing myTurn: ${this.myTurn} -> ${state.isMyTurn}`);
+            this.myTurn = state.isMyTurn;
+        }
+
         // Update UI
         this.ui.updateGameInfo({
             roundNumber: state.roundNumber,
@@ -486,9 +503,18 @@ export class HeartsGame {
     }
 
     private async handleCardClick(card: Card3D): Promise<void> {
-        console.log('Card clicked:', card.card);
-        console.log('Passing phase:', this.passingPhase);
-        console.log('My turn:', this.myTurn);
+        console.log('🖱️ Card clicked:', card.card);
+        console.log('  - Passing phase:', this.passingPhase);
+        console.log('  - My turn:', this.myTurn);
+        console.log('  - Is animating trick:', this.scene.isAnimatingTrick);
+        console.log('  - Is animating card play:', this.scene.isAnimating());
+
+        // Block input during trick animations
+        if (this.scene.isAnimatingTrick) {
+            console.log('⏸️ Cannot play card - trick animation in progress');
+            this.ui.showMessage('Please wait for animation to complete', 1500);
+            return;
+        }
 
         if (this.passingPhase) {
             // Handle card passing
@@ -550,6 +576,12 @@ export class HeartsGame {
                 this.ui.logNewTrick(this.currentTrickNumber);
             }
 
+            // Log our own card play BEFORE sending to server
+            // This ensures it appears in the correct order in the dev log
+            const playerName = this.playerNames.get(this.playerId) ?? 'You';
+            const cardStr = this.formatCard(card);
+            this.ui.logCardPlay(playerName, cardStr);
+
             const response = await this.client.playCard({
                 playerId: this.playerId,
                 card: card,
@@ -561,11 +593,6 @@ export class HeartsGame {
                 this.ui.showMessage(`Error: ${response.error}`);
             } else {
                 this.myTurn = false;
-
-                // Log our own card play
-                const playerName = this.playerNames.get(this.playerId) ?? 'You';
-                const cardStr = this.formatCard(card);
-                this.ui.logCardPlay(playerName, cardStr);
 
                 // Use animated card play instead of instant removal
                 await this.scene.playCardWithAnimation(card, 0); // Current player position
