@@ -43,6 +43,7 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
     this.style.alignItems = "stretch";
     
     const current = html`<div style="display:flex; flex-direction: column;">
+        <div>Move ${model.version}</div>
         <div>Czar: ${model.game.currentCzar.name}</div>
         <div>Black card: ${model.game.blackCard.text}</div>
         <div>${model.lastEventDisplay}</div>
