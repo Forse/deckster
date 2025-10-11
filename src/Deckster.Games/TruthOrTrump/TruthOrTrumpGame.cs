@@ -29,6 +29,14 @@ namespace Deckster.Games.TruthOrTrump
         public const int HandSize = 5;
         public const int WinningScore = 10;
         public const int LosingScore = -10;
+        
+        // Scoring constants
+        public const int TruthUnchallengedScore = 1;      // True declaration (not challenged) - Safe play
+        public const int BluffUnchallengedScore = 2;      // False declaration (unchallenged) - Rewarded bluff
+        public const int TruthChallengedWinnerScore = 2;  // True declaration (challenged) - Rewarded truth
+        public const int TruthChallengedLoserScore = -2;  // Challenger loses when truth is challenged
+        public const int BluffChallengedWinnerScore = 1;  // Challenger wins when bluff is caught
+        public const int BluffChallengedLoserScore = -3;  // Bluffer loses when caught
 
         public bool WaitingForChallenges { get; set; } = false;
         public Guid LastPlayerId { get; set; } = Guid.Empty;
@@ -103,15 +111,14 @@ namespace Deckster.Games.TruthOrTrump
             ChallengeResponse response;
             if (challengeSuccessful)
             {
-
-                challenger.Score++;
-                challengedPlayer.Score--;
+                challenger.Score += BluffChallengedWinnerScore;  
+                challengedPlayer.Score += BluffChallengedLoserScore; 
                 response = new ChallengeResponse(true);
             }
             else
             {
-                challenger.Score--;
-                challengedPlayer.Score++;
+                challenger.Score += TruthChallengedLoserScore;  
+                challengedPlayer.Score += TruthChallengedWinnerScore;  
                 response = new ChallengeResponse(false);
             }
 
@@ -229,6 +236,26 @@ namespace Deckster.Games.TruthOrTrump
         {
             WaitingForChallenges = false;
             PlayerWhoseTurnToChallenge = null;
+            
+            if (LastPlayerId != Guid.Empty && LastActualCard.HasValue)
+            {
+                var player = Players.FirstOrDefault(p => p.Id == LastPlayerId);
+                if (player != null)
+                {
+                    bool claimWasTruthful = LastActualCard?.Rank == LastClaimedRank;
+                    if (claimWasTruthful)
+                    {
+
+                        player.Score += TruthUnchallengedScore;
+                    }
+                    else
+                    {
+                        player.Score += BluffUnchallengedScore;
+                    }
+                }
+            }
+            
+            await CheckForEliminations();
             
             if (LastActualCard.HasValue && !DiscardPile.Contains(LastActualCard.Value))
             {
