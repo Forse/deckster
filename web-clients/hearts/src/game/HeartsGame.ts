@@ -408,7 +408,12 @@ export class HeartsGame {
     }
 
     private async updateGameState(state: PlayerViewOfGame): Promise<void> {
-        console.log('Updating game state:', state);
+        console.log('🔄 Updating game state:', state);
+        console.log('  - Round:', state.roundNumber);
+        console.log('  - Cards in state:', state.cards?.length || 0);
+        console.log('  - Is animating:', this.scene.isAnimating());
+        console.log('  - Current trick cards:', this.scene.currentTrickCards.length);
+        console.log('  - Player cards before update:', this.scene.playerCards.length);
 
         // Update UI
         this.ui.updateGameInfo({
@@ -420,7 +425,11 @@ export class HeartsGame {
 
         // Update cards in hand
         if (state.cards) {
+            console.log('  ➡️ Adding', state.cards.length, 'cards to player hand');
             await this.scene.addPlayerCards(state.cards);
+            console.log('  ✅ Cards added. Player cards after update:', this.scene.playerCards.length);
+        } else {
+            console.log('  ⚠️ No cards in state to add');
         }
 
         // Update opponent cards and track player positions

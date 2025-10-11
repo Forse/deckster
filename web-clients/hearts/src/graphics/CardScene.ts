@@ -216,8 +216,12 @@ export class CardScene {
     }
 
     public async addPlayerCards(cards: Card[]): Promise<void> {
+        console.log('🎴 addPlayerCards called with', cards.length, 'cards');
+        console.log('  - Player cards before clear:', this.playerCards.length);
+
         // Clear existing cards
         this.clearPlayerCards();
+        console.log('  - Player cards after clear:', this.playerCards.length);
 
         // Sort cards by suit first, then by rank
         const sortedCards = [...cards].sort((a, b) => {
@@ -271,6 +275,8 @@ export class CardScene {
             this.playerCards.push(card3D);
             this.scene.add(card3D.mesh);
         });
+
+        console.log('  ✅ addPlayerCards complete. Final player cards count:', this.playerCards.length);
     }
 
     public updateOpponentCards(playerId: string, numberOfCards: number, playerIndex: number, playerName?: string): void {
