@@ -84,7 +84,6 @@ public class Historic<TGame> : HistoricGame where TGame : GameObject
 {
     public TGame Game { get; }
     
-    
     public Historic(TGame game, List<object> events, long lastVersion) : base(events, lastVersion)
     {
         Game = game;
