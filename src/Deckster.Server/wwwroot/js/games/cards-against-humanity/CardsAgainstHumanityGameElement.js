@@ -95,6 +95,18 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
       align-items: center;
     "></div>`;
     
+    const first = html`<button style="
+        padding: 10px 20px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+      ">first</button>`;
+    first.addEventListener("click", () => this.#showMove(1));
+    buttons.appendChild(first);
+    
     if (model.version > 1) {
       const previous = html`<button style="
         padding: 10px 20px;
@@ -136,6 +148,18 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
       next.addEventListener("click", () => this.#nextMove());
       buttons.appendChild(next);
     }
+    
+    const last = html`<button style="
+        padding: 10px 20px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+      ">last</button>`;
+    last.addEventListener("click", () => this.#showMove(model.lastVersion));
+    buttons.appendChild(last);
     
     this.appendChild(header);
     this.appendChild(this.#canvas);
