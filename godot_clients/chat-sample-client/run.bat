@@ -1,0 +1,3 @@
+@echo off
+echo Starting Deckster Chat Room Client...
+C:\godot\godot.exe --path . %*

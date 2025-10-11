@@ -89,6 +89,7 @@ public class Program
             .ToArray();
 
         var kotlinDirectory = gitDirectory.GetCleanSubDirectory("generated", "kotlin");
+        var godotDirectory = gitDirectory.GetCleanSubDirectory("generated", "godot");
         var typeScriptDirectory = gitDirectory.GetSubDirectory("generated", "typescript");
         if (!typeScriptDirectory.Exists)
         {
@@ -125,6 +126,7 @@ public class Program
                 if (GameMeta.TryGetFor(type, out var game))
                 {
                     await GenerateKotlinAsync(kotlinDirectory, type, game);
+                    await GenerateGodotAsync(godotDirectory, type, game);
                     gameClients.Add((type, game, gameMeta));
                 }
             }
@@ -226,5 +228,15 @@ public class Program
         Console.WriteLine(file);
         var typeScript = new TypeScriptClientGenerator(game, ns, gameSpecificTypeNames);
         await typeScript.WriteToAsync(file);
+    }
+
+    private static async Task GenerateGodotAsync(DirectoryInfo godotDirectory, Type type, GameMeta game)
+    {
+        var ns = type.Namespace?.Split('.').LastOrDefault()?.ToLowerInvariant() ?? throw new Exception($"OMG CANT HAZ NAEMSPAZE OF ITZ TAYP '{type.Name}'");
+        var file = godotDirectory.GetFile(ns, $"{game.Name}Client.gd");
+
+        Console.WriteLine(file);
+        var godot = new GodotClientGenerator(game, $"{game.Name}Client");
+        await godot.WriteToAsync(file);
     }
 }

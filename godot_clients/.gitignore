@@ -1,0 +1,6 @@
+
+# Godot-specific
+.godot/
+export_presets.cfg
+*.import
+*.translation

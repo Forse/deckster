@@ -1,0 +1,89 @@
+[gd_scene load_steps=2 format=3 uid="uid://b3wyhyakr8f7c"]
+
+[ext_resource type="Script" path="res://main.gd" id="1_3vkqp"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_3vkqp")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Deckster Chat Room Client"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="ConnectionContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="ServerLabel" type="Label" parent="VBoxContainer/ConnectionContainer"]
+layout_mode = 2
+text = "Server:"
+
+[node name="ServerInput" type="LineEdit" parent="VBoxContainer/ConnectionContainer"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "ws://localhost:13992"
+placeholder_text = "ws://localhost:13992"
+
+[node name="RoomLabel" type="Label" parent="VBoxContainer/ConnectionContainer"]
+layout_mode = 2
+text = "Room:"
+
+[node name="RoomInput" type="LineEdit" parent="VBoxContainer/ConnectionContainer"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "godot-room"
+placeholder_text = "room name"
+
+[node name="ConnectButton" type="Button" parent="VBoxContainer/ConnectionContainer"]
+layout_mode = 2
+text = "Connect"
+
+[node name="StatusLabel" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "Status: Disconnected"
+
+[node name="HSeparator2" type="HSeparator" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="ChatLog" type="RichTextLabel" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "[color=gray]Welcome to Deckster Chat Room![/color]"
+scroll_following = true
+
+[node name="HSeparator3" type="HSeparator" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="InputContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="MessageInput" type="LineEdit" parent="VBoxContainer/InputContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Type your message here..."
+
+[node name="SendButton" type="Button" parent="VBoxContainer/InputContainer"]
+layout_mode = 2
+text = "Send"
