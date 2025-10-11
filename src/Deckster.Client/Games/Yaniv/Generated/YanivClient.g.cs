@@ -6,6 +6,7 @@ using System.Diagnostics;
 using Deckster.Core.Communication;
 using Deckster.Core.Protocol;
 using Deckster.Core.Extensions;
+using Deckster.Client.Modules;
 
 namespace Deckster.Client.Games.Yaniv;
 
@@ -14,7 +15,7 @@ namespace Deckster.Client.Games.Yaniv;
 */
 
 [DebuggerDisplay("YanivClient {PlayerData}")]
-public class YanivClient(IClientChannel channel) : GameClient(channel)
+public partial class YanivClient(IClientChannel channel) : GameClient(channel)
 {
     public event Action<PlayerPutCardsNotification>? PlayerPutCards;
     public event Action<ItsYourTurnNotification>? ItsYourTurn;
@@ -58,6 +59,7 @@ public class YanivClient(IClientChannel channel) : GameClient(channel)
                     DiscardPileShuffled?.Invoke(m);
                     return;
                 default:
+                    OnUnknownNotification(notification);
                     return;
             }
         }
@@ -66,6 +68,8 @@ public class YanivClient(IClientChannel channel) : GameClient(channel)
             Console.WriteLine(e);
         }
     }
+
+    partial void OnUnknownNotification(DecksterNotification notification);
 }
 
 public static class YanivClientConveniences
@@ -110,5 +114,13 @@ public static class YanivClientDecksterClientExtensions
     public static GameApi<YanivClient> Yaniv(this DecksterClient client)
     {
         return new GameApi<YanivClient>(client.BaseUri.Append("yaniv"), client.Token, c => new YanivClient(c));
+    }
+}
+
+public sealed class YanivClientModule : IGameClientModule
+{
+    public void Register(GameClientModuleBuilder builder)
+    {
+        builder.Add<YanivClient>("yaniv", "Yaniv", client => client.Yaniv());
     }
 }

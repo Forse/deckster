@@ -109,8 +109,14 @@ public class Program
         var ns = gameType.Namespace?.Split('.').LastOrDefault() ?? throw new Exception($"OMG CANT HAZ NAEMSPAZE OF ITZ TAYP '{gameType.Name}'");
         var csharp = new CsharpClientGenerator(game, $"Deckster.Client.Games.{ns}");
         
-        var clientDirectory = gitDirectory.GetCleanSubDirectory("src", "Deckster.Client", "Games", game.Name);
-        await csharp.WriteToAsync(clientDirectory.GetFile($"{game.Name}Client.g.cs"));
+        var clientDirectory = gitDirectory.GetSubDirectory("src", "Deckster.Client", "Games", game.Name);
+        if (!clientDirectory.Exists)
+        {
+            clientDirectory.Create();
+        }
+
+        var generatedDirectory = clientDirectory.GetCleanSubDirectory("Generated");
+        await csharp.WriteToAsync(generatedDirectory.GetFile($"{game.Name}Client.g.cs"));
     }
 
     private static async Task GenerateKotlinAsync(DirectoryInfo kotlinDirectory, Type type, GameMeta game)

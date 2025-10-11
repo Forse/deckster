@@ -6,6 +6,7 @@ using System.Diagnostics;
 using Deckster.Core.Communication;
 using Deckster.Core.Protocol;
 using Deckster.Core.Extensions;
+using Deckster.Client.Modules;
 
 namespace Deckster.Client.Games.Uno;
 
@@ -14,7 +15,7 @@ namespace Deckster.Client.Games.Uno;
 */
 
 [DebuggerDisplay("UnoClient {PlayerData}")]
-public class UnoClient(IClientChannel channel) : GameClient(channel)
+public partial class UnoClient(IClientChannel channel) : GameClient(channel)
 {
     public event Action<GameStartedNotification>? GameStarted;
     public event Action<PlayerPutCardNotification>? PlayerPutCard;
@@ -23,8 +24,6 @@ public class UnoClient(IClientChannel channel) : GameClient(channel)
     public event Action<PlayerPassedNotification>? PlayerPassed;
     public event Action<GameEndedNotification>? GameEnded;
     public event Action<ItsYourTurnNotification>? ItsYourTurn;
-    public event Action<RoundStartedNotification>? RoundStarted;
-    public event Action<RoundEndedNotification>? RoundEnded;
 
     public Task<PlayerViewOfGame> PutCardAsync(PutCardRequest request, CancellationToken cancellationToken = default)
     {
@@ -73,13 +72,8 @@ public class UnoClient(IClientChannel channel) : GameClient(channel)
                 case ItsYourTurnNotification m:
                     ItsYourTurn?.Invoke(m);
                     return;
-                case RoundStartedNotification m:
-                    RoundStarted?.Invoke(m);
-                    return;
-                case RoundEndedNotification m:
-                    RoundEnded?.Invoke(m);
-                    return;
                 default:
+                    OnUnknownNotification(notification);
                     return;
             }
         }
@@ -88,6 +82,8 @@ public class UnoClient(IClientChannel channel) : GameClient(channel)
             Console.WriteLine(e);
         }
     }
+
+    partial void OnUnknownNotification(DecksterNotification notification);
 }
 
 public static class UnoClientConveniences
@@ -166,5 +162,13 @@ public static class UnoClientDecksterClientExtensions
     public static GameApi<UnoClient> Uno(this DecksterClient client)
     {
         return new GameApi<UnoClient>(client.BaseUri.Append("uno"), client.Token, c => new UnoClient(c));
+    }
+}
+
+public sealed class UnoClientModule : IGameClientModule
+{
+    public void Register(GameClientModuleBuilder builder)
+    {
+        builder.Add<UnoClient>("uno", "Uno", client => client.Uno());
     }
 }

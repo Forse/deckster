@@ -21,8 +21,8 @@ For each game (Bullshit, ChatRoom, CrazyEights, Gabong, Idiot, TexasHoldEm, Yani
 - [x] Yaniv migrated to module project with bot/helper relocation and configuration updates.
 
 ## 3. Client & Shared Surface Area
-- [ ] Split generated client code per game into module-friendly locations (adjust `Deckster.CodeGenerator`).
-- [ ] Provide package/assembly entry points so the main client can discover game-specific helpers dynamically.
+- [x] Split generated client code per game into module-friendly locations (adjust `Deckster.CodeGenerator`).
+- [x] Provide package/assembly entry points so the main client can discover game-specific helpers dynamically.
 
 ## 4. Tooling & Build Pipeline
 - [ ] Update solution structure and CI scripts to build/publish modules independently.

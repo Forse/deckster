@@ -7,6 +7,7 @@ using Deckster.Core.Communication;
 using Deckster.Core.Protocol;
 using Deckster.Core.Games.Common;
 using Deckster.Core.Extensions;
+using Deckster.Client.Modules;
 
 namespace Deckster.Client.Games.TexasHoldEm;
 
@@ -15,7 +16,7 @@ namespace Deckster.Client.Games.TexasHoldEm;
 */
 
 [DebuggerDisplay("TexasHoldEmClient {PlayerData}")]
-public class TexasHoldEmClient(IClientChannel channel) : GameClient(channel)
+public partial class TexasHoldEmClient(IClientChannel channel) : GameClient(channel)
 {
     public event Action<GameStartedNotification>? GameStarted;
     public event Action<ItsYourTurnNotification>? ItsYourTurn;
@@ -89,6 +90,7 @@ public class TexasHoldEmClient(IClientChannel channel) : GameClient(channel)
                     GameEnded?.Invoke(m);
                     return;
                 default:
+                    OnUnknownNotification(notification);
                     return;
             }
         }
@@ -97,6 +99,8 @@ public class TexasHoldEmClient(IClientChannel channel) : GameClient(channel)
             Console.WriteLine(e);
         }
     }
+
+    partial void OnUnknownNotification(DecksterNotification notification);
 }
 
 public static class TexasHoldEmClientConveniences
@@ -176,5 +180,13 @@ public static class TexasHoldEmClientDecksterClientExtensions
     public static GameApi<TexasHoldEmClient> TexasHoldEm(this DecksterClient client)
     {
         return new GameApi<TexasHoldEmClient>(client.BaseUri.Append("texasholdem"), client.Token, c => new TexasHoldEmClient(c));
+    }
+}
+
+public sealed class TexasHoldEmClientModule : IGameClientModule
+{
+    public void Register(GameClientModuleBuilder builder)
+    {
+        builder.Add<TexasHoldEmClient>("texasholdem", "TexasHoldEm", client => client.TexasHoldEm());
     }
 }

@@ -7,6 +7,7 @@ using Deckster.Core.Communication;
 using Deckster.Core.Protocol;
 using Deckster.Core.Games.Common;
 using Deckster.Core.Extensions;
+using Deckster.Client.Modules;
 
 namespace Deckster.Client.Games.ChatRoom;
 
@@ -15,7 +16,7 @@ namespace Deckster.Client.Games.ChatRoom;
 */
 
 [DebuggerDisplay("ChatRoomClient {PlayerData}")]
-public class ChatRoomClient(IClientChannel channel) : GameClient(channel)
+public partial class ChatRoomClient(IClientChannel channel) : GameClient(channel)
 {
     public event Action<ChatNotification>? PlayerSaid;
 
@@ -34,6 +35,7 @@ public class ChatRoomClient(IClientChannel channel) : GameClient(channel)
                     PlayerSaid?.Invoke(m);
                     return;
                 default:
+                    OnUnknownNotification(notification);
                     return;
             }
         }
@@ -42,6 +44,8 @@ public class ChatRoomClient(IClientChannel channel) : GameClient(channel)
             Console.WriteLine(e);
         }
     }
+
+    partial void OnUnknownNotification(DecksterNotification notification);
 }
 
 public static class ChatRoomClientConveniences
@@ -69,5 +73,13 @@ public static class ChatRoomClientDecksterClientExtensions
     public static GameApi<ChatRoomClient> ChatRoom(this DecksterClient client)
     {
         return new GameApi<ChatRoomClient>(client.BaseUri.Append("chatroom"), client.Token, c => new ChatRoomClient(c));
+    }
+}
+
+public sealed class ChatRoomClientModule : IGameClientModule
+{
+    public void Register(GameClientModuleBuilder builder)
+    {
+        builder.Add<ChatRoomClient>("chatroom", "ChatRoom", client => client.ChatRoom());
     }
 }

@@ -7,6 +7,7 @@ using System.Diagnostics;
 using Deckster.Core.Communication;
 using Deckster.Core.Protocol;
 using Deckster.Core.Extensions;
+using Deckster.Client.Modules;
 
 namespace Deckster.Client.Games.Gabong;
 
@@ -15,7 +16,7 @@ namespace Deckster.Client.Games.Gabong;
 */
 
 [DebuggerDisplay("GabongClient {PlayerData}")]
-public class GabongClient(IClientChannel channel) : GameClient(channel)
+public partial class GabongClient(IClientChannel channel) : GameClient(channel)
 {
     public event Action<GameStartedNotification>? GameStarted;
     public event Action<PlayerPutCardNotification>? PlayerPutCard;
@@ -82,6 +83,7 @@ public class GabongClient(IClientChannel channel) : GameClient(channel)
                     PlayerLostTheirTurn?.Invoke(m);
                     return;
                 default:
+                    OnUnknownNotification(notification);
                     return;
             }
         }
@@ -90,6 +92,8 @@ public class GabongClient(IClientChannel channel) : GameClient(channel)
             Console.WriteLine(e);
         }
     }
+
+    partial void OnUnknownNotification(DecksterNotification notification);
 }
 
 public static class GabongClientConveniences
@@ -186,5 +190,13 @@ public static class GabongClientDecksterClientExtensions
     public static GameApi<GabongClient> Gabong(this DecksterClient client)
     {
         return new GameApi<GabongClient>(client.BaseUri.Append("gabong"), client.Token, c => new GabongClient(c));
+    }
+}
+
+public sealed class GabongClientModule : IGameClientModule
+{
+    public void Register(GameClientModuleBuilder builder)
+    {
+        builder.Add<GabongClient>("gabong", "Gabong", client => client.Gabong());
     }
 }

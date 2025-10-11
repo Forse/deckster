@@ -7,6 +7,7 @@ using System.Diagnostics;
 using Deckster.Core.Communication;
 using Deckster.Core.Protocol;
 using Deckster.Core.Extensions;
+using Deckster.Client.Modules;
 
 namespace Deckster.Client.Games.Idiot;
 
@@ -15,7 +16,7 @@ namespace Deckster.Client.Games.Idiot;
 */
 
 [DebuggerDisplay("IdiotClient {PlayerData}")]
-public class IdiotClient(IClientChannel channel) : GameClient(channel)
+public partial class IdiotClient(IClientChannel channel) : GameClient(channel)
 {
     public event Action<ItsTimeToSwapCardsNotification>? ItsTimeToSwapCards;
     public event Action<PlayerIsReadyNotification>? PlayerIsReady;
@@ -108,6 +109,7 @@ public class IdiotClient(IClientChannel channel) : GameClient(channel)
                     PlayerPulledInDiscardPile?.Invoke(m);
                     return;
                 default:
+                    OnUnknownNotification(notification);
                     return;
             }
         }
@@ -116,6 +118,8 @@ public class IdiotClient(IClientChannel channel) : GameClient(channel)
             Console.WriteLine(e);
         }
     }
+
+    partial void OnUnknownNotification(DecksterNotification notification);
 }
 
 public static class IdiotClientConveniences
@@ -244,5 +248,13 @@ public static class IdiotClientDecksterClientExtensions
     public static GameApi<IdiotClient> Idiot(this DecksterClient client)
     {
         return new GameApi<IdiotClient>(client.BaseUri.Append("idiot"), client.Token, c => new IdiotClient(c));
+    }
+}
+
+public sealed class IdiotClientModule : IGameClientModule
+{
+    public void Register(GameClientModuleBuilder builder)
+    {
+        builder.Add<IdiotClient>("idiot", "Idiot", client => client.Idiot());
     }
 }

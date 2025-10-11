@@ -22,7 +22,8 @@ public class CsharpClientGenerator : ClientGenerator
             "Deckster.Core.Protocol",
             "Deckster.Core.Games.Common",
             "Deckster.Core.Extensions",
-            $"Deckster.Core.Games.{meta.Name}"
+            $"Deckster.Core.Games.{meta.Name}",
+            "Deckster.Client.Modules"
         ]));
 
         foreach (var u in usings)
@@ -39,7 +40,7 @@ public class CsharpClientGenerator : ClientGenerator
             .AppendLine("*/")
             .AppendLine()
             .AppendLine($"[DebuggerDisplay(\"{meta.Name}Client {{PlayerData}}\")]")
-            .AppendLine($"public class {ClientName}(IClientChannel channel) : GameClient(channel)");
+            .AppendLine($"public partial class {ClientName}(IClientChannel channel) : GameClient(channel)");
 
         using (Source.CodeBlock())
         {
@@ -86,6 +87,7 @@ public class CsharpClientGenerator : ClientGenerator
                         Source.AppendLine("default:");
                         using (Source.Indent())
                         {
+                            Source.AppendLine("OnUnknownNotification(notification);");
                             Source.AppendLine("return;");
                         }
                     }
@@ -97,6 +99,9 @@ public class CsharpClientGenerator : ClientGenerator
                     Source.AppendLine("Console.WriteLine(e);");
                 }
             }
+
+            Source.AppendLine();
+            Source.AppendLine("partial void OnUnknownNotification(DecksterNotification notification);");
         }
 
         Source.AppendLine();
@@ -186,6 +191,18 @@ public class CsharpClientGenerator : ClientGenerator
             using (Source.CodeBlock())
             {
                 Source.AppendLine($"return new GameApi<{ClientName}>(client.BaseUri.Append(\"{meta.Name.ToLowerInvariant()}\"), client.Token, c => new {ClientName}(c));");
+            }
+        }
+
+        Source.AppendLine();
+
+        Source.AppendLine($"public sealed class {ClientName}Module : IGameClientModule");
+        using (Source.CodeBlock())
+        {
+            Source.AppendLine("public void Register(GameClientModuleBuilder builder)");
+            using (Source.CodeBlock())
+            {
+                Source.AppendLine($"builder.Add<{ClientName}>(\"{meta.Name.ToLowerInvariant()}\", \"{meta.Name}\", client => client.{meta.Name}());");
             }
         }
     }

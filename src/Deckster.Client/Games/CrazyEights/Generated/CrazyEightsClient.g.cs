@@ -6,6 +6,7 @@ using System.Diagnostics;
 using Deckster.Core.Communication;
 using Deckster.Core.Protocol;
 using Deckster.Core.Extensions;
+using Deckster.Client.Modules;
 
 namespace Deckster.Client.Games.CrazyEights;
 
@@ -14,7 +15,7 @@ namespace Deckster.Client.Games.CrazyEights;
 */
 
 [DebuggerDisplay("CrazyEightsClient {PlayerData}")]
-public class CrazyEightsClient(IClientChannel channel) : GameClient(channel)
+public partial class CrazyEightsClient(IClientChannel channel) : GameClient(channel)
 {
     public event Action<GameStartedNotification>? GameStarted;
     public event Action<PlayerDrewCardNotification>? PlayerDrewCard;
@@ -84,6 +85,7 @@ public class CrazyEightsClient(IClientChannel channel) : GameClient(channel)
                     DiscardPileShuffled?.Invoke(m);
                     return;
                 default:
+                    OnUnknownNotification(notification);
                     return;
             }
         }
@@ -92,6 +94,8 @@ public class CrazyEightsClient(IClientChannel channel) : GameClient(channel)
             Console.WriteLine(e);
         }
     }
+
+    partial void OnUnknownNotification(DecksterNotification notification);
 }
 
 public static class CrazyEightsClientConveniences
@@ -170,5 +174,13 @@ public static class CrazyEightsClientDecksterClientExtensions
     public static GameApi<CrazyEightsClient> CrazyEights(this DecksterClient client)
     {
         return new GameApi<CrazyEightsClient>(client.BaseUri.Append("crazyeights"), client.Token, c => new CrazyEightsClient(c));
+    }
+}
+
+public sealed class CrazyEightsClientModule : IGameClientModule
+{
+    public void Register(GameClientModuleBuilder builder)
+    {
+        builder.Add<CrazyEightsClient>("crazyeights", "CrazyEights", client => client.CrazyEights());
     }
 }

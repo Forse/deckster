@@ -6,6 +6,7 @@ using System.Diagnostics;
 using Deckster.Core.Communication;
 using Deckster.Core.Protocol;
 using Deckster.Core.Extensions;
+using Deckster.Client.Modules;
 
 namespace Deckster.Client.Games.Bullshit;
 
@@ -14,7 +15,7 @@ namespace Deckster.Client.Games.Bullshit;
 */
 
 [DebuggerDisplay("BullshitClient {PlayerData}")]
-public class BullshitClient(IClientChannel channel) : GameClient(channel)
+public partial class BullshitClient(IClientChannel channel) : GameClient(channel)
 {
     public event Action<GameStartedNotification>? GameStarted;
     public event Action<PlayerDrewCardNotification>? PlayerDrewCard;
@@ -92,6 +93,7 @@ public class BullshitClient(IClientChannel channel) : GameClient(channel)
                     PlayerAccusedFalseBullshit?.Invoke(m);
                     return;
                 default:
+                    OnUnknownNotification(notification);
                     return;
             }
         }
@@ -100,6 +102,8 @@ public class BullshitClient(IClientChannel channel) : GameClient(channel)
             Console.WriteLine(e);
         }
     }
+
+    partial void OnUnknownNotification(DecksterNotification notification);
 }
 
 public static class BullshitClientConveniences
@@ -177,5 +181,13 @@ public static class BullshitClientDecksterClientExtensions
     public static GameApi<BullshitClient> Bullshit(this DecksterClient client)
     {
         return new GameApi<BullshitClient>(client.BaseUri.Append("bullshit"), client.Token, c => new BullshitClient(c));
+    }
+}
+
+public sealed class BullshitClientModule : IGameClientModule
+{
+    public void Register(GameClientModuleBuilder builder)
+    {
+        builder.Add<BullshitClient>("bullshit", "Bullshit", client => client.Bullshit());
     }
 }
