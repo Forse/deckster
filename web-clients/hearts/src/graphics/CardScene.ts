@@ -34,9 +34,9 @@ export class CardScene {
             0.1,
             1000
         );
-        // Position camera lower and closer for better card view
-        this.camera.position.set(0, 8, 10);
-        this.camera.lookAt(0, 0, -2);
+        // Position camera higher and further back for better overview
+        this.camera.position.set(0, 12, 16);
+        this.camera.lookAt(0, 0, 0);
 
         // Initialize renderer
         this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -678,20 +678,20 @@ export class CardScene {
         this.camera.aspect = width / height;
 
         // Adjust camera position based on aspect ratio to keep scene in view
-        // For narrow screens (portrait), move camera back
+        // For narrow screens (portrait), move camera back more
         // For wide screens (landscape), keep camera closer
-        const baseDistance = 10;
+        const baseDistance = 16;
         const aspectRatio = width / height;
 
         if (aspectRatio < 1) {
             // Portrait mode - move camera back more
-            this.camera.position.set(0, 8, baseDistance * (1.5 / aspectRatio));
+            this.camera.position.set(0, 12, baseDistance * (1.5 / aspectRatio));
         } else {
             // Landscape mode - normal distance
-            this.camera.position.set(0, 8, baseDistance);
+            this.camera.position.set(0, 12, baseDistance);
         }
 
-        this.camera.lookAt(0, 0, -2);
+        this.camera.lookAt(0, 0, 0);
         this.camera.updateProjectionMatrix();
 
         // Update renderer size
