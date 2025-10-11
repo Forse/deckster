@@ -432,14 +432,7 @@ export class CardScene {
         const card3D = new Card3D(card, position);
 
         // Cards are already rotated to lay flat in the geometry
-        // Rotate around Z axis based on player position
-        const rotations = [
-            0,               // South (current player) - no rotation
-            Math.PI / 2,     // West - rotate clockwise
-            Math.PI,         // North - flip 180
-            -Math.PI / 2,    // East - rotate counter-clockwise
-        ];
-        card3D.mesh.rotation.z = rotations[playerIndex % 4];
+        // No additional rotation needed - cards lay flat on table
 
         this.currentTrickCards.push(card3D);
         this.scene.add(card3D.mesh);
