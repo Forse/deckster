@@ -1,6 +1,5 @@
 using Deckster.Core.Games.CardsAgainstHumanity;
 using Microsoft.Extensions.Logging;
-using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 
@@ -10,7 +9,6 @@ public class CopilotJudgeService : IAiJudgeService
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger _logger;
-    private readonly string _apiKey;
     private readonly string _model;
 
     public CopilotJudgeService(string githubToken, ILogger logger, string model = "gpt-4o")
@@ -19,7 +17,6 @@ public class CopilotJudgeService : IAiJudgeService
         _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {githubToken}");
         _httpClient.DefaultRequestHeaders.Add("User-Agent", "Deckster-CardsAgainstHumanity/1.0");
         _logger = logger;
-        _apiKey = githubToken;
         _model = model;
     }
 

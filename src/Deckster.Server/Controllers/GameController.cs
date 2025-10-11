@@ -158,7 +158,7 @@ public abstract class GameController<TGameHost, TGame> : Controller, IGameContro
     }
     
     [HttpGet("previousgames/{id:guid}/{version:long}")]
-    public async Task<Historic<TGame>?> PreviousGames(Guid id, long version)
+    public async Task<Historic<TGame>?> PreviousGame(Guid id, long version)
     {
         var game = await _repo.GetGameAsync<TGame>(id, version);
         if (game == null)
