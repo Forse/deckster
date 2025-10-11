@@ -56,28 +56,34 @@ C:\godot\godot.exe --headless --path . --main-pack .
 
 ## Using the Client
 
-1. **Connect to Server**:
+1. **Browse and Join Existing Rooms**:
+   - Click "Refresh" to see a list of available rooms
+   - Each room shows the room name and number of players
+   - Click "Join" next to any room to connect directly
+   - This joins the existing room without trying to create it
+
+2. **Create or Join Room Manually** (Alternative):
    - The default server URL is `ws://localhost:13992`
    - Change it if your server is running on a different address
    - Enter a room name (default is `godot-room`)
-     - You can join existing rooms by entering their name
-     - If the room doesn't exist, it will be created
+   - If the room doesn't exist, it will be created
+   - If it already exists, you'll join it
    - Click "Connect" - this will automatically:
-     - Authenticate you with a random username
-     - Create/join the specified game room
-     - Connect via WebSockets
+	 - Authenticate you with a random username
+	 - Create/join the specified game room
+	 - Connect via WebSockets
 
-2. **Send Messages**:
+3. **Send Messages**:
    - Type your message in the input field
    - Press Enter or click "Send"
    - Your messages will appear in the chat log
 
-3. **Receive Messages**:
+4. **Receive Messages**:
    - Messages from other players appear in the chat log
    - Your own messages are shown in light blue
    - Other players' messages are shown in white
 
-4. **Disconnect**:
+5. **Disconnect**:
    - Click "Disconnect" to close the connection
 
 ## How It Works
@@ -151,27 +157,61 @@ The main script demonstrates:
    client.playerSaid.connect(_on_player_said)
 
    func _on_player_said(data: Dictionary):
-       var sender = data.get("sender", "Unknown")
-       var message = data.get("message", "")
-       add_to_chat("%s: %s" % [sender, message])
+	   var sender = data.get("sender", "Unknown")
+	   var message = data.get("message", "")
+	   add_to_chat("%s: %s" % [sender, message])
    ```
 
 5. **Sending Messages**:
    ```gdscript
    var request = {
-       "message": message
+	   "message": message
    }
    var response = await client.chatAsync(request)
 
    if response.get("hasError", false):
-       print("Error: ", response.get("error"))
+	   print("Error: ", response.get("error"))
    ```
 
 6. **Polling for Messages**:
    ```gdscript
    func _process(_delta):
-       if client:
-           client.poll()
+	   if client:
+		   client.poll()
+   ```
+
+7. **Browsing Available Rooms**:
+   ```gdscript
+   # Fetch rooms from the server
+   http.request(server_url + "/chatroom/games")
+   var response = await http.request_completed
+   var rooms = JSON.parse_string(response_body.get_string_from_utf8())
+
+   # Display each room with a join button
+   for room in rooms:
+	   var room_name = room.get("name", "Unknown")
+	   var player_count = room["players"].size()
+	   add_room_to_list(room_name, player_count)
+   ```
+
+8. **Two Connection Flows**:
+
+   **Join Existing Room** (from room list):
+   ```gdscript
+   func join_existing_room(room_name: String):
+	   await login(server_url)  # Authenticate
+	   game_id = room_name      # Use room name directly
+	   await connect_websockets(server_url)  # Connect (no create)
+	   initialize_client()
+   ```
+
+   **Create/Join Room** (manual entry):
+   ```gdscript
+   func connect_to_server():
+	   await login(server_url)  # Authenticate
+	   await create_game(server_url, room_name)  # Create or join
+	   await connect_websockets(server_url)  # Connect
+	   initialize_client()
    ```
 
 ## Key Features Demonstrated
@@ -186,6 +226,9 @@ The main script demonstrates:
 - ✅ Error handling with detailed step feedback
 - ✅ Connection state management
 - ✅ UI integration with RichTextLabel for chat
+- ✅ Room browsing and discovery (fetching active rooms from server)
+- ✅ Dynamic UI updates with room lists
+- ✅ Two connection flows: join existing vs create/join
 
 ## Testing with Multiple Clients
 

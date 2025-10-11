@@ -12,7 +12,7 @@ dotnet run
 Wait for the message:
 ```
 info: Microsoft.Hosting.Lifetime[14]
-      Now listening on: http://localhost:13992
+	  Now listening on: http://localhost:13992
 ```
 
 Note: The default port is 13992, not 5000!
@@ -34,17 +34,31 @@ C:\godot\godot.exe --path .
 3. Browse to this folder and select `project.godot`
 4. Press F5 to run
 
-## Step 3: Connect and Chat
+## Step 3: Browse Rooms and Connect
 
 1. The client opens with default settings:
    - Server URL: `ws://localhost:13992`
    - Room name: `godot-room`
-2. (Optional) Change the room name to join a different room or create a new one
-3. Click **Connect** - this will:
+
+2. Connect to a room:
+
+   **Option A: Browse and Join Existing Room**
+   - Click **Refresh** to see all active rooms
+   - Click **Join** next to any room to connect directly
+   - This joins the existing room (no creation attempt)
+
+   **Option B: Create or Join Manually**
+   - Enter a room name to join/create
+   - Click **Connect**
+   - Creates the room if it doesn't exist
+
+3. Once connected, the client will:
    - Authenticate with the server
    - Create/join the specified game room
    - Connect via WebSockets
+
 4. You'll see: "Connected! You can now send messages."
+
 5. Type a message and press Enter or click **Send**
 
 ## Step 4: Test with Multiple Clients
@@ -52,7 +66,7 @@ C:\godot\godot.exe --path .
 ### Option A: Run another Godot client
 - Run `run.bat` again in a new window
 - Or run the client again from Godot
-- **Important**: Use the same room name in both clients to chat together!
+- **Important**: Join the same room (use Refresh and Join, or enter the same room name)
 
 ### Option B: Run the .NET sample client
 ```bash
