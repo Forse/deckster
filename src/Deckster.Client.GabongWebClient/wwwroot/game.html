@@ -10,12 +10,18 @@
     <div id="game-container">
         <div id="game-info">
             <span id="game-name-display"></span>
+            <span id="player-name-display"></span>
             <span id="round-info"></span>
+            <button id="start-game-btn" class="primary-btn" style="display: none;">START GAME</button>
             <button id="leave-game-btn" class="secondary-btn">Leave Game</button>
         </div>
         <div id="error-message" class="error-hidden"></div>
         <div id="canvas-container">
             <canvas id="game-canvas"></canvas>
+        </div>
+        <div id="event-log">
+            <h3>Event Log</h3>
+            <div id="event-log-content"></div>
         </div>
         <div id="loading">Loading game...</div>
     </div>
@@ -28,6 +34,6 @@
         }
     }
     </script>
-    <script type="module" src="js/game.js"></script>
+    <script type="module" src="js/game.js?v=31"></script>
 </body>
 </html>

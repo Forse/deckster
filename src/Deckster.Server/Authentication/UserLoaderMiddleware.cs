@@ -55,17 +55,26 @@ public class UserLoaderMiddleware
     private static bool TryGetToken(HttpContext context, [MaybeNullWhen(false)] out string token)
     {
         token = default;
+
+        // Check Authorization header first
         if (context.Request.Headers.TryGetValue("Authorization", out var values) && values.Any())
         {
             var value = values[0];
             if (value == null || !value.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
             {
-                
+
                 return false;
             }
 
             token = value["Bearer ".Length..];
             return true;
+        }
+
+        // For WebSocket connections, check query string (browsers can't send custom headers with WebSocket)
+        if (context.WebSockets.IsWebSocketRequest && context.Request.Query.TryGetValue("access_token", out var queryToken))
+        {
+            token = queryToken.ToString();
+            return !string.IsNullOrEmpty(token);
         }
 
         return false;

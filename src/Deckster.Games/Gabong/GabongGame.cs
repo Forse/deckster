@@ -253,12 +253,17 @@ public partial class GabongGame : GameObject
     private DateTime _lastPlayMadeAt = DateTime.UtcNow;
 
 
+    #pragma warning disable CS0414
     private string prevTurnMsg = "";
+    #pragma warning restore CS0414
+
     public override async Task StartAsync()
     {
         _playIsOngoing = new CancellationTokenSource();
         _lastPlayMadeAt = DateTime.UtcNow;
 
+        // Temporarily disabled for web client testing
+        /*
         if (true)
         {
             _clockTask = Task.Run(async () =>
@@ -298,6 +303,7 @@ public partial class GabongGame : GameObject
 
             });
         }
+        */
 
         await NotifyThatRoundHasStarted();
         await GameStarted.InvokeOrDefault(() => new GameStartedNotification { GameId = Id, });

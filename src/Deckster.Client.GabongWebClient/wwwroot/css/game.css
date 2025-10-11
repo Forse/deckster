@@ -41,6 +41,23 @@ body {
     color: #ffd700;
 }
 
+.primary-btn {
+    padding: 10px 20px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    margin-right: 10px;
+}
+
+.primary-btn:hover {
+    background: #218838;
+    transform: translateY(-2px);
+}
+
 .secondary-btn {
     padding: 10px 20px;
     background: #dc3545;
@@ -100,4 +117,63 @@ body {
 
 .dragging {
     cursor: grabbing !important;
+}
+
+#event-log {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 300px;
+    max-height: 400px;
+    background: rgba(0, 0, 0, 0.85);
+    border-radius: 12px;
+    padding: 15px;
+    z-index: 1000;
+    color: white;
+    pointer-events: auto;
+    display: block;
+}
+
+#event-log h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.1em;
+    color: #ffd700;
+    border-bottom: 2px solid #ffd700;
+    padding-bottom: 5px;
+}
+
+#event-log-content {
+    max-height: 340px;
+    overflow-y: auto;
+    font-size: 0.9em;
+    line-height: 1.5;
+}
+
+#event-log-content div {
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#event-log-content div:last-child {
+    border-bottom: none;
+}
+
+#event-log-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+#event-log-content::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+#event-log-content::-webkit-scrollbar-thumb {
+    background: #ffd700;
+    border-radius: 4px;
+}
+
+#player-name-display {
+    font-size: 1em;
+    color: #4ecdc4;
+    margin-left: 20px;
 }

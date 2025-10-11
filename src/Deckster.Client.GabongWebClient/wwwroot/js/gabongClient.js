@@ -72,7 +72,14 @@ export class GabongWebSocketClient {
             return;
         }
 
-        // Handle responses
+        // Handle PlayerViewOfGame responses (use 'type' field)
+        if (message.type === 'Gabong.PlayerViewOfGame') {
+            console.log('Received PlayerViewOfGame response on action socket');
+            this.onGameState?.(message);
+            return;
+        }
+
+        // Handle responses with $type
         if (message.$type) {
             this.handleResponse(message);
         }
@@ -97,27 +104,57 @@ export class GabongWebSocketClient {
     handleEventMessage(event) {
         const message = JSON.parse(event.data);
         console.log('Event message:', message);
+        console.log('Message keys:', Object.keys(message));
 
-        const type = message.$type;
+        const type = message.type; // Server uses 'type' not '$type'
 
-        if (type === 'RoundStartedNotification') {
-            this.playerId = message.playerViewOfGame?.players?.find(p => p.id === this.playerId)?.id || null;
+        // Handle initial connection success message
+        if (type === 'Handshake.ConnectSuccessMessage') {
+            console.log('Connection handshake complete');
+            return;
+        }
+
+        // Handle game started notification
+        if (type === 'Gabong.GameStartedNotification') {
+            console.log('Game started notification received');
+            return;
+        }
+
+        // Handle round started notification
+        if (type === 'Gabong.RoundStartedNotification') {
+            console.log('Round started, extracting playerViewOfGame');
             this.onRoundStarted?.(message);
             if (message.playerViewOfGame) {
+                console.log('Sending playerViewOfGame to game state handler');
                 this.onGameState?.(message.playerViewOfGame);
             }
-        } else if (type === 'PlayerPutCardNotification') {
+            return;
+        }
+
+        // Handle PlayerViewOfGame event (sent separately after actions)
+        if (type === 'Gabong.PlayerViewOfGame') {
+            console.log('Received PlayerViewOfGame event, updating game state');
+            this.onGameState?.(message);
+            return;
+        }
+
+        // Handle other notifications
+        if (type === 'Gabong.PlayerPutCardNotification') {
             this.onPlayerPutCard?.(message);
-        } else if (type === 'PlayerDrewCardNotification') {
+        } else if (type === 'Gabong.PlayerDrewCardNotification') {
             this.onPlayerDrewCard?.(message);
-        } else if (type === 'PlayerDrewPenaltyCardNotification') {
+        } else if (type === 'Gabong.PlayerDrewPenaltyCardNotification') {
             this.onPlayerDrewPenaltyCard?.(message);
-        } else if (type === 'PlayerLostTheirTurnNotification') {
+        } else if (type === 'Gabong.PlayerLostTheirTurnNotification') {
             this.onPlayerLostTheirTurn?.(message);
-        } else if (type === 'RoundEndedNotification') {
+        } else if (type === 'Gabong.RoundEndedNotification') {
             this.onRoundEnded?.(message);
-        } else if (type === 'GameEndedNotification') {
+        } else if (type === 'Gabong.GameEndedNotification') {
             this.onGameEnded?.(message);
+        } else if (message.cards && message.players) {
+            // Direct PlayerViewOfGame (fallback for messages without type)
+            console.log('Received direct PlayerViewOfGame (no type field)');
+            this.onGameState?.(message);
         }
     }
 
@@ -143,18 +180,29 @@ export class GabongWebSocketClient {
         this.connected = false;
     }
 
+    // Set player ID (called after we discover it from game state)
+    setPlayerId(playerId) {
+        this.playerId = playerId;
+        console.log('Client playerId set to:', playerId);
+    }
+
     // Game actions
     async putCard(card, newSuit = null) {
         if (!this.actionSocket || this.actionSocket.readyState !== WebSocket.OPEN) {
             throw new Error('Not connected');
         }
+        if (!this.playerId) {
+            throw new Error('Player ID not set');
+        }
 
         const request = {
-            $type: 'PutCardRequest',
+            type: 'Gabong.PutCardRequest',
+            playerId: this.playerId,
             card: card,
             newSuit: newSuit
         };
 
+        console.log('Sending putCard request:', request);
         this.actionSocket.send(JSON.stringify(request));
     }
 
@@ -162,11 +210,16 @@ export class GabongWebSocketClient {
         if (!this.actionSocket || this.actionSocket.readyState !== WebSocket.OPEN) {
             throw new Error('Not connected');
         }
+        if (!this.playerId) {
+            throw new Error('Player ID not set');
+        }
 
         const request = {
-            $type: 'DrawCardRequest'
+            type: 'Gabong.DrawCardRequest',
+            playerId: this.playerId
         };
 
+        console.log('Sending drawCard request:', request);
         this.actionSocket.send(JSON.stringify(request));
     }
 
@@ -174,11 +227,16 @@ export class GabongWebSocketClient {
         if (!this.actionSocket || this.actionSocket.readyState !== WebSocket.OPEN) {
             throw new Error('Not connected');
         }
+        if (!this.playerId) {
+            throw new Error('Player ID not set');
+        }
 
         const request = {
-            $type: 'PassRequest'
+            type: 'Gabong.PassRequest',
+            playerId: this.playerId
         };
 
+        console.log('Sending pass request:', request);
         this.actionSocket.send(JSON.stringify(request));
     }
 
@@ -186,11 +244,16 @@ export class GabongWebSocketClient {
         if (!this.actionSocket || this.actionSocket.readyState !== WebSocket.OPEN) {
             throw new Error('Not connected');
         }
+        if (!this.playerId) {
+            throw new Error('Player ID not set');
+        }
 
         const request = {
-            $type: 'PlayGabongRequest'
+            type: 'Gabong.PlayGabongRequest',
+            playerId: this.playerId
         };
 
+        console.log('Sending playGabong request:', request);
         this.actionSocket.send(JSON.stringify(request));
     }
 
@@ -198,11 +261,35 @@ export class GabongWebSocketClient {
         if (!this.actionSocket || this.actionSocket.readyState !== WebSocket.OPEN) {
             throw new Error('Not connected');
         }
+        if (!this.playerId) {
+            throw new Error('Player ID not set');
+        }
 
         const request = {
-            $type: 'PlayBongaRequest'
+            type: 'Gabong.PlayBongaRequest',
+            playerId: this.playerId
         };
 
+        console.log('Sending playBonga request:', request);
+        this.actionSocket.send(JSON.stringify(request));
+    }
+
+    async startGame() {
+        if (!this.actionSocket || this.actionSocket.readyState !== WebSocket.OPEN) {
+            throw new Error('Not connected');
+        }
+
+        // NewRoundRequest doesn't require playerId - it's a game-level command
+        const request = {
+            type: 'Gabong.NewRoundRequest'
+        };
+
+        // Include playerId if available (but don't require it)
+        if (this.playerId) {
+            request.playerId = this.playerId;
+        }
+
+        console.log('Sending startGame request:', request);
         this.actionSocket.send(JSON.stringify(request));
     }
 

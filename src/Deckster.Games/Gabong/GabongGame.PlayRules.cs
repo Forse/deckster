@@ -276,6 +276,6 @@ public partial class GabongGame
         player.CardsPlayed++;
         player.Cards.Remove(card);
         return await HandleMaybeRoundEnded(player)
-               ?? await HandlePlay(card, player, null);
+               ?? await HandlePlay(card, player, request.NewSuit);
     }
 }

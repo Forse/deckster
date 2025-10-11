@@ -12,6 +12,8 @@ public partial class GabongGame
     public event NotifyPlayer<RoundStartedNotification>? RoundStarted;
     public event NotifyAll<RoundEndedNotification>? RoundEnded;
     public event NotifyAll<PlayerLostTheirTurnNotification>? PlayerLostTheirTurn;
+    #pragma warning disable CS0067
     public event RequestSelf<PenalizePlayerForTakingTooLongRequest>? PlayerTookTooLong;
+    #pragma warning restore CS0067
     public event RequestSelf<PenalizePlayerForTooManyCardsRequest>? PlayerHasTooManyCards;
 }
