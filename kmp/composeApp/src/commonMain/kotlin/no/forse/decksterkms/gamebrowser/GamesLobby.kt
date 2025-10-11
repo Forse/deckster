@@ -1,4 +1,4 @@
-package no.forse.decksterandroid.gamebrowser
+package no.forse.decksterkms.gamebrowser
 
 import BaseScreen
 import androidx.compose.foundation.layout.Arrangement

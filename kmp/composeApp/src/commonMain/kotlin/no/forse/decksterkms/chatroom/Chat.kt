@@ -1,4 +1,4 @@
-package no.forse.decksterandroid.chatroom
+package no.forse.decksterkms.chatroom
 
 import BaseScreen
 import androidx.compose.foundation.layout.*

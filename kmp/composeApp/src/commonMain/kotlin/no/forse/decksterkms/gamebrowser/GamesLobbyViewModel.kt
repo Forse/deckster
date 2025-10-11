@@ -1,4 +1,4 @@
-package no.forse.decksterandroid.gamebrowser
+package no.forse.decksterkms.gamebrowser
 
 import androidx.lifecycle.*
 import androidx.lifecycle.viewmodel.CreationExtras

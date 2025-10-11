@@ -1,4 +1,4 @@
-package no.forse.decksterandroid.shared.theme
+package no.forse.decksterkms.theme
 
 import androidx.compose.ui.graphics.Color
 
