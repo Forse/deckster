@@ -314,6 +314,12 @@ export class HeartsGame {
         this.client.onPlayerPlayedCard(async (data) => {
             console.log('Player played card:', data);
 
+            // Skip if this is our own card - playCard will handle the animation
+            if (data.playerId === this.playerId) {
+                console.log('Skipping notification for our own card - animation handled by playCard');
+                return;
+            }
+
             // Get player's position in the scene
             const playerPosition = this.playerPositions.get(data.playerId) ?? 0;
             console.log(`Player ${data.playerId} at position ${playerPosition} played card:`, data.card);
@@ -502,8 +508,8 @@ export class HeartsGame {
                 this.ui.showMessage(`Error: ${response.error}`);
             } else {
                 this.myTurn = false;
-                this.scene.removePlayerCard(card);
-                await this.scene.addTrickCard(card, 0); // Current player position
+                // Use animated card play instead of instant removal
+                await this.scene.playCardWithAnimation(card, 0); // Current player position
                 this.ui.setStatus('Waiting for other players...');
                 await this.updateGameState(response);
             }
