@@ -78,7 +78,7 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
     
     
     // Create canvas for table visualization
-    this.#canvas = html`<canvas width="800" height="600" style="
+    this.#canvas = html`<canvas width="800" height="800" style="
       border: 3px solid #8B4513;
       border-radius: 15px;
       background: #2d5a3d;
@@ -163,8 +163,8 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
     // Draw table (oval)
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
-    const tableWidth = 300;
-    const tableHeight = 200;
+    const tableWidth = 400;  // Increased from 300
+    const tableHeight = 250; // Increased from 200
     
     // Table shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
@@ -184,17 +184,29 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
     ctx.stroke();
     
     // Draw black card in center
-    this.#drawBlackCard(centerX, centerY - 20);
+    this.#drawBlackCard(centerX, centerY - 30); // Moved down slightly for bigger table
     
     // Draw players around the table
     const players = model.game.players;
     const angleStep = (2 * Math.PI) / players.length;
-    const playerRadius = 220;
+    const playerRadius = 280; // Increased from 220 to move players further out
     
     players.forEach((player, index) => {
       const angle = index * angleStep - Math.PI / 2; // Start from top
-      const x = centerX + Math.cos(angle) * playerRadius;
+      
+      // Adjust x position for side players to spread them out more
+      let x = centerX + Math.cos(angle) * playerRadius;
       const y = centerY + Math.sin(angle) * playerRadius;
+      
+      // If player is on the sides (left or right), move them further out horizontally
+      const normalizedAngle = ((angle + Math.PI / 2) % (2 * Math.PI));
+      if (normalizedAngle > Math.PI / 4 && normalizedAngle < 3 * Math.PI / 4) {
+        // Right side - move further right
+        x += 40;
+      } else if (normalizedAngle > 5 * Math.PI / 4 && normalizedAngle < 7 * Math.PI / 4) {
+        // Left side - move further left
+        x -= 40;
+      }
       
       this.#drawPlayer(player, x, y, index === model.game.currentCzarIndex);
     });
@@ -207,12 +219,12 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
   
   #drawBlackCard(x, y) {
     const ctx = this.#ctx;
-    const cardWidth = 80;
-    const cardHeight = 50;
+    const cardWidth = 120;  // Increased from 80
+    const cardHeight = 80;  // Increased from 50
     
     // Card shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-    ctx.fillRect(x - cardWidth/2 + 2, y - cardHeight/2 + 2, cardWidth, cardHeight);
+    ctx.fillRect(x - cardWidth/2 + 3, y - cardHeight/2 + 3, cardWidth, cardHeight);
     
     // Card background
     ctx.fillStyle = '#1a1a1a';
@@ -220,21 +232,21 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
     
     // Card border
     ctx.strokeStyle = '#333';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3; // Increased border width
     ctx.strokeRect(x - cardWidth/2, y - cardHeight/2, cardWidth, cardHeight);
     
     // Card text
     ctx.fillStyle = 'white';
-    ctx.font = 'bold 10px Arial';
+    ctx.font = 'bold 12px Arial'; // Increased font size from 10px
     ctx.textAlign = 'center';
     
     const text = this.#model.game.blackCard.text;
-    const maxWidth = cardWidth - 10;
+    const maxWidth = cardWidth - 15; // Increased padding
     const words = text.split(' ');
     let line = '';
-    let lineY = y - 10;
+    let lineY = y - 20; // Adjusted starting position for bigger card
     
-    for (let n = 0; n < words.length && lineY < y + cardHeight/2 - 5; n++) {
+    for (let n = 0; n < words.length && lineY < y + cardHeight/2 - 8; n++) {
       const testLine = line + words[n] + ' ';
       const metrics = ctx.measureText(testLine);
       const testWidth = metrics.width;
@@ -242,12 +254,12 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
       if (testWidth > maxWidth && n > 0) {
         ctx.fillText(line, x, lineY);
         line = words[n] + ' ';
-        lineY += 12;
+        lineY += 15; // Increased line spacing
       } else {
         line = testLine;
       }
     }
-    if (line && lineY < y + cardHeight/2 - 5) {
+    if (line && lineY < y + cardHeight/2 - 8) {
       ctx.fillText(line, x, lineY);
     }
   }
@@ -410,6 +422,7 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
     
     // Use a more natural voice if available
     const voices = speechSynthesis.getVoices();
+    
     const preferredVoice = voices.find(voice => 
       voice.lang.startsWith('en') && 
       (voice.name.includes('Natural') || voice.name.includes('Enhanced'))

@@ -80,7 +80,7 @@ public class CardsAgainstHumanityGameTest
             InitialSeed = 0
         });
 
-        game.CzarPlayerIndex = 0;
+        game.CurrentCzarIndex = 0;
         return game;
     }
 }

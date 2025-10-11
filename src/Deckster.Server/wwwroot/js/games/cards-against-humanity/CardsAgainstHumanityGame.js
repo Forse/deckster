@@ -17,6 +17,10 @@ export class CardsAgainstHumanityGame {
 
   /** @type {CardsAgainstHumanityPlayer} */
   #currentCzar = undefined;
+
+  /** @type {number} */
+  #currentCzarIndex = undefined;
+  
   /**
    * @param {CardsAgainstHumanityGame} o
    * @returns {CardsAgainstHumanityGame}
@@ -28,6 +32,7 @@ export class CardsAgainstHumanityGame {
     ret.whiteDiscardPile = o.whiteDiscardPile.map(WhiteCard.parse);
     ret.players = o.players.map(CardsAgainstHumanityPlayer.parse);
     ret.currentCzar = CardsAgainstHumanityPlayer.parse(o.currentCzar);
+    ret.currentCzarIndex = o.currentCzarIndex;
     ret.blackCard = BlackCard.parse(o.blackCard);
     return ret;
   }
@@ -62,6 +67,14 @@ export class CardsAgainstHumanityGame {
 
   set players(value) {
     this.#players = value;
+  }
+  
+  get currentCzarIndex() {
+    return this.#currentCzarIndex;
+  }
+  
+  set currentCzarIndex(value) {
+    this.#currentCzarIndex = value;
   }
   
   get currentCzar() {

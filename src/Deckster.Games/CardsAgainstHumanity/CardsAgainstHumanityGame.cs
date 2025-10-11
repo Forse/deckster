@@ -15,7 +15,7 @@ public class CardsAgainstHumanityGame : GameObject
     public event NotifyAll<GameEndedNotification>? GameEnded; 
     public event NotifyPlayer<YouGotWhiteCardsNotification>? YouGotWhiteCards; 
     
-    public int CzarPlayerIndex { get; set; } 
+    public int CurrentCzarIndex { get; set; } 
     public List<BlackCard> BlackPile { get; init; } = [];
     
     private readonly Lock _whitePileLock = new();
@@ -25,7 +25,7 @@ public class CardsAgainstHumanityGame : GameObject
     public BlackCard BlackCard => BlackPile.Peek();
     
     public List<CardsAgainstHumanityPlayer> Players { get; init; } = [];
-    public CardsAgainstHumanityPlayer CurrentCzar => State == GameState.Finished ? CardsAgainstHumanityPlayer.Null : Players[CzarPlayerIndex];
+    public CardsAgainstHumanityPlayer CurrentCzar => State == GameState.Finished ? CardsAgainstHumanityPlayer.Null : Players[CurrentCzarIndex];
     
     public IEnumerable<CardsAgainstHumanityPlayer> CurrentOpponents() => Players.Where(p => p != CurrentCzar);
     
@@ -59,7 +59,7 @@ public class CardsAgainstHumanityGame : GameObject
                 player.WhiteCards.Add(WhitePile.Pop());
             }
         }
-        CzarPlayerIndex = new Random(Seed).Next(0, Players.Count);
+        CurrentCzarIndex = new Random(Seed).Next(0, Players.Count);
     }
 
     public async Task<EmptyResponse> PickFunniestCards(PickFunniestCardsRequest request)
@@ -121,7 +121,7 @@ public class CardsAgainstHumanityGame : GameObject
         response = EmptyResponse.Ok;
         await RespondAsync(request.PlayerId, response);
         
-        CzarPlayerIndex = CzarPlayerIndex >= Players.Count - 1 ? 0 : CzarPlayerIndex + 1;
+        CurrentCzarIndex = CurrentCzarIndex >= Players.Count - 1 ? 0 : CurrentCzarIndex + 1;
         await NotifyNewRoundAsync();
         
         return response;
