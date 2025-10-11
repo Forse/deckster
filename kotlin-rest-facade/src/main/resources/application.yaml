@@ -4,3 +4,11 @@ ktor:
             - no.forse.deckster.ApplicationKt.module
     deployment:
         port: 8090
+        sslPort: 8443
+    security:
+      ssl:
+        keyStore: "server.jks"                # path to your keystore file
+        keyAlias: "ktorserver"                # alias used when creating the key
+        keyStorePassword: "abcabc"          # keystore password
+        privateKeyPassword: "abcabc"        # private key password
+

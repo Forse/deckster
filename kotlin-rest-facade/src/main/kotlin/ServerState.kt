@@ -1,13 +1,9 @@
 package no.forse.deckster
 
-import io.ktor.server.application.serverConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import no.forse.deckster.robloxcloud.RobloxCloud
 import no.forse.decksterlib.DecksterServer
-import no.forse.decksterlib.authentication.LoginModel
-import no.forse.decksterlib.chatroom.ChatRoomClient
-import kotlin.concurrent.thread
 
 object ServerState {
 
@@ -19,6 +15,6 @@ object ServerState {
     lateinit var chatRooms: ChatRooms
 
     fun initialize() {
-        chatRooms = ChatRooms(server)
+        chatRooms = ChatRooms(server, RobloxCloud())
     }
 }
