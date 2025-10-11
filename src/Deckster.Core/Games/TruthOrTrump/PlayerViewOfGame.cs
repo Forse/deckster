@@ -10,9 +10,16 @@ namespace Deckster.Core.Games.TruthOrTrump
 {
     public class PlayerViewOfGame : DecksterResponse
     {
+        public List<Card> Hand { get; init; } = [];
         public Card? CurrentCard { get; set; }
         public int Score { get; init; }
         public List<OtherTruthOrTrumpPlayer> OtherPlayers { get; init; } = [];
         public bool HasAnyChallengedClaim { get; set; }
+        public bool WaitingForChallenges { get; set; }
+        public int LastClaimedRank { get; set; }
+        public int DiscardPileCount { get; set; }
+        public int StockPileCount { get; set; }
+        public bool IsYourTurnToChallenge { get; set; }
+        public Guid LastPlayerId { get; set; }
     }
 }

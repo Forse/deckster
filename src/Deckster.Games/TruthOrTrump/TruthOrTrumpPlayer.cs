@@ -1,9 +1,4 @@
 ﻿using Deckster.Core.Games.Common;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Deckster.Games.TruthOrTrump
 {
@@ -11,18 +6,22 @@ namespace Deckster.Games.TruthOrTrump
     {
         public Guid Id { get; init; }
         public string Name { get; init; } = "";
-        public Card? Card { get; set; } = null;
+        public Card? ChosenCard { get; set; } = null;
+        public List<Card> Hand { get; init; } = new();
+        public Card? LastPlayedCard { get; set; }
+        public int LastClaimedRank { get; set; }
+        
         public static readonly TruthOrTrumpPlayer Null = new()
         {
             Id = Guid.Empty,
             Name = "Ing. Kognito"
         };
 
-        public bool HasCard(Card card) => Card?.Rank == card.Rank && Card?.Suit == card.Suit;
-        public bool IsStillPlaying() => Card != null;
+        public bool HasCard(Card card) => Hand.Contains(card);
+        public bool IsStillPlaying() => !HasLost && !HasWon;
         public int Score { get; set; }
         public bool HasChallengedClaim { get; set; }
-        public bool HasLost => Score <= -10;
-        public bool HasWon => Score >= 10;
+        public bool HasLost => Score <= TruthOrTrumpGame.LosingScore;
+        public bool HasWon => Score >= TruthOrTrumpGame.WinningScore;
     }
 }

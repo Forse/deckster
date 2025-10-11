@@ -6,10 +6,21 @@
  * PlayerDrewCard: PlayerDrewCardNotification
  * ItsYourTurn: ItsYourTurnNotification
  * ItsPlayersTurn: ItsPlayersTurnNotification
+ * ItsYourTurnToChallenge: ItsYourTurnToChallengeNotification
+ * ItsPlayersTurnToChallenge: ItsPlayersTurnToChallengeNotification
+ * PlayerChallenged: PlayerChallengedNotification
+ * PlayerPassed: PlayerPassedNotification
+ * PlayerPlayedCard: PlayerPlayedCardNotification
+ * PlayerEliminated: PlayerEliminatedNotification
+ * DrawPhaseCompleted: DrawPhaseCompletedNotification
+ * GameEnded: GameEndedNotification
  *
 */
 package no.forse.decksterlib.truthortrump
 
 interface TruthOrTrumpClient {
+    suspend fun challenge(request: ChallengeRequest): ChallengeResponse
+    suspend fun playCard(request: PlayCardRequest): EmptyResponse
+    suspend fun pass(request: PassRequest): EmptyResponse
     suspend fun drawCard(request: DrawCardRequest): CardResponse
 }

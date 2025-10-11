@@ -3,11 +3,19 @@ using Deckster.Core.Protocol;
 
 namespace Deckster.Core.Games.TruthOrTrump
 {
-    public class PutCardRequest : DecksterRequest
+    public class ClaimRequest : DecksterRequest
     {
         public Card Card { get; set; }
     }
+    
+    public class PlayCardRequest : DecksterRequest
+    {
+        public Card ActualCard { get; set; }
+        public int ClaimedRank { get; set; }
+    }
+    
     public class DrawCardRequest : DecksterRequest;
+    public class PassRequest : DecksterRequest;
     public class ChallengeRequest : DecksterRequest
     {
         public Card Card { get; set; }

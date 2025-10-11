@@ -47,17 +47,28 @@ components:
           Uno.RoundStartedNotification: '#/components/schemas/Uno.RoundStartedNotification'
           Uno.RoundEndedNotification: '#/components/schemas/Uno.RoundEndedNotification'
           TruthOrTrump.PlayerViewOfGame: '#/components/schemas/TruthOrTrump.PlayerViewOfGame'
-          TruthOrTrump.PutCardRequest: '#/components/schemas/TruthOrTrump.PutCardRequest'
+          TruthOrTrump.ClaimRequest: '#/components/schemas/TruthOrTrump.ClaimRequest'
+          TruthOrTrump.PlayCardRequest: '#/components/schemas/TruthOrTrump.PlayCardRequest'
           TruthOrTrump.DrawCardRequest: '#/components/schemas/TruthOrTrump.DrawCardRequest'
           TruthOrTrump.PassRequest: '#/components/schemas/TruthOrTrump.PassRequest'
+          TruthOrTrump.ChallengeRequest: '#/components/schemas/TruthOrTrump.ChallengeRequest'
+          TruthOrTrump.ChallengeResponse: '#/components/schemas/TruthOrTrump.ChallengeResponse'
           TruthOrTrump.CardResponse: '#/components/schemas/TruthOrTrump.CardResponse'
           TruthOrTrump.PlayerPutCardNotification: '#/components/schemas/TruthOrTrump.PlayerPutCardNotification'
+          TruthOrTrump.PlayerPlayedCardNotification: '#/components/schemas/TruthOrTrump.PlayerPlayedCardNotification'
           TruthOrTrump.PlayerDrewCardNotification: '#/components/schemas/TruthOrTrump.PlayerDrewCardNotification'
+          TruthOrTrump.PlayerPassedNotification: '#/components/schemas/TruthOrTrump.PlayerPassedNotification'
+          TruthOrTrump.PlayerClaimedCardNotification: '#/components/schemas/TruthOrTrump.PlayerClaimedCardNotification'
+          TruthOrTrump.PlayerChallengedNotification: '#/components/schemas/TruthOrTrump.PlayerChallengedNotification'
+          TruthOrTrump.DrawPhaseCompletedNotification: '#/components/schemas/TruthOrTrump.DrawPhaseCompletedNotification'
           TruthOrTrump.ItsYourTurnNotification: '#/components/schemas/TruthOrTrump.ItsYourTurnNotification'
           TruthOrTrump.ItsPlayersTurnNotification: '#/components/schemas/TruthOrTrump.ItsPlayersTurnNotification'
+          TruthOrTrump.ItsYourTurnToChallengeNotification: '#/components/schemas/TruthOrTrump.ItsYourTurnToChallengeNotification'
+          TruthOrTrump.ItsPlayersTurnToChallengeNotification: '#/components/schemas/TruthOrTrump.ItsPlayersTurnToChallengeNotification'
           TruthOrTrump.GameStartedNotification: '#/components/schemas/TruthOrTrump.GameStartedNotification'
           TruthOrTrump.GameEndedNotification: '#/components/schemas/TruthOrTrump.GameEndedNotification'
           TruthOrTrump.PlayerIsDoneNotification: '#/components/schemas/TruthOrTrump.PlayerIsDoneNotification'
+          TruthOrTrump.PlayerEliminatedNotification: '#/components/schemas/TruthOrTrump.PlayerEliminatedNotification'
           TexasHoldEm.PlayerViewOfGame: '#/components/schemas/TexasHoldEm.PlayerViewOfGame'
           TexasHoldEm.PlayerBettedNotification: '#/components/schemas/TexasHoldEm.PlayerBettedNotification'
           TexasHoldEm.PlayerAllInNotification: '#/components/schemas/TexasHoldEm.PlayerAllInNotification'
@@ -187,9 +198,11 @@ components:
           Uno.PutWildRequest: '#/components/schemas/Uno.PutWildRequest'
           Uno.DrawCardRequest: '#/components/schemas/Uno.DrawCardRequest'
           Uno.PassRequest: '#/components/schemas/Uno.PassRequest'
-          TruthOrTrump.PutCardRequest: '#/components/schemas/TruthOrTrump.PutCardRequest'
+          TruthOrTrump.ClaimRequest: '#/components/schemas/TruthOrTrump.ClaimRequest'
+          TruthOrTrump.PlayCardRequest: '#/components/schemas/TruthOrTrump.PlayCardRequest'
           TruthOrTrump.DrawCardRequest: '#/components/schemas/TruthOrTrump.DrawCardRequest'
           TruthOrTrump.PassRequest: '#/components/schemas/TruthOrTrump.PassRequest'
+          TruthOrTrump.ChallengeRequest: '#/components/schemas/TruthOrTrump.ChallengeRequest'
           TexasHoldEm.BetRequest: '#/components/schemas/TexasHoldEm.BetRequest'
           TexasHoldEm.FoldRequest: '#/components/schemas/TexasHoldEm.FoldRequest'
           TexasHoldEm.CheckRequest: '#/components/schemas/TexasHoldEm.CheckRequest'
@@ -246,12 +259,20 @@ components:
           Uno.RoundStartedNotification: '#/components/schemas/Uno.RoundStartedNotification'
           Uno.RoundEndedNotification: '#/components/schemas/Uno.RoundEndedNotification'
           TruthOrTrump.PlayerPutCardNotification: '#/components/schemas/TruthOrTrump.PlayerPutCardNotification'
+          TruthOrTrump.PlayerPlayedCardNotification: '#/components/schemas/TruthOrTrump.PlayerPlayedCardNotification'
           TruthOrTrump.PlayerDrewCardNotification: '#/components/schemas/TruthOrTrump.PlayerDrewCardNotification'
+          TruthOrTrump.PlayerPassedNotification: '#/components/schemas/TruthOrTrump.PlayerPassedNotification'
+          TruthOrTrump.PlayerClaimedCardNotification: '#/components/schemas/TruthOrTrump.PlayerClaimedCardNotification'
+          TruthOrTrump.PlayerChallengedNotification: '#/components/schemas/TruthOrTrump.PlayerChallengedNotification'
+          TruthOrTrump.DrawPhaseCompletedNotification: '#/components/schemas/TruthOrTrump.DrawPhaseCompletedNotification'
           TruthOrTrump.ItsYourTurnNotification: '#/components/schemas/TruthOrTrump.ItsYourTurnNotification'
           TruthOrTrump.ItsPlayersTurnNotification: '#/components/schemas/TruthOrTrump.ItsPlayersTurnNotification'
+          TruthOrTrump.ItsYourTurnToChallengeNotification: '#/components/schemas/TruthOrTrump.ItsYourTurnToChallengeNotification'
+          TruthOrTrump.ItsPlayersTurnToChallengeNotification: '#/components/schemas/TruthOrTrump.ItsPlayersTurnToChallengeNotification'
           TruthOrTrump.GameStartedNotification: '#/components/schemas/TruthOrTrump.GameStartedNotification'
           TruthOrTrump.GameEndedNotification: '#/components/schemas/TruthOrTrump.GameEndedNotification'
           TruthOrTrump.PlayerIsDoneNotification: '#/components/schemas/TruthOrTrump.PlayerIsDoneNotification'
+          TruthOrTrump.PlayerEliminatedNotification: '#/components/schemas/TruthOrTrump.PlayerEliminatedNotification'
           TexasHoldEm.PlayerBettedNotification: '#/components/schemas/TexasHoldEm.PlayerBettedNotification'
           TexasHoldEm.PlayerAllInNotification: '#/components/schemas/TexasHoldEm.PlayerAllInNotification'
           TexasHoldEm.PlayerCheckedNotification: '#/components/schemas/TexasHoldEm.PlayerCheckedNotification'
@@ -332,6 +353,7 @@ components:
           Uno.UnoCardResponse: '#/components/schemas/Uno.UnoCardResponse'
           Uno.PlayerViewOfGame: '#/components/schemas/Uno.PlayerViewOfGame'
           TruthOrTrump.PlayerViewOfGame: '#/components/schemas/TruthOrTrump.PlayerViewOfGame'
+          TruthOrTrump.ChallengeResponse: '#/components/schemas/TruthOrTrump.ChallengeResponse'
           TruthOrTrump.CardResponse: '#/components/schemas/TruthOrTrump.CardResponse'
           TexasHoldEm.PlayerViewOfGame: '#/components/schemas/TexasHoldEm.PlayerViewOfGame'
           Idiot.SwapCardsResponse: '#/components/schemas/Idiot.SwapCardsResponse'
@@ -918,6 +940,10 @@ components:
         - $ref: '#/components/schemas/Protocol.DecksterResponse'
         - type: object
           properties:
+            hand:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
             currentCard:
               type: object
               properties:
@@ -936,6 +962,22 @@ components:
                 $ref: '#/components/schemas/TruthOrTrump.OtherTruthOrTrumpPlayer'
             hasAnyChallengedClaim:
               type: boolean
+            waitingForChallenges:
+              type: boolean
+            lastClaimedRank:
+              type: integer
+              format: int32
+            discardPileCount:
+              type: integer
+              format: int32
+            stockPileCount:
+              type: integer
+              format: int32
+            isYourTurnToChallenge:
+              type: boolean
+            lastPlayerId:
+              type: string
+              format: uuid
     TruthOrTrump.OtherTruthOrTrumpPlayer:
       type: object
       properties:
@@ -949,7 +991,9 @@ components:
         score:
           type: integer
           format: int32
-    TruthOrTrump.PutCardRequest:
+        isEliminated:
+          type: boolean
+    TruthOrTrump.ClaimRequest:
       type: object
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterRequest'
@@ -964,6 +1008,24 @@ components:
                 suit:
                   type: string
               nullable: true
+    TruthOrTrump.PlayCardRequest:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - type: object
+          properties:
+            actualCard:
+              type: object
+              properties:
+                rank:
+                  type: integer
+                  format: int32
+                suit:
+                  type: string
+              nullable: true
+            claimedRank:
+              type: integer
+              format: int32
     TruthOrTrump.DrawCardRequest:
       type: object
       allOf:
@@ -974,6 +1036,29 @@ components:
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterRequest'
         - type: object
+    TruthOrTrump.ChallengeRequest:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - type: object
+          properties:
+            card:
+              type: object
+              properties:
+                rank:
+                  type: integer
+                  format: int32
+                suit:
+                  type: string
+              nullable: true
+    TruthOrTrump.ChallengeResponse:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterResponse'
+        - type: object
+          properties:
+            successful:
+              type: boolean
     TruthOrTrump.CardResponse:
       type: object
       allOf:
@@ -1007,6 +1092,18 @@ components:
                 suit:
                   type: string
               nullable: true
+    TruthOrTrump.PlayerPlayedCardNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+            claimedRank:
+              type: integer
+              format: int32
     TruthOrTrump.PlayerDrewCardNotification:
       type: object
       allOf:
@@ -1016,6 +1113,64 @@ components:
             playerId:
               type: string
               format: uuid
+    TruthOrTrump.PlayerPassedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+    TruthOrTrump.PlayerClaimedCardNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+            claimedCard:
+              type: object
+              properties:
+                rank:
+                  type: integer
+                  format: int32
+                suit:
+                  type: string
+              nullable: true
+    TruthOrTrump.PlayerChallengedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            challengerId:
+              type: string
+              format: uuid
+            challengeeId:
+              type: string
+              format: uuid
+            wasSuccessful:
+              type: boolean
+            actualCard:
+              type: object
+              properties:
+                rank:
+                  type: integer
+                  format: int32
+                suit:
+                  type: string
+              nullable: true
+            claimedRank:
+              type: integer
+              format: int32
+    TruthOrTrump.DrawPhaseCompletedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
     TruthOrTrump.ItsYourTurnNotification:
       type: object
       allOf:
@@ -1028,6 +1183,10 @@ components:
                 - $ref: '#/components/schemas/Protocol.DecksterResponse'
                 - type: object
                   properties:
+                    hand:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Common.Card'
                     currentCard:
                       type: object
                       properties:
@@ -1046,6 +1205,22 @@ components:
                         $ref: '#/components/schemas/TruthOrTrump.OtherTruthOrTrumpPlayer'
                     hasAnyChallengedClaim:
                       type: boolean
+                    waitingForChallenges:
+                      type: boolean
+                    lastClaimedRank:
+                      type: integer
+                      format: int32
+                    discardPileCount:
+                      type: integer
+                      format: int32
+                    stockPileCount:
+                      type: integer
+                      format: int32
+                    isYourTurnToChallenge:
+                      type: boolean
+                    lastPlayerId:
+                      type: string
+                      format: uuid
     TruthOrTrump.ItsPlayersTurnNotification:
       type: object
       allOf:
@@ -1055,6 +1230,77 @@ components:
             playerId:
               type: string
               format: uuid
+    TruthOrTrump.ItsYourTurnToChallengeNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerViewOfGame:
+              type: object
+              allOf:
+                - $ref: '#/components/schemas/Protocol.DecksterResponse'
+                - type: object
+                  properties:
+                    hand:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Common.Card'
+                    currentCard:
+                      type: object
+                      properties:
+                        rank:
+                          type: integer
+                          format: int32
+                        suit:
+                          type: string
+                      nullable: true
+                    score:
+                      type: integer
+                      format: int32
+                    otherPlayers:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/TruthOrTrump.OtherTruthOrTrumpPlayer'
+                    hasAnyChallengedClaim:
+                      type: boolean
+                    waitingForChallenges:
+                      type: boolean
+                    lastClaimedRank:
+                      type: integer
+                      format: int32
+                    discardPileCount:
+                      type: integer
+                      format: int32
+                    stockPileCount:
+                      type: integer
+                      format: int32
+                    isYourTurnToChallenge:
+                      type: boolean
+                    lastPlayerId:
+                      type: string
+                      format: uuid
+            lastPlayerId:
+              type: string
+              format: uuid
+            claimedRank:
+              type: integer
+              format: int32
+    TruthOrTrump.ItsPlayersTurnToChallengeNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+            lastPlayerId:
+              type: string
+              format: uuid
+            claimedRank:
+              type: integer
+              format: int32
     TruthOrTrump.GameStartedNotification:
       type: object
       allOf:
@@ -1070,6 +1316,10 @@ components:
                 - $ref: '#/components/schemas/Protocol.DecksterResponse'
                 - type: object
                   properties:
+                    hand:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Common.Card'
                     currentCard:
                       type: object
                       properties:
@@ -1088,6 +1338,22 @@ components:
                         $ref: '#/components/schemas/TruthOrTrump.OtherTruthOrTrumpPlayer'
                     hasAnyChallengedClaim:
                       type: boolean
+                    waitingForChallenges:
+                      type: boolean
+                    lastClaimedRank:
+                      type: integer
+                      format: int32
+                    discardPileCount:
+                      type: integer
+                      format: int32
+                    stockPileCount:
+                      type: integer
+                      format: int32
+                    isYourTurnToChallenge:
+                      type: boolean
+                    lastPlayerId:
+                      type: string
+                      format: uuid
     TruthOrTrump.GameEndedNotification:
       type: object
       allOf:
@@ -1112,6 +1378,20 @@ components:
             playerId:
               type: string
               format: uuid
+    TruthOrTrump.PlayerEliminatedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+            playerName:
+              type: string
+            finalScore:
+              type: integer
+              format: int32
     TexasHoldEm.PlayerViewOfGame:
       type: object
       allOf:

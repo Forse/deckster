@@ -12,5 +12,6 @@ namespace Deckster.Core.Games.TruthOrTrump
         public string PlayerName { get; set; } = string.Empty;
         public bool HasChallengedClaim { get; set; }
         public int Score { get; set; }
+        public bool IsEliminated { get; set; }
     }
 }

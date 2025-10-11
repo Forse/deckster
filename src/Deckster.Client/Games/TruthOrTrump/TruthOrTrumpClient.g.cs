@@ -1,10 +1,11 @@
 #nullable enable
 
 using Deckster.Core.Games.TruthOrTrump;
+using Deckster.Core.Games.Common;
+using System;
 using System.Diagnostics;
 using Deckster.Core.Communication;
 using Deckster.Core.Protocol;
-using Deckster.Core.Games.Common;
 using Deckster.Core.Extensions;
 
 namespace Deckster.Client.Games.TruthOrTrump;
@@ -20,6 +21,29 @@ public class TruthOrTrumpClient(IClientChannel channel) : GameClient(channel)
     public event Action<PlayerDrewCardNotification>? PlayerDrewCard;
     public event Action<ItsYourTurnNotification>? ItsYourTurn;
     public event Action<ItsPlayersTurnNotification>? ItsPlayersTurn;
+    public event Action<ItsYourTurnToChallengeNotification>? ItsYourTurnToChallenge;
+    public event Action<ItsPlayersTurnToChallengeNotification>? ItsPlayersTurnToChallenge;
+    public event Action<PlayerChallengedNotification>? PlayerChallenged;
+    public event Action<PlayerPassedNotification>? PlayerPassed;
+    public event Action<PlayerPlayedCardNotification>? PlayerPlayedCard;
+    public event Action<PlayerEliminatedNotification>? PlayerEliminated;
+    public event Action<DrawPhaseCompletedNotification>? DrawPhaseCompleted;
+    public event Action<GameEndedNotification>? GameEnded;
+
+    public Task<ChallengeResponse> ChallengeAsync(ChallengeRequest request, CancellationToken cancellationToken = default)
+    {
+        return SendAsync<ChallengeResponse>(request, false, cancellationToken);
+    }
+
+    public Task<EmptyResponse> PlayCardAsync(PlayCardRequest request, CancellationToken cancellationToken = default)
+    {
+        return SendAsync<EmptyResponse>(request, false, cancellationToken);
+    }
+
+    public Task<EmptyResponse> PassAsync(PassRequest request, CancellationToken cancellationToken = default)
+    {
+        return SendAsync<EmptyResponse>(request, false, cancellationToken);
+    }
 
     public Task<CardResponse> DrawCardAsync(DrawCardRequest request, CancellationToken cancellationToken = default)
     {
@@ -44,6 +68,30 @@ public class TruthOrTrumpClient(IClientChannel channel) : GameClient(channel)
                 case ItsPlayersTurnNotification m:
                     ItsPlayersTurn?.Invoke(m);
                     return;
+                case ItsYourTurnToChallengeNotification m:
+                    ItsYourTurnToChallenge?.Invoke(m);
+                    return;
+                case ItsPlayersTurnToChallengeNotification m:
+                    ItsPlayersTurnToChallenge?.Invoke(m);
+                    return;
+                case PlayerChallengedNotification m:
+                    PlayerChallenged?.Invoke(m);
+                    return;
+                case PlayerPassedNotification m:
+                    PlayerPassed?.Invoke(m);
+                    return;
+                case PlayerPlayedCardNotification m:
+                    PlayerPlayedCard?.Invoke(m);
+                    return;
+                case PlayerEliminatedNotification m:
+                    PlayerEliminated?.Invoke(m);
+                    return;
+                case DrawPhaseCompletedNotification m:
+                    DrawPhaseCompleted?.Invoke(m);
+                    return;
+                case GameEndedNotification m:
+                    GameEnded?.Invoke(m);
+                    return;
                 default:
                     return;
             }
@@ -57,6 +105,55 @@ public class TruthOrTrumpClient(IClientChannel channel) : GameClient(channel)
 
 public static class TruthOrTrumpClientConveniences
 {
+    /// <summary>
+    /// does not throw exception on error
+    /// </summary>
+    public static Task<ChallengeResponse> ChallengeAsync(this TruthOrTrumpClient self, Card card, CancellationToken cancellationToken = default)
+    {
+        var request = new ChallengeRequest{ Card = card };
+        return self.SendAsync<ChallengeResponse>(request, false, cancellationToken);
+    }
+    /// <summary>
+    /// throws exception on error
+    /// </summary>
+    public static async Task<Boolean> ChallengeOrThrowAsync(this TruthOrTrumpClient self, Card card, CancellationToken cancellationToken = default)
+    {
+        var request = new ChallengeRequest{ Card = card };
+        var response = await self.SendAsync<ChallengeResponse>(request, true, cancellationToken);
+        return response.Successful;
+    }
+    /// <summary>
+    /// does not throw exception on error
+    /// </summary>
+    public static Task<EmptyResponse> PlayCardAsync(this TruthOrTrumpClient self, Card actualCard, int claimedRank, CancellationToken cancellationToken = default)
+    {
+        var request = new PlayCardRequest{ ActualCard = actualCard, ClaimedRank = claimedRank };
+        return self.SendAsync<EmptyResponse>(request, false, cancellationToken);
+    }
+    /// <summary>
+    /// throws exception on error
+    /// </summary>
+    public static async Task PlayCardOrThrowAsync(this TruthOrTrumpClient self, Card actualCard, int claimedRank, CancellationToken cancellationToken = default)
+    {
+        var request = new PlayCardRequest{ ActualCard = actualCard, ClaimedRank = claimedRank };
+        var response = await self.SendAsync<EmptyResponse>(request, true, cancellationToken);
+    }
+    /// <summary>
+    /// does not throw exception on error
+    /// </summary>
+    public static Task<EmptyResponse> PassAsync(this TruthOrTrumpClient self, CancellationToken cancellationToken = default)
+    {
+        var request = new PassRequest{  };
+        return self.SendAsync<EmptyResponse>(request, false, cancellationToken);
+    }
+    /// <summary>
+    /// throws exception on error
+    /// </summary>
+    public static async Task PassOrThrowAsync(this TruthOrTrumpClient self, CancellationToken cancellationToken = default)
+    {
+        var request = new PassRequest{  };
+        var response = await self.SendAsync<EmptyResponse>(request, true, cancellationToken);
+    }
     /// <summary>
     /// does not throw exception on error
     /// </summary>
