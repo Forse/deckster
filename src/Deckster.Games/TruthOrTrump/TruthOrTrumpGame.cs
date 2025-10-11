@@ -27,8 +27,8 @@ namespace Deckster.Games.TruthOrTrump
         public int CardsDrawn { get; set; } = 0;
         public int ChallengerIndex { get; set; } = -1;
         public const int HandSize = 5;
-        public const int WinningScore = 10;
-        public const int LosingScore = -10;
+        public const int WinningScore = 20;
+        public const int LosingScore = -20;
         
         // Scoring constants
         public const int TruthUnchallengedScore = 1;      // True declaration (not challenged) - Safe play
@@ -37,6 +37,9 @@ namespace Deckster.Games.TruthOrTrump
         public const int TruthChallengedLoserScore = -2;  // Challenger loses when truth is challenged
         public const int BluffChallengedWinnerScore = 1;  // Challenger wins when bluff is caught
         public const int BluffChallengedLoserScore = -3;  // Bluffer loses when caught
+        
+        // Trump Cards (Auto-Truth cards)
+        private static readonly HashSet<int> TrumpCardRanks = new() { 1 }; // Aces are Trump cards
 
         public bool WaitingForChallenges { get; set; } = false;
         public Guid LastPlayerId { get; set; } = Guid.Empty;
@@ -46,6 +49,12 @@ namespace Deckster.Games.TruthOrTrump
         public int CurrentChallengerIndex { get; set; } = -1;
         public HashSet<Guid> PlayersWhoHavePassed { get; set; } = new();
         public Guid? PlayerWhoseTurnToChallenge { get; set; } = null;
+        
+        // TrumpPot state
+        public List<Card> TrumpPot { get; set; } = new(); // Cards played in current TrumpPot round
+        public List<int> TrumpPotClaims { get; set; } = new(); // Claimed ranks for each card in TrumpPot
+        public List<Guid> TrumpPotPlayerIds { get; set; } = new(); // Players who contributed to TrumpPot
+        public bool InTrumpPot { get; set; } = false;
 
         public List<TruthOrTrumpPlayer> Players { get; init; } = [];
         public int CurrentPlayerIndex { get; set; } = 0;
@@ -104,52 +113,182 @@ namespace Deckster.Games.TruthOrTrump
             WaitingForChallenges = false;
             PlayerWhoseTurnToChallenge = null;
 
-            // Check if the claim was truthful
+            ChallengeResponse response;
+            
+            if (InTrumpPot)
+            {
+                // TrumpPot challenge - check all cards in the pot
+                response = await ProcessTrumpPotChallenge(challenger, challengedPlayer);
+            }
+            else
+            {
+                // Regular single-card challenge
+                response = await ProcessRegularChallenge(challenger, challengedPlayer);
+            }
+
+            await CheckForEliminations();
+            await RespondAsync(challengerId, response);
+            await DrawPhase();
+            
+            return response;
+        }
+
+        private async Task<ChallengeResponse> ProcessRegularChallenge(TruthOrTrumpPlayer challenger, TruthOrTrumpPlayer challengedPlayer)
+        {
+            bool isActualCardTrump = LastActualCard.HasValue && TrumpCardRanks.Contains(LastActualCard.Value.Rank);
+            
+            if (isActualCardTrump)
+            {
+                // Trump card always wins challenges
+                challenger.Score += TruthChallengedLoserScore;
+                challengedPlayer.Score += TruthChallengedWinnerScore;
+                
+                if (LastActualCard.HasValue)
+                {
+                    DiscardPile.Add(LastActualCard.Value);
+                }
+                
+                await PlayerChallenged.InvokeOrDefault(new PlayerChallengedNotification
+                {
+                    ChallengerId = challenger.Id,
+                    ChallengeeId = LastPlayerId,
+                    WasSuccessful = false, // Challenge always fails against Trump cards
+                    ActualCard = LastActualCard.GetValueOrDefault(),
+                    ClaimedRank = LastClaimedRank
+                });
+                
+                ResetGameState();
+                return new ChallengeResponse(false);
+            }
+            
+            // Regular challenge logic
             bool claimWasTruthful = LastActualCard?.Rank == LastClaimedRank;
             bool challengeSuccessful = !claimWasTruthful;
 
-            ChallengeResponse response;
             if (challengeSuccessful)
             {
                 challenger.Score += BluffChallengedWinnerScore;  
                 challengedPlayer.Score += BluffChallengedLoserScore; 
-                response = new ChallengeResponse(true);
             }
             else
             {
                 challenger.Score += TruthChallengedLoserScore;  
                 challengedPlayer.Score += TruthChallengedWinnerScore;  
-                response = new ChallengeResponse(false);
             }
-
-
-            await CheckForEliminations();
 
             if (LastActualCard.HasValue)
             {
                 DiscardPile.Add(LastActualCard.Value);
             }
 
-            await RespondAsync(challengerId, response);
-
             await PlayerChallenged.InvokeOrDefault(new PlayerChallengedNotification
             {
-                ChallengerId = challengerId,
+                ChallengerId = challenger.Id,
                 ChallengeeId = LastPlayerId,
                 WasSuccessful = challengeSuccessful,
                 ActualCard = LastActualCard.GetValueOrDefault(),
                 ClaimedRank = LastClaimedRank
             });
 
+            ResetGameState();
+            return new ChallengeResponse(challengeSuccessful);
+        }
+
+        private async Task<ChallengeResponse> ProcessTrumpPotChallenge(TruthOrTrumpPlayer challenger, TruthOrTrumpPlayer challengedPlayer)
+        {
+            // In TrumpPot, check if any card is a Trump card or if claims match
+            bool hasTrumpCard = TrumpPot.Any(card => TrumpCardRanks.Contains(card.Rank));
+            
+            if (hasTrumpCard)
+            {
+                // Trump card in pot - challenger automatically loses
+                var trumpPotPenalty = TruthChallengedLoserScore + (-TrumpPot.Count);
+                challenger.Score += trumpPotPenalty;
+                challengedPlayer.Score += TruthChallengedWinnerScore * TrumpPot.Count;
+                
+                await ProcessTrumpPotEnd(false);
+                return new ChallengeResponse(false);
+            }
+            
+            // Check if all claims in TrumpPot are truthful
+            bool allClaimsTrue = true;
+            for (int i = 0; i < TrumpPot.Count; i++)
+            {
+                if (TrumpPot[i].Rank != TrumpPotClaims[i])
+                {
+                    allClaimsTrue = false;
+                    break;
+                }
+            }
+            
+            if (allClaimsTrue)
+            {
+                // All claims were true - challenger loses with escalating penalty
+                var trumpPotPenalty = TruthChallengedLoserScore + (-TrumpPot.Count);
+                challenger.Score += trumpPotPenalty;
+                
+                // Distribute points to all TrumpPot participants
+                foreach (var participantId in TrumpPotPlayerIds.Distinct())
+                {
+                    var participant = Players.FirstOrDefault(p => p.Id == participantId);
+                    if (participant != null)
+                    {
+                        participant.Score += TruthChallengedWinnerScore;
+                    }
+                }
+                
+                await ProcessTrumpPotEnd(false);
+                return new ChallengeResponse(false);
+            }
+            else
+            {
+                // At least one claim was false - challenger wins
+                challenger.Score += BluffChallengedWinnerScore * TrumpPot.Count; // Bonus for catching TrumpPot bluff
+                
+                // All TrumpPot participants lose points with escalating penalty
+                var trumpPotPenalty = BluffChallengedLoserScore + (-TrumpPot.Count);
+                foreach (var participantId in TrumpPotPlayerIds.Distinct())
+                {
+                    var participant = Players.FirstOrDefault(p => p.Id == participantId);
+                    if (participant != null)
+                    {
+                        participant.Score += trumpPotPenalty;
+                    }
+                }
+                
+                await ProcessTrumpPotEnd(true);
+                return new ChallengeResponse(true);
+            }
+        }
+
+        private async Task ProcessTrumpPotEnd(bool challengeSuccessful)
+        {
+            DiscardPile.AddRange(TrumpPot);
+            
+            await PlayerChallenged.InvokeOrDefault(new PlayerChallengedNotification
+            {
+                ChallengerId = PlayerWhoseTurnToChallenge ?? Guid.Empty,
+                ChallengeeId = LastPlayerId,
+                WasSuccessful = challengeSuccessful,
+                ActualCard = LastActualCard.GetValueOrDefault(),
+                ClaimedRank = LastClaimedRank
+            });
+            
+            ResetGameState();
+        }
+
+        private void ResetGameState()
+        {
             PlayersWhoHavePassed.Clear();
             CurrentChallengerIndex = -1;
             LastPlayerId = Guid.Empty;
             LastActualCard = null;
             LastClaimedRank = 0;
-
-            await DrawPhase();
             
-            return response;
+            TrumpPot.Clear();
+            TrumpPotClaims.Clear();
+            TrumpPotPlayerIds.Clear();
+            InTrumpPot = false;
         }
 
         public async Task<EmptyResponse> PlayCard(PlayCardRequest request)
@@ -174,9 +313,34 @@ namespace Deckster.Games.TruthOrTrump
                 return response;
             }
 
+            if (InTrumpPot && claimedRank <= LastClaimedRank)
+            {
+                response = new EmptyResponse($"In TrumpPot, you must declare higher than {LastClaimedRank}");
+                await RespondAsync(playerId, response);
+                return response;
+            }
+
             player.Hand.Remove(actualCard);
             player.LastPlayedCard = actualCard;
             player.LastClaimedRank = claimedRank;
+            
+            if (InTrumpPot || (LastActualCard.HasValue && DiscardPile.Count > 0))
+            {
+                if (!InTrumpPot)
+                {
+                    InTrumpPot = true;
+                    if (LastActualCard.HasValue)
+                    {
+                        TrumpPot.Add(LastActualCard.Value);
+                        TrumpPotClaims.Add(LastClaimedRank);
+                        TrumpPotPlayerIds.Add(LastPlayerId);
+                    }
+                }
+                
+                TrumpPot.Add(actualCard);
+                TrumpPotClaims.Add(claimedRank);
+                TrumpPotPlayerIds.Add(playerId);
+            }
             
             LastPlayerId = playerId;
             LastActualCard = actualCard;
@@ -239,28 +403,62 @@ namespace Deckster.Games.TruthOrTrump
             
             if (LastPlayerId != Guid.Empty && LastActualCard.HasValue)
             {
-                var player = Players.FirstOrDefault(p => p.Id == LastPlayerId);
-                if (player != null)
+                if (InTrumpPot)
                 {
-                    bool claimWasTruthful = LastActualCard?.Rank == LastClaimedRank;
-                    if (claimWasTruthful)
+                    foreach (var participantId in TrumpPotPlayerIds.Distinct())
                     {
-
-                        player.Score += TruthUnchallengedScore;
+                        var participant = Players.FirstOrDefault(p => p.Id == participantId);
+                        if (participant != null)
+                        {
+                            var participantCardIndex = TrumpPotPlayerIds.FindIndex(id => id == participantId);
+                            if (participantCardIndex >= 0 && participantCardIndex < TrumpPot.Count)
+                            {
+                                var participantCard = TrumpPot[participantCardIndex];
+                                var participantClaim = TrumpPotClaims[participantCardIndex];
+                                
+                                bool claimWasTruthful = participantCard.Rank == participantClaim;
+                                bool isTrumpCard = TrumpCardRanks.Contains(participantCard.Rank);
+                                
+                                if (isTrumpCard || claimWasTruthful)
+                                {
+                                    participant.Score += TruthUnchallengedScore;
+                                }
+                                else
+                                {
+                                    participant.Score += BluffUnchallengedScore;
+                                }
+                            }
+                        }
                     }
-                    else
+                    
+                    DiscardPile.AddRange(TrumpPot);
+                }
+                else
+                {
+                    var player = Players.FirstOrDefault(p => p.Id == LastPlayerId);
+                    if (player != null)
                     {
-                        player.Score += BluffUnchallengedScore;
+                        bool claimWasTruthful = LastActualCard?.Rank == LastClaimedRank;
+                        bool isTrumpCard = LastActualCard.HasValue && TrumpCardRanks.Contains(LastActualCard.Value.Rank);
+                        
+                        if (isTrumpCard || claimWasTruthful)
+                        {
+                            player.Score += TruthUnchallengedScore;
+                        }
+                        else
+                        {
+                            player.Score += BluffUnchallengedScore;
+                        }
+                    }
+                    
+                    if (LastActualCard.HasValue && !DiscardPile.Contains(LastActualCard.Value))
+                    {
+                        DiscardPile.Add(LastActualCard.Value);
                     }
                 }
             }
             
             await CheckForEliminations();
-            
-            if (LastActualCard.HasValue && !DiscardPile.Contains(LastActualCard.Value))
-            {
-                DiscardPile.Add(LastActualCard.Value);
-            }
 
             foreach (var player in Players)
             {
@@ -271,11 +469,7 @@ namespace Deckster.Games.TruthOrTrump
                 }
             }
 
-            PlayersWhoHavePassed.Clear();
-            CurrentChallengerIndex = -1;
-            LastPlayerId = Guid.Empty;
-            LastActualCard = null;
-            LastClaimedRank = 0;
+            ResetGameState();
 
             await DrawPhaseCompleted.InvokeOrDefault(new DrawPhaseCompletedNotification());
             
@@ -518,7 +712,10 @@ namespace Deckster.Games.TruthOrTrump
                 DiscardPileCount = DiscardPile.Count,
                 StockPileCount = StockPile.Count,
                 IsYourTurnToChallenge = PlayerWhoseTurnToChallenge == player.Id,
-                LastPlayerId = LastPlayerId
+                LastPlayerId = LastPlayerId,
+                InTrumpPot = InTrumpPot,
+                TrumpPotSize = TrumpPot.Count,
+                TrumpPotClaims = TrumpPotClaims.ToList()
             };
         }
 
@@ -532,6 +729,22 @@ namespace Deckster.Games.TruthOrTrump
                 HasChallengedClaim = p.HasChallengedClaim,
                 IsEliminated = !p.IsStillPlaying()
             };
+        }
+
+        /// <summary>
+        /// Checks if a card is a Trump card (auto-truth card)
+        /// </summary>
+        public static bool IsTrumpCard(Card card)
+        {
+            return TrumpCardRanks.Contains(card.Rank);
+        }
+
+        /// <summary>
+        /// Gets all Trump card ranks
+        /// </summary>
+        public static IReadOnlySet<int> GetTrumpCardRanks()
+        {
+            return TrumpCardRanks;
         }
 
 

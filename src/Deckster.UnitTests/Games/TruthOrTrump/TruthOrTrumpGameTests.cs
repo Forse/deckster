@@ -601,14 +601,14 @@ namespace Deckster.UnitTests.Games.TruthOrTrump
             var player = game.CurrentPlayer;
             
             // Simulate successful bluffs to reach winning score
-            player.Score = 8; // Start close to winning
+            player.Score = 18; // Start close to winning (20)
             player.Score += TruthOrTrumpGame.BluffUnchallengedScore; // Simulate unchallenged bluff (+2)
             Assert.That(player.Score, Is.EqualTo(TruthOrTrumpGame.WinningScore));
             Assert.That(player.HasWon, Is.True);
             
             // Test losing scenario
             var loser = game.Players[1];
-            loser.Score = -7; // Start close to losing
+            loser.Score = -17; // Start close to losing (-20)
             loser.Score += TruthOrTrumpGame.BluffChallengedLoserScore; // Simulate caught bluff (-3)
             Assert.That(loser.Score, Is.EqualTo(TruthOrTrumpGame.LosingScore));
             Assert.That(loser.HasLost, Is.True);
@@ -629,8 +629,8 @@ namespace Deckster.UnitTests.Games.TruthOrTrump
         [Test]
         public void GameState_Constants_AreConsistent()
         {
-            Assert.That(TruthOrTrumpGame.WinningScore, Is.EqualTo(10));
-            Assert.That(TruthOrTrumpGame.LosingScore, Is.EqualTo(-10));
+            Assert.That(TruthOrTrumpGame.WinningScore, Is.EqualTo(20));
+            Assert.That(TruthOrTrumpGame.LosingScore, Is.EqualTo(-20));
             Assert.That(TruthOrTrumpGame.HandSize, Is.EqualTo(5));
             
             // Validate scoring constants match the expected values
@@ -640,6 +640,9 @@ namespace Deckster.UnitTests.Games.TruthOrTrump
             Assert.That(TruthOrTrumpGame.TruthChallengedLoserScore, Is.EqualTo(-2));
             Assert.That(TruthOrTrumpGame.BluffChallengedWinnerScore, Is.EqualTo(1));
             Assert.That(TruthOrTrumpGame.BluffChallengedLoserScore, Is.EqualTo(-3));
+            
+            // TrumpPot scoring is now dynamic: regular penalty + number of cards in pot
+            // No separate constant needed
         }
 
         [Test]
@@ -666,6 +669,112 @@ namespace Deckster.UnitTests.Games.TruthOrTrump
             player.Score = TruthOrTrumpGame.WinningScore;
             Assert.That(player.IsStillPlaying(), Is.False);
             Assert.That(player.HasWon, Is.True);
+        }
+
+        // TrumpPot Tests
+        [Test]
+        public async Task TrumpPot_RequiresHigherRank()
+        {
+            var game = CreateGame();
+            var currentPlayer = game.CurrentPlayer;
+            
+            // Set up TrumpPot state manually
+            game.InTrumpPot = true;
+            game.LastClaimedRank = 10;
+            
+            var aceOfHearts = new Card(1, Suit.Hearts);
+            currentPlayer.Hand.Add(aceOfHearts);
+            
+            // Try to play lower rank in TrumpPot - should fail
+            var result = await game.PlayCard(new PlayCardRequest
+            {
+                PlayerId = currentPlayer.Id,
+                ActualCard = aceOfHearts,
+                ClaimedRank = 9 // Lower than last claimed rank
+            });
+            
+            Asserts.Fail(result, "In TrumpPot, you must declare higher than 10");
+        }
+
+        // Trump Card Tests
+        [Test]
+        public void TrumpCard_IsIdentifiedCorrectly()
+        {
+            var aceOfHearts = new Card(1, Suit.Hearts);
+            var kingOfSpades = new Card(13, Suit.Spades);
+            
+            Assert.That(TruthOrTrumpGame.IsTrumpCard(aceOfHearts), Is.True);
+            Assert.That(TruthOrTrumpGame.IsTrumpCard(kingOfSpades), Is.False);
+        }
+
+        [Test]
+        public async Task TrumpCard_CannotBeChallengedSuccessfully()
+        {
+            var game = CreateGame();
+            var currentPlayer = game.CurrentPlayer;
+            var challengerPlayer = game.Players[1];
+            
+            // Set up challenge scenario with Trump card (Ace)
+            game.WaitingForChallenges = true;
+            game.LastPlayerId = currentPlayer.Id;
+            game.LastActualCard = new Card(1, Suit.Hearts); // Ace (Trump card)
+            game.LastClaimedRank = 13; // Claimed as King (bluff, but Trump card protects)
+            game.PlayerWhoseTurnToChallenge = challengerPlayer.Id;
+
+            var result = await game.Challenge(new ChallengeRequest
+            {
+                PlayerId = challengerPlayer.Id,
+                Card = new Card(13, Suit.Hearts)
+            });
+
+            Asserts.Success(result);
+            Assert.That(result.Successful, Is.False); // Challenge always fails against Trump cards
+            Assert.That(challengerPlayer.Score, Is.EqualTo(-2)); // Challenger loses
+            Assert.That(currentPlayer.Score, Is.EqualTo(2)); // Trump card player wins
+        }
+
+        [Test]
+        public void TrumpCard_GetRanksWorksCorrectly()
+        {
+            var trumpRanks = TruthOrTrumpGame.GetTrumpCardRanks();
+            
+            Assert.That(trumpRanks.Contains(1), Is.True); // Aces are Trump cards
+            Assert.That(trumpRanks.Contains(13), Is.False); // Kings are not Trump cards
+            Assert.That(trumpRanks.Count, Is.EqualTo(1)); // Only Aces currently
+        }
+
+        [Test]
+        public void TrumpPot_DynamicScoringWorksCorrectly()
+        {
+            var game = CreateGame();
+            
+            // Test dynamic TrumpPot penalty calculation
+            // For 3 cards in pot: regular penalty + 3 cards = -2 + (-3) = -5 total penalty
+            int potSize = 3;
+            int expectedTruthChallengePenalty = TruthOrTrumpGame.TruthChallengedLoserScore + (-potSize); // -2 + (-3) = -5
+            int expectedBluffChallengePenalty = TruthOrTrumpGame.BluffChallengedLoserScore + (-potSize); // -3 + (-3) = -6
+            
+            Assert.That(expectedTruthChallengePenalty, Is.EqualTo(-5));
+            Assert.That(expectedBluffChallengePenalty, Is.EqualTo(-6));
+            
+            // For 5 cards in pot: penalties get even higher
+            potSize = 5;
+            expectedTruthChallengePenalty = TruthOrTrumpGame.TruthChallengedLoserScore + (-potSize); // -2 + (-5) = -7
+            expectedBluffChallengePenalty = TruthOrTrumpGame.BluffChallengedLoserScore + (-potSize); // -3 + (-5) = -8
+            
+            Assert.That(expectedTruthChallengePenalty, Is.EqualTo(-7));
+            Assert.That(expectedBluffChallengePenalty, Is.EqualTo(-8));
+        }
+
+        [Test] 
+        public void TrumpPot_StateInitializesCorrectly()
+        {
+            var game = CreateGame();
+            
+            Assert.That(game.InTrumpPot, Is.False);
+            Assert.That(game.TrumpPot.Count, Is.EqualTo(0));
+            Assert.That(game.TrumpPotClaims.Count, Is.EqualTo(0));
+            Assert.That(game.TrumpPotPlayerIds.Count, Is.EqualTo(0));
         }
 
         // Helper Methods

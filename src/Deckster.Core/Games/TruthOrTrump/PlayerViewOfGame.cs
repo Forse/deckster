@@ -21,5 +21,10 @@ namespace Deckster.Core.Games.TruthOrTrump
         public int StockPileCount { get; set; }
         public bool IsYourTurnToChallenge { get; set; }
         public Guid LastPlayerId { get; set; }
+        
+        // TrumpPot properties
+        public bool InTrumpPot { get; set; }
+        public int TrumpPotSize { get; set; }
+        public List<int> TrumpPotClaims { get; set; } = [];
     }
 }
