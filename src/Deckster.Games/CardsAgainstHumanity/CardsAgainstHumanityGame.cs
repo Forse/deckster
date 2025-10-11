@@ -41,8 +41,9 @@ public class CardsAgainstHumanityGame : GameObject
                 Id = p.Id,
                 Name = p.Name,
             }).ToList(),
-            BlackPile = created.BlackCards,
-            WhitePile = created.WhiteCards,
+            Seed = created.InitialSeed,
+            BlackPile = created.BlackCards.ToList(),
+            WhitePile = created.WhiteCards.ToList(),
         };
 
         game.Reset();
@@ -128,7 +129,6 @@ public class CardsAgainstHumanityGame : GameObject
 
     public async Task<PlayerViewOfGame> PlayWhiteCards(PlayWhiteCardsRequest request)
     {
-        IncrementSeed();
         var playerId = request.PlayerId;
 
         PlayerViewOfGame response;

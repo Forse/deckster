@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Deckster.Core.Games.CardsAgainstHumanity;
 
-public record BlackCard(Guid Id, string Text)
+public record BlackCard(int Id, string Text)
 {
     private const string Blank = "______";
     

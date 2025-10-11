@@ -23,7 +23,7 @@ public class CardsAgainstHumanityPlayer
         var playedCards = new List<WhiteCard>();
         foreach (var card in cards)
         {
-            var existing = WhiteCards.FirstOrDefault(c => c.Id == card.Id);
+            var existing = WhiteCards.FirstOrDefault(c => string.Equals(c.Text, card.Text));
             if (existing == null)
             {
                 return false;
@@ -39,6 +39,6 @@ public class CardsAgainstHumanityPlayer
 
     public bool HasPlayedCards(List<WhiteCard> cards)
     {
-        return cards.All(card => PlayedCards.Any(c => c.Id == card.Id));
+        return cards.All(card => PlayedCards.Any(c => string.Equals(c.Text, card.Text)));
     }
 }

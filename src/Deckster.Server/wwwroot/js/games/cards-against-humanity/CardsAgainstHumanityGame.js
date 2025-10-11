@@ -27,7 +27,7 @@ export class CardsAgainstHumanityGame {
     ret.whitePile = o.whitePile.map(WhiteCard.parse);
     ret.whiteDiscardPile = o.whiteDiscardPile.map(WhiteCard.parse);
     ret.players = o.players.map(CardsAgainstHumanityPlayer.parse);
-    ret.#currentCzar = CardsAgainstHumanityPlayer.parse(o.currentCzar);
+    ret.currentCzar = CardsAgainstHumanityPlayer.parse(o.currentCzar);
     ret.blackCard = BlackCard.parse(o.blackCard);
     return ret;
   }
