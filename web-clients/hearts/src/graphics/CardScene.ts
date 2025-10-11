@@ -445,31 +445,43 @@ export class CardScene {
         this.scene.add(card3D.mesh);
     }
 
-    public async playCardWithAnimation(card: Card, playerIndex: number): Promise<void> {
+    public async playCardWithAnimation(card: Card, playerIndex: number, card3D?: Card3D): Promise<void> {
         // Mark that we're animating a card play
         this.isAnimatingCardPlay = true;
 
         try {
-            // Find the card in playerCards
-            const cardIndex = this.playerCards.findIndex(c =>
-                c.card.rank === card.rank && c.card.suit === card.suit
-            );
+            let cardToAnimate: Card3D;
 
-            if (cardIndex === -1) {
-                console.error('Card not found in playerCards:', card);
-                return;
+            if (card3D) {
+                // Use the provided Card3D object (prevents race conditions)
+                cardToAnimate = card3D;
+                // Remove it from playerCards if it's still there
+                const cardIndex = this.playerCards.indexOf(card3D);
+                if (cardIndex !== -1) {
+                    this.playerCards.splice(cardIndex, 1);
+                }
+            } else {
+                // Find the card in playerCards (fallback for backward compatibility)
+                const cardIndex = this.playerCards.findIndex(c =>
+                    c.card.rank === card.rank && c.card.suit === card.suit
+                );
+
+                if (cardIndex === -1) {
+                    console.error('Card not found in playerCards:', card);
+                    return;
+                }
+
+                // Get the card3D object
+                cardToAnimate = this.playerCards[cardIndex];
+
+                // Remove from playerCards array (but don't dispose or remove from scene yet)
+                this.playerCards.splice(cardIndex, 1);
             }
-
-            // Get the card3D object
-            const card3D = this.playerCards[cardIndex];
-
-            // Remove from playerCards array (but don't dispose or remove from scene yet)
-            this.playerCards.splice(cardIndex, 1);
 
             // Add to currentTrickCards IMMEDIATELY (before animation)
             // This prevents race conditions where other players' notifications
             // think it's a new trick while our animation is running
-            this.currentTrickCards.push(card3D);
+            this.currentTrickCards.push(cardToAnimate);
 
             // Get target position for the trick
             const trickPositions = [
@@ -481,7 +493,7 @@ export class CardScene {
             const targetPosition = trickPositions[playerIndex % 4];
 
             // Animate the card to the trick position
-            await card3D.animateToPosition(targetPosition, 500);
+            await cardToAnimate.animateToPosition(targetPosition, 500);
 
             // Rearrange remaining player cards
             this.rearrangePlayerCards();

@@ -570,6 +570,19 @@ export class HeartsGame {
             console.log('Player ID:', this.playerId);
             console.log('My turn:', this.myTurn);
 
+            // Find and save the Card3D object BEFORE sending to server
+            // This prevents race conditions where updateGameState clears playerCards
+            // before we can animate the card
+            const card3D = this.scene.playerCards.find(
+                c => c.card.rank === card.rank && c.card.suit === card.suit
+            );
+
+            if (!card3D) {
+                console.error('Card3D not found in playerCards before sending to server!');
+                this.ui.showMessage('Error: Card not found');
+                return;
+            }
+
             // Detect if this is the start of a new trick
             if (this.scene.currentTrickCards.length === 0) {
                 this.currentTrickNumber++;
@@ -594,8 +607,9 @@ export class HeartsGame {
             } else {
                 this.myTurn = false;
 
-                // Use animated card play instead of instant removal
-                await this.scene.playCardWithAnimation(card, 0); // Current player position
+                // Animate using the saved Card3D reference
+                // This works even if playerCards has been cleared by updateGameState
+                await this.scene.playCardWithAnimation(card, 0, card3D); // Pass the saved Card3D
                 this.ui.setStatus('Waiting for other players...');
                 await this.updateGameState(response);
             }
