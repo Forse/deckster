@@ -22,20 +22,21 @@ public class CardsAgainstHumanityPoorAi
         _client = client;
         _logger = Log.Factory.CreateLogger(client.PlayerData.Name);
 
-        var useAiService = Environment.GetEnvironmentVariable("USE_AI_SERVICE") == "true";
+        var useAiService = Environment.GetEnvironmentVariable("USE_AI_SERVICE") == "true" || true;
         if (useAiService)
         {
             // Prioritize Copilot, then OpenAI, then random
             var githubToken = Environment.GetEnvironmentVariable("GITHUB_TOKEN");
             var openAiApiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY");
         
-            if (!string.IsNullOrWhiteSpace(githubToken))
-            {
-                _aiJudgeService = new CopilotJudgeService(githubToken, _logger);
-            }
-            else if (!string.IsNullOrWhiteSpace(openAiApiKey))
+            
+            if (!string.IsNullOrWhiteSpace(openAiApiKey))
             {
                 _aiJudgeService = new OpenAiJudgeService(openAiApiKey, _logger);
+            }
+            else if (!string.IsNullOrWhiteSpace(githubToken))
+            {
+                _aiJudgeService = new CopilotJudgeService(githubToken, _logger);
             }
             else
             {
@@ -103,15 +104,23 @@ public class CardsAgainstHumanityPoorAi
             var funniestIndex = await _aiJudgeService.PickFunniestCombinationAsync(
                 notification.BlackCard, 
                 notification.WhiteCards);
+
+            var funniest = await _aiJudgeService.PickFunniestCombinationWithReasoningAsync(notification.BlackCard, notification.WhiteCards);
             
-            var funniestCards = notification.WhiteCards[funniestIndex];
+            
+            var funniestCards = notification.WhiteCards[funniest.SelectedIndex];
             var alternatives = notification.WhiteCards.Select((c, i) => $"- [{i}] {notification.BlackCard.FormatText(c.ToList())}");
             _logger.LogInformation("Picking the funniest cards:\nAlternatives:\n{alternatives}\nFunniest (index {index}):\n{funniest}", 
                 string.Join('\n', alternatives), 
                 funniestIndex,
                 notification.BlackCard.FormatText(funniestCards.ToList()));
             
-            var response = await _client.PickFunniestCardsAsync(funniestCards);
+            var response = await _client.PickFunniestCardsAsync(new PickFunniestCardsRequest
+            {
+                BlackCard = notification.BlackCard,
+                FunniestCards = funniestCards,
+                Reasoning = funniest.Reasoning
+            });
             if (response.HasError)
             {
                 _logger.LogError("Error picking funniest cards: {error}", response.Error);

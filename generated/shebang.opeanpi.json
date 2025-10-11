@@ -320,6 +320,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
           }
         ],
         "responses": {
@@ -966,6 +974,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
             }
           }
         ],
@@ -1614,6 +1630,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
           }
         ],
         "responses": {
@@ -2261,6 +2285,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
           }
         ],
         "responses": {
@@ -2907,6 +2939,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
             }
           }
         ],
@@ -3608,6 +3648,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
           }
         ],
         "responses": {
@@ -4267,6 +4315,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
           }
         ],
         "responses": {
@@ -4913,6 +4969,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
             }
           }
         ],
@@ -5572,6 +5636,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
             }
           }
         ],
@@ -6460,8 +6532,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32"
           },
           "text": {
             "type": "string"
@@ -6484,14 +6556,14 @@
               "blackCard",
               "blackPile",
               "currentCzar",
-              "czarPlayerIndex",
+              "currentCzarIndex",
               "players",
               "whiteDiscardPile",
               "whitePile"
             ],
             "type": "object",
             "properties": {
-              "czarPlayerIndex": {
+              "currentCzarIndex": {
                 "type": "integer",
                 "format": "int32"
               },
@@ -6636,15 +6708,23 @@
           },
           {
             "required": [
+              "blackCard",
               "funniestCards"
             ],
             "type": "object",
             "properties": {
+              "blackCard": {
+                "$ref": "#/components/schemas/CardsAgainstHumanity.BlackCard"
+              },
               "funniestCards": {
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/CardsAgainstHumanity.WhiteCard"
                 }
+              },
+              "reasoning": {
+                "type": "string",
+                "nullable": true
               }
             },
             "additionalProperties": false
@@ -6696,30 +6776,6 @@
                 "items": {
                   "$ref": "#/components/schemas/CardsAgainstHumanity.WhiteCard"
                 }
-              }
-            },
-            "additionalProperties": false
-          }
-        ]
-      },
-      "CardsAgainstHumanity.PlayerIsCzarNotification": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Protocol.DecksterNotification"
-          },
-          {
-            "required": [
-              "blackCard",
-              "playerId"
-            ],
-            "type": "object",
-            "properties": {
-              "playerId": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "blackCard": {
-                "$ref": "#/components/schemas/CardsAgainstHumanity.BlackCard"
               }
             },
             "additionalProperties": false
@@ -6831,33 +6887,14 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32"
           },
           "text": {
             "type": "string"
           }
         },
         "additionalProperties": false
-      },
-      "CardsAgainstHumanity.YouAreCzarNotification": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Protocol.DecksterNotification"
-          },
-          {
-            "required": [
-              "blackCard"
-            ],
-            "type": "object",
-            "properties": {
-              "blackCard": {
-                "$ref": "#/components/schemas/CardsAgainstHumanity.BlackCard"
-              }
-            },
-            "additionalProperties": false
-          }
-        ]
       },
       "CardsAgainstHumanity.YouGotWhiteCardsNotification": {
         "allOf": [
@@ -9432,8 +9469,6 @@
             "ChatRoom.ChatNotification": "#/components/schemas/ChatRoom.ChatNotification",
             "ChatRoom.ChatResponse": "#/components/schemas/ChatRoom.ChatResponse",
             "CardsAgainstHumanity.GameStartedNotification": "#/components/schemas/CardsAgainstHumanity.GameStartedNotification",
-            "CardsAgainstHumanity.YouAreCzarNotification": "#/components/schemas/CardsAgainstHumanity.YouAreCzarNotification",
-            "CardsAgainstHumanity.PlayerIsCzarNotification": "#/components/schemas/CardsAgainstHumanity.PlayerIsCzarNotification",
             "CardsAgainstHumanity.PlayerPutWhiteCardsNotification": "#/components/schemas/CardsAgainstHumanity.PlayerPutWhiteCardsNotification",
             "CardsAgainstHumanity.PickTheFunniestCardsNotification": "#/components/schemas/CardsAgainstHumanity.PickTheFunniestCardsNotification",
             "CardsAgainstHumanity.RoundStartedNotification": "#/components/schemas/CardsAgainstHumanity.RoundStartedNotification",
@@ -9540,8 +9575,6 @@
                 "CrazyEights.DiscardPileShuffledNotification": "#/components/schemas/CrazyEights.DiscardPileShuffledNotification",
                 "ChatRoom.ChatNotification": "#/components/schemas/ChatRoom.ChatNotification",
                 "CardsAgainstHumanity.GameStartedNotification": "#/components/schemas/CardsAgainstHumanity.GameStartedNotification",
-                "CardsAgainstHumanity.YouAreCzarNotification": "#/components/schemas/CardsAgainstHumanity.YouAreCzarNotification",
-                "CardsAgainstHumanity.PlayerIsCzarNotification": "#/components/schemas/CardsAgainstHumanity.PlayerIsCzarNotification",
                 "CardsAgainstHumanity.PlayerPutWhiteCardsNotification": "#/components/schemas/CardsAgainstHumanity.PlayerPutWhiteCardsNotification",
                 "CardsAgainstHumanity.PickTheFunniestCardsNotification": "#/components/schemas/CardsAgainstHumanity.PickTheFunniestCardsNotification",
                 "CardsAgainstHumanity.RoundStartedNotification": "#/components/schemas/CardsAgainstHumanity.RoundStartedNotification",

@@ -3,6 +3,7 @@
 using Deckster.Core.Games.CardsAgainstHumanity;
 using Deckster.Core.Games.Common;
 using System.Collections.Generic;
+using System;
 using System.Diagnostics;
 using Deckster.Core.Communication;
 using Deckster.Core.Protocol;
@@ -78,17 +79,17 @@ public static class CardsAgainstHumanityClientConveniences
     /// <summary>
     /// does not throw exception on error
     /// </summary>
-    public static Task<EmptyResponse> PickFunniestCardsAsync(this CardsAgainstHumanityClient self, List<WhiteCard> funniestCards, CancellationToken cancellationToken = default)
+    public static Task<EmptyResponse> PickFunniestCardsAsync(this CardsAgainstHumanityClient self, BlackCard blackCard, List<WhiteCard> funniestCards, string reasoning, CancellationToken cancellationToken = default)
     {
-        var request = new PickFunniestCardsRequest{ FunniestCards = funniestCards };
+        var request = new PickFunniestCardsRequest{ BlackCard = blackCard, FunniestCards = funniestCards, Reasoning = reasoning };
         return self.SendAsync<EmptyResponse>(request, false, cancellationToken);
     }
     /// <summary>
     /// throws exception on error
     /// </summary>
-    public static async Task PickFunniestCardsOrThrowAsync(this CardsAgainstHumanityClient self, List<WhiteCard> funniestCards, CancellationToken cancellationToken = default)
+    public static async Task PickFunniestCardsOrThrowAsync(this CardsAgainstHumanityClient self, BlackCard blackCard, List<WhiteCard> funniestCards, string reasoning, CancellationToken cancellationToken = default)
     {
-        var request = new PickFunniestCardsRequest{ FunniestCards = funniestCards };
+        var request = new PickFunniestCardsRequest{ BlackCard = blackCard, FunniestCards = funniestCards, Reasoning = reasoning };
         var response = await self.SendAsync<EmptyResponse>(request, true, cancellationToken);
     }
     /// <summary>

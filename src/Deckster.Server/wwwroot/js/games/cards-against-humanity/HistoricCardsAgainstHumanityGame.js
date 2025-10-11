@@ -49,7 +49,10 @@ export class HistoricCardsAgainstHumanityGame {
     
     switch(event.type) {
       case "CardsAgainstHumanity.PickFunniestCardsRequest":
-        return `Czar ${this.game.currentCzar.name} picked ${this.game.blackCard.formatText(event.funniestCards)}`;
+        if (event.reasoning) {
+          return `Czar ${this.game.currentCzar.name} picked ${event.blackCard.formatText(event.funniestCards)} because ${event.reasoning}`;  
+        }
+        return `Czar ${this.game.currentCzar.name} picked ${event.blackCard.formatText(event.funniestCards)}`;
       case "CardsAgainstHumanity.PlayWhiteCardsRequest":
         const player = this.game.players.find(p => p.id === event.playerId);
         return `${player.name} played ${event.whiteCards.map(c => c.text).join(", ")}`;

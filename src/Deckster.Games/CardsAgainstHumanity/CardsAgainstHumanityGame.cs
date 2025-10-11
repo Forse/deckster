@@ -71,6 +71,13 @@ public class CardsAgainstHumanityGame : GameObject
             await RespondAsync(request.PlayerId, response);
             return response;
         }
+
+        if (request.BlackCard.Id != BlackCard.Id)
+        {
+            response = new EmptyResponse("That's not the correct black card.");
+            await RespondAsync(request.PlayerId, response);
+            return response;
+        }
         
         if (request.FunniestCards.Count != BlackCard.BlankCount)
         {

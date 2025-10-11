@@ -1,5 +1,6 @@
 import {DecksterMessage, DecksterRequest} from "../../DecksterRequest.js";
 import {WhiteCard} from "./WhiteCard.js";
+import {BlackCard} from "./BlackCard.js";
 
 export class CardsAgainstHumanityRequest {
   /**
@@ -40,14 +41,20 @@ export class PlayWhiteCardsRequest extends DecksterRequest {
 
 export class PickFunniestCardsRequest extends DecksterRequest {
   
+  /** @type {BlackCard} */
+  #blackCard = undefined;
   /** @type {WhiteCard[]} */
   #funniestCards = [];
+  /** @type {string | undefined} */
+  #reasoning = undefined;
   
   static parse(o) {
     const ret = new PickFunniestCardsRequest();
     ret.playerId = o.playerId;
     ret.type = o.type;
+    ret.blackCard = BlackCard.parse(o.blackCard);
     ret.funniestCards = o.funniestCards.map(WhiteCard.parse);
+    ret.reasoning = o.reasoning;
     return ret;
   }
   
@@ -58,6 +65,14 @@ export class PickFunniestCardsRequest extends DecksterRequest {
   
   set funniestCards(value) {
     this.#funniestCards = value;
+  }
+  
+  get reasoning() {
+    return this.#reasoning;
+  }
+  
+  set reasoning(value) {
+    this.#reasoning = value;
   }
 }
 

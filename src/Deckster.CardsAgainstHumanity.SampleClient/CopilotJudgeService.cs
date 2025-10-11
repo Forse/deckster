@@ -164,6 +164,217 @@ public class CopilotJudgeService : IAiJudgeService
         }
     }
 
+    public async Task<JudgeResult> PickFunniestCombinationWithReasoningAsync(BlackCard blackCard, List<List<WhiteCard>> whiteCombinations)
+    {
+        try
+        {
+            var prompt = BuildJudgePromptWithReasoning(blackCard, whiteCombinations);
+            
+            var request = new
+            {
+                messages = new[]
+                {
+                    new { role = "system", content = "You are GitHub Copilot, acting as a judge for Cards Against Humanity. Your job is to pick the funniest combination and explain why it's funny. Consider wordplay, timing, absurdity, and shock value. Respond with JSON containing both your selection and reasoning." },
+                    new { role = "user", content = prompt }
+                },
+                model = _model,
+                max_tokens = 200,
+                temperature = 0.7
+            };
+
+            var json = JsonSerializer.Serialize(request);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            _logger.LogDebug("Sending reasoning judge prompt to GitHub Copilot: {prompt}", prompt);
+
+            var response = await _httpClient.PostAsync("https://models.inference.ai.azure.com/chat/completions", content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("GitHub Copilot API returned {statusCode}: {reason}", response.StatusCode, response.ReasonPhrase);
+                var randomIndex = Random.Shared.Next(0, whiteCombinations.Count);
+                return new JudgeResult 
+                { 
+                    SelectedIndex = randomIndex, 
+                    Reasoning = "random" 
+                };
+            }
+
+            var responseJson = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(responseJson);
+            var responseContent = doc.RootElement
+                .GetProperty("choices")[0]
+                .GetProperty("message")
+                .GetProperty("content")
+                .GetString();
+
+            var cleanedContent = CleanAiResponse(responseContent ?? "");
+            
+            _logger.LogDebug("GitHub Copilot reasoning response: {response}", cleanedContent);
+
+            try
+            {
+                using var judgeDoc = JsonDocument.Parse(cleanedContent);
+                var selectedIndex = judgeDoc.RootElement.GetProperty("selectedIndex").GetInt32();
+                var reasoning = judgeDoc.RootElement.GetProperty("reasoning").GetString();
+
+                if (selectedIndex >= 0 && selectedIndex < whiteCombinations.Count)
+                {
+                    return new JudgeResult { SelectedIndex = selectedIndex, Reasoning = reasoning };
+                }
+            }
+            catch (JsonException)
+            {
+                _logger.LogWarning("Failed to parse GitHub Copilot reasoning response: {content}", cleanedContent);
+            }
+
+            var fallbackIndex = Random.Shared.Next(0, whiteCombinations.Count);
+            return new JudgeResult 
+            { 
+                SelectedIndex = fallbackIndex, 
+                Reasoning = "random" 
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error calling GitHub Copilot API with reasoning, falling back to random selection");
+            var randomIndex = Random.Shared.Next(0, whiteCombinations.Count);
+            return new JudgeResult 
+            { 
+                SelectedIndex = randomIndex, 
+                Reasoning = "random" 
+            };
+        }
+    }
+
+    public async Task<SelectionResult> SelectBestWhiteCardsWithReasoningAsync(BlackCard blackCard, List<WhiteCard> availableCards, int count)
+    {
+        try
+        {
+            var prompt = BuildSelectionPromptWithReasoning(blackCard, availableCards, count);
+            
+            var request = new
+            {
+                messages = new[]
+                {
+                    new { role = "system", content = $"You are GitHub Copilot, helping play Cards Against Humanity. Pick the {count} funniest white cards and explain your strategy. Consider humor, timing, wordplay, and shock value. Respond with JSON containing your card selection and reasoning." },
+                    new { role = "user", content = prompt }
+                },
+                model = _model,
+                max_tokens = 250,
+                temperature = 0.8
+            };
+
+            var json = JsonSerializer.Serialize(request);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            _logger.LogDebug("Sending reasoning selection prompt to GitHub Copilot: {prompt}", prompt);
+
+            var response = await _httpClient.PostAsync("https://models.inference.ai.azure.com/chat/completions", content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("GitHub Copilot API returned {statusCode}: {reason}", response.StatusCode, response.ReasonPhrase);
+                var randomCards = availableCards.OrderBy(_ => Random.Shared.Next()).Take(count).ToList();
+                return new SelectionResult 
+                { 
+                    SelectedCards = randomCards, 
+                    Reasoning = "random" 
+                };
+            }
+
+            var responseJson = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(responseJson);
+            var responseContent = doc.RootElement
+                .GetProperty("choices")[0]
+                .GetProperty("message")
+                .GetProperty("content")
+                .GetString();
+
+            var cleanedContent = CleanAiResponse(responseContent ?? "");
+            
+            _logger.LogDebug("GitHub Copilot reasoning selection response: {response}", cleanedContent);
+
+            try
+            {
+                using var selectionDoc = JsonDocument.Parse(cleanedContent);
+                var selectedIndices = selectionDoc.RootElement.GetProperty("selectedCards").EnumerateArray()
+                    .Select(e => e.GetInt32()).ToArray();
+                var reasoning = selectionDoc.RootElement.GetProperty("reasoning").GetString() ?? "No reasoning provided";
+
+                if (selectedIndices.Length == count && 
+                    selectedIndices.All(i => i >= 0 && i < availableCards.Count) &&
+                    selectedIndices.Distinct().Count() == selectedIndices.Length) // No duplicates
+                {
+                    var selectedCards = selectedIndices.Select(i => availableCards[i]).ToList();
+                    return new SelectionResult { SelectedCards = selectedCards, Reasoning = reasoning };
+                }
+            }
+            catch (JsonException)
+            {
+                _logger.LogWarning("Failed to parse GitHub Copilot reasoning selection response: {content}", cleanedContent);
+            }
+
+            var fallbackCards = availableCards.OrderBy(_ => Random.Shared.Next()).Take(count).ToList();
+            return new SelectionResult 
+            { 
+                SelectedCards = fallbackCards, 
+                Reasoning = "random" 
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error calling GitHub Copilot API for card selection with reasoning, falling back to random");
+            var randomCards = availableCards.OrderBy(_ => Random.Shared.Next()).Take(count).ToList();
+            return new SelectionResult 
+            { 
+                SelectedCards = randomCards, 
+                Reasoning = "random" 
+            };
+        }
+    }
+
+    private static string BuildJudgePromptWithReasoning(BlackCard blackCard, List<List<WhiteCard>> whiteCombinations)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"Black Card: \"{blackCard.Text}\"");
+        sb.AppendLine();
+        sb.AppendLine("Combinations to judge:");
+        
+        for (int i = 0; i < whiteCombinations.Count; i++)
+        {
+            var combination = whiteCombinations[i];
+            var completedPhrase = blackCard.FormatText(combination);
+            sb.AppendLine($"{i}: \"{completedPhrase}\"");
+        }
+        
+        sb.AppendLine();
+        sb.AppendLine("Which combination is the funniest? Respond with JSON in this exact format:");
+        sb.AppendLine("{ \"selectedIndex\": 0, \"reasoning\": \"Your explanation of why this combination is funniest\" }");
+        
+        return sb.ToString();
+    }
+
+    private static string BuildSelectionPromptWithReasoning(BlackCard blackCard, List<WhiteCard> availableCards, int count)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"Black Card: \"{blackCard.Text}\"");
+        sb.AppendLine($"Blanks to fill: {count}");
+        sb.AppendLine();
+        sb.AppendLine("Available white cards:");
+        
+        for (int i = 0; i < availableCards.Count; i++)
+        {
+            sb.AppendLine($"{i}: \"{availableCards[i].Text}\"");
+        }
+        
+        sb.AppendLine();
+        sb.AppendLine($"Select {count} cards that would make the funniest combination. Respond with JSON in this exact format:");
+        sb.AppendLine($"{{ \"selectedCards\": [1, 5, 2], \"reasoning\": \"Your explanation of why these cards work best together\" }}");
+        
+        return sb.ToString();
+    }
+
     private static string BuildJudgePrompt(BlackCard blackCard, List<List<WhiteCard>> whiteCombinations)
     {
         var sb = new StringBuilder();

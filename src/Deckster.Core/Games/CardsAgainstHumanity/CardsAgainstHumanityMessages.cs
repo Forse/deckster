@@ -43,7 +43,9 @@ public class YouGotWhiteCardsNotification : DecksterNotification
 
 public class PickFunniestCardsRequest : DecksterRequest
 {
+    public required BlackCard BlackCard { get; init; }
     public required List<WhiteCard> FunniestCards { get; init; } = [];
+    public string? Reasoning { get; init; }
 }
 
 public class PlayWhiteCardsRequest : DecksterRequest
