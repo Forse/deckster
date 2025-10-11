@@ -4655,6 +4655,653 @@
         }
       }
     },
+    "/truthortrump/description": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/truthortrump/metadata": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta.GameMeta"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta.GameMeta"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta.GameMeta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameOverviewVm"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameOverviewVm"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameOverviewVm"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump/games": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Controllers.GameVm"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Controllers.GameVm"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Controllers.GameVm"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump/games/{name}": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump/games/{name}/bot": {
+      "post": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump/previousgames": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TruthOrTrump.TruthOrTrumpGame"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TruthOrTrump.TruthOrTrumpGame"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TruthOrTrump.TruthOrTrumpGame"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump/previousgames/{id}": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricTruthOrTrumpGame"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricTruthOrTrumpGame"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricTruthOrTrumpGame"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump/previousgames/{id}/{version}": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricTruthOrTrumpGame"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricTruthOrTrumpGame"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricTruthOrTrumpGame"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump/create/{name}": {
+      "post": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump/create": {
+      "post": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump/games/{name}/start": {
+      "post": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/truthortrump/join/{gameName}": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "gameName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/truthortrump/join/{connectionId}/finish": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/truthortrump/spectate/{gameName}": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "gameName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/truthortrump/spectate/{connectionId}/finish": {
+      "get": {
+        "tags": [
+          "TruthOrTrump"
+        ],
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/uno/description": {
       "get": {
         "tags": [
@@ -7666,6 +8313,7 @@
             "Games.GameObject": "#/components/schemas/Games.GameObject",
             "Yaniv.YanivGame": "#/components/schemas/Yaniv.YanivGame",
             "Uno.UnoGame": "#/components/schemas/Uno.UnoGame",
+            "TruthOrTrump.TruthOrTrumpGame": "#/components/schemas/TruthOrTrump.TruthOrTrumpGame",
             "TexasHoldEm.TexasHoldEmGame": "#/components/schemas/TexasHoldEm.TexasHoldEmGame",
             "Idiot.IdiotGame": "#/components/schemas/Idiot.IdiotGame",
             "Gabong.GabongGame": "#/components/schemas/Gabong.GabongGame",
@@ -7735,6 +8383,15 @@
         "properties": {
           "game": {
             "$ref": "#/components/schemas/TexasHoldEm.TexasHoldEmGame"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Data.HistoricTruthOrTrumpGame": {
+        "type": "object",
+        "properties": {
+          "game": {
+            "$ref": "#/components/schemas/TruthOrTrump.TruthOrTrumpGame"
           }
         },
         "additionalProperties": false
@@ -8469,6 +9126,7 @@
               "mapping": {
                 "Yaniv.YanivGame": "#/components/schemas/Yaniv.YanivGame",
                 "Uno.UnoGame": "#/components/schemas/Uno.UnoGame",
+                "TruthOrTrump.TruthOrTrumpGame": "#/components/schemas/TruthOrTrump.TruthOrTrumpGame",
                 "TexasHoldEm.TexasHoldEmGame": "#/components/schemas/TexasHoldEm.TexasHoldEmGame",
                 "Idiot.IdiotGame": "#/components/schemas/Idiot.IdiotGame",
                 "Gabong.GabongGame": "#/components/schemas/Gabong.GabongGame",
@@ -9385,6 +10043,18 @@
             "Uno.GameEndedNotification": "#/components/schemas/Uno.GameEndedNotification",
             "Uno.RoundStartedNotification": "#/components/schemas/Uno.RoundStartedNotification",
             "Uno.RoundEndedNotification": "#/components/schemas/Uno.RoundEndedNotification",
+            "TruthOrTrump.PlayerViewOfGame": "#/components/schemas/TruthOrTrump.PlayerViewOfGame",
+            "TruthOrTrump.PutCardRequest": "#/components/schemas/TruthOrTrump.PutCardRequest",
+            "TruthOrTrump.DrawCardRequest": "#/components/schemas/TruthOrTrump.DrawCardRequest",
+            "TruthOrTrump.PassRequest": "#/components/schemas/TruthOrTrump.PassRequest",
+            "TruthOrTrump.CardResponse": "#/components/schemas/TruthOrTrump.CardResponse",
+            "TruthOrTrump.PlayerPutCardNotification": "#/components/schemas/TruthOrTrump.PlayerPutCardNotification",
+            "TruthOrTrump.PlayerDrewCardNotification": "#/components/schemas/TruthOrTrump.PlayerDrewCardNotification",
+            "TruthOrTrump.ItsYourTurnNotification": "#/components/schemas/TruthOrTrump.ItsYourTurnNotification",
+            "TruthOrTrump.ItsPlayersTurnNotification": "#/components/schemas/TruthOrTrump.ItsPlayersTurnNotification",
+            "TruthOrTrump.GameStartedNotification": "#/components/schemas/TruthOrTrump.GameStartedNotification",
+            "TruthOrTrump.GameEndedNotification": "#/components/schemas/TruthOrTrump.GameEndedNotification",
+            "TruthOrTrump.PlayerIsDoneNotification": "#/components/schemas/TruthOrTrump.PlayerIsDoneNotification",
             "TexasHoldEm.PlayerViewOfGame": "#/components/schemas/TexasHoldEm.PlayerViewOfGame",
             "TexasHoldEm.PlayerBettedNotification": "#/components/schemas/TexasHoldEm.PlayerBettedNotification",
             "TexasHoldEm.PlayerAllInNotification": "#/components/schemas/TexasHoldEm.PlayerAllInNotification",
@@ -9529,6 +10199,13 @@
                 "Uno.GameEndedNotification": "#/components/schemas/Uno.GameEndedNotification",
                 "Uno.RoundStartedNotification": "#/components/schemas/Uno.RoundStartedNotification",
                 "Uno.RoundEndedNotification": "#/components/schemas/Uno.RoundEndedNotification",
+                "TruthOrTrump.PlayerPutCardNotification": "#/components/schemas/TruthOrTrump.PlayerPutCardNotification",
+                "TruthOrTrump.PlayerDrewCardNotification": "#/components/schemas/TruthOrTrump.PlayerDrewCardNotification",
+                "TruthOrTrump.ItsYourTurnNotification": "#/components/schemas/TruthOrTrump.ItsYourTurnNotification",
+                "TruthOrTrump.ItsPlayersTurnNotification": "#/components/schemas/TruthOrTrump.ItsPlayersTurnNotification",
+                "TruthOrTrump.GameStartedNotification": "#/components/schemas/TruthOrTrump.GameStartedNotification",
+                "TruthOrTrump.GameEndedNotification": "#/components/schemas/TruthOrTrump.GameEndedNotification",
+                "TruthOrTrump.PlayerIsDoneNotification": "#/components/schemas/TruthOrTrump.PlayerIsDoneNotification",
                 "TexasHoldEm.PlayerBettedNotification": "#/components/schemas/TexasHoldEm.PlayerBettedNotification",
                 "TexasHoldEm.PlayerAllInNotification": "#/components/schemas/TexasHoldEm.PlayerAllInNotification",
                 "TexasHoldEm.PlayerCheckedNotification": "#/components/schemas/TexasHoldEm.PlayerCheckedNotification",
@@ -9624,6 +10301,9 @@
                 "Uno.PutWildRequest": "#/components/schemas/Uno.PutWildRequest",
                 "Uno.DrawCardRequest": "#/components/schemas/Uno.DrawCardRequest",
                 "Uno.PassRequest": "#/components/schemas/Uno.PassRequest",
+                "TruthOrTrump.PutCardRequest": "#/components/schemas/TruthOrTrump.PutCardRequest",
+                "TruthOrTrump.DrawCardRequest": "#/components/schemas/TruthOrTrump.DrawCardRequest",
+                "TruthOrTrump.PassRequest": "#/components/schemas/TruthOrTrump.PassRequest",
                 "TexasHoldEm.BetRequest": "#/components/schemas/TexasHoldEm.BetRequest",
                 "TexasHoldEm.FoldRequest": "#/components/schemas/TexasHoldEm.FoldRequest",
                 "TexasHoldEm.CheckRequest": "#/components/schemas/TexasHoldEm.CheckRequest",
@@ -9687,6 +10367,8 @@
                 "Yaniv.PutCardsResponse": "#/components/schemas/Yaniv.PutCardsResponse",
                 "Uno.UnoCardResponse": "#/components/schemas/Uno.UnoCardResponse",
                 "Uno.PlayerViewOfGame": "#/components/schemas/Uno.PlayerViewOfGame",
+                "TruthOrTrump.PlayerViewOfGame": "#/components/schemas/TruthOrTrump.PlayerViewOfGame",
+                "TruthOrTrump.CardResponse": "#/components/schemas/TruthOrTrump.CardResponse",
                 "TexasHoldEm.PlayerViewOfGame": "#/components/schemas/TexasHoldEm.PlayerViewOfGame",
                 "Idiot.SwapCardsResponse": "#/components/schemas/Idiot.SwapCardsResponse",
                 "Idiot.PullInResponse": "#/components/schemas/Idiot.PullInResponse",
@@ -10275,6 +10957,373 @@
             "readOnly": true
           },
           "isEliminated": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TruthOrTrump.CardResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterResponse"
+          },
+          {
+            "required": [
+              "card"
+            ],
+            "type": "object",
+            "properties": {
+              "card": {
+                "$ref": "#/components/schemas/Common.Card"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.DrawCardRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.GameEndedNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "players",
+              "winnerId",
+              "winnerName"
+            ],
+            "type": "object",
+            "properties": {
+              "players": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.PlayerData"
+                }
+              },
+              "winnerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "winnerName": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.GameStartedNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "gameId",
+              "playerViewOfGame"
+            ],
+            "type": "object",
+            "properties": {
+              "gameId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "playerViewOfGame": {
+                "$ref": "#/components/schemas/TruthOrTrump.PlayerViewOfGame"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.ItsPlayersTurnNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "playerId"
+            ],
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.ItsYourTurnNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "playerViewOfGame"
+            ],
+            "type": "object",
+            "properties": {
+              "playerViewOfGame": {
+                "$ref": "#/components/schemas/TruthOrTrump.PlayerViewOfGame"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.OtherTruthOrTrumpPlayer": {
+        "required": [
+          "hasChallengedClaim",
+          "playerId",
+          "playerName",
+          "score"
+        ],
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "hasChallengedClaim": {
+            "type": "boolean"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TruthOrTrump.PassRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerDrewCardNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "playerId"
+            ],
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerIsDoneNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "playerId"
+            ],
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerPutCardNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "card",
+              "playerId"
+            ],
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "card": {
+                "$ref": "#/components/schemas/Common.Card"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.PlayerViewOfGame": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterResponse"
+          },
+          {
+            "required": [
+              "hasAnyChallengedClaim",
+              "otherPlayers",
+              "score"
+            ],
+            "type": "object",
+            "properties": {
+              "currentCard": {
+                "$ref": "#/components/schemas/Common.Card"
+              },
+              "score": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "otherPlayers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TruthOrTrump.OtherTruthOrTrumpPlayer"
+                }
+              },
+              "hasAnyChallengedClaim": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.PutCardRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "required": [
+              "card"
+            ],
+            "type": "object",
+            "properties": {
+              "card": {
+                "$ref": "#/components/schemas/Common.Card"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.TruthOrTrumpGame": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Games.GameObject"
+          },
+          {
+            "required": [
+              "cardsDrawn",
+              "currentPlayer",
+              "currentPlayerIndex",
+              "deck",
+              "players",
+              "stockPile"
+            ],
+            "type": "object",
+            "properties": {
+              "deck": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              },
+              "stockPile": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              },
+              "cardsDrawn": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "players": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TruthOrTrump.TruthOrTrumpPlayer"
+                }
+              },
+              "currentPlayerIndex": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "currentPlayer": {
+                "$ref": "#/components/schemas/TruthOrTrump.TruthOrTrumpPlayer"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "TruthOrTrump.TruthOrTrumpPlayer": {
+        "required": [
+          "hasChallengedClaim",
+          "hasLost",
+          "hasWon",
+          "id",
+          "name",
+          "score"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "card": {
+            "$ref": "#/components/schemas/Common.Card"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hasChallengedClaim": {
+            "type": "boolean"
+          },
+          "hasLost": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "hasWon": {
             "type": "boolean",
             "readOnly": true
           }
