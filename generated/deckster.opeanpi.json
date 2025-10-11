@@ -116,8 +116,6 @@
             "ChatRoom.ChatResponse": "#/components/schemas/ChatRoom.ChatResponse",
             "CardsAgainstHumanity.GameStartedNotification": "#/components/schemas/CardsAgainstHumanity.GameStartedNotification",
             "CardsAgainstHumanity.PlayerViewOfGame": "#/components/schemas/CardsAgainstHumanity.PlayerViewOfGame",
-            "CardsAgainstHumanity.YouAreCzarNotification": "#/components/schemas/CardsAgainstHumanity.YouAreCzarNotification",
-            "CardsAgainstHumanity.PlayerIsCzarNotification": "#/components/schemas/CardsAgainstHumanity.PlayerIsCzarNotification",
             "CardsAgainstHumanity.PlayerPutWhiteCardsNotification": "#/components/schemas/CardsAgainstHumanity.PlayerPutWhiteCardsNotification",
             "CardsAgainstHumanity.PickTheFunniestCardsNotification": "#/components/schemas/CardsAgainstHumanity.PickTheFunniestCardsNotification",
             "CardsAgainstHumanity.RoundStartedNotification": "#/components/schemas/CardsAgainstHumanity.RoundStartedNotification",
@@ -290,8 +288,6 @@
             "CrazyEights.DiscardPileShuffledNotification": "#/components/schemas/CrazyEights.DiscardPileShuffledNotification",
             "ChatRoom.ChatNotification": "#/components/schemas/ChatRoom.ChatNotification",
             "CardsAgainstHumanity.GameStartedNotification": "#/components/schemas/CardsAgainstHumanity.GameStartedNotification",
-            "CardsAgainstHumanity.YouAreCzarNotification": "#/components/schemas/CardsAgainstHumanity.YouAreCzarNotification",
-            "CardsAgainstHumanity.PlayerIsCzarNotification": "#/components/schemas/CardsAgainstHumanity.PlayerIsCzarNotification",
             "CardsAgainstHumanity.PlayerPutWhiteCardsNotification": "#/components/schemas/CardsAgainstHumanity.PlayerPutWhiteCardsNotification",
             "CardsAgainstHumanity.PickTheFunniestCardsNotification": "#/components/schemas/CardsAgainstHumanity.PickTheFunniestCardsNotification",
             "CardsAgainstHumanity.RoundStartedNotification": "#/components/schemas/CardsAgainstHumanity.RoundStartedNotification",
@@ -3016,8 +3012,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "format": "uuid"
+            "type": "integer",
+            "format": "int32"
           },
           "text": {
             "type": "string"
@@ -3035,84 +3031,6 @@
             "type": "string"
           }
         }
-      },
-      "CardsAgainstHumanity.YouAreCzarNotification": {
-        "type": "object",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Protocol.DecksterNotification"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "blackCard": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "text": {
-                    "type": "string"
-                  },
-                  "blankCount": {
-                    "type": "integer",
-                    "format": "int32"
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      "CardsAgainstHumanity.BlackCard": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "text": {
-            "type": "string"
-          },
-          "blankCount": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "CardsAgainstHumanity.PlayerIsCzarNotification": {
-        "type": "object",
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Protocol.DecksterNotification"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "playerId": {
-                "type": "string",
-                "format": "uuid"
-              },
-              "blackCard": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "text": {
-                    "type": "string"
-                  },
-                  "blankCount": {
-                    "type": "integer",
-                    "format": "int32"
-                  }
-                }
-              }
-            }
-          }
-        ]
       },
       "CardsAgainstHumanity.PlayerPutWhiteCardsNotification": {
         "type": "object",
@@ -3144,8 +3062,8 @@
                 "type": "object",
                 "properties": {
                   "id": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "integer",
+                    "format": "int32"
                   },
                   "text": {
                     "type": "string"
@@ -3166,6 +3084,22 @@
           }
         ]
       },
+      "CardsAgainstHumanity.BlackCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "text": {
+            "type": "string"
+          },
+          "blankCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "CardsAgainstHumanity.RoundStartedNotification": {
         "type": "object",
         "allOf": [
@@ -3183,8 +3117,8 @@
                 "type": "object",
                 "properties": {
                   "id": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "integer",
+                    "format": "int32"
                   },
                   "text": {
                     "type": "string"
@@ -3264,11 +3198,30 @@
           {
             "type": "object",
             "properties": {
+              "blackCard": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "blankCount": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              },
               "funniestCards": {
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/CardsAgainstHumanity.WhiteCard"
                 }
+              },
+              "reasoning": {
+                "type": "string"
               }
             }
           }

@@ -37,12 +37,13 @@ public class CardsAgainstHumanityGameTest
             await game.PlayWhiteCards(new PlayWhiteCardsRequest
             {
                 PlayerId = player.Id,
-                WhiteCards = player.WhiteCards.Take(game.BlackCard.BlankCount).ToArray(),
+                WhiteCards = player.WhiteCards.Take(game.BlackCard.BlankCount).ToArray()
             });
         }
         
         var response = await game.PickFunniestCards(new PickFunniestCardsRequest
         {
+            BlackCard = game.BlackCard,
             PlayerId = game.CurrentCzar.Id,
             FunniestCards = game.Players[1].PlayedCards
         });
@@ -62,6 +63,7 @@ public class CardsAgainstHumanityGameTest
         {
             var r = await game.PickFunniestCards(new PickFunniestCardsRequest
             {
+                BlackCard = game.BlackCard,
                 PlayerId = player.Id,
                 FunniestCards = []
             });
@@ -80,7 +82,7 @@ public class CardsAgainstHumanityGameTest
             InitialSeed = 0
         });
 
-        game.CzarPlayerIndex = 0;
+        game.CurrentCzarIndex = 0;
         return game;
     }
 }

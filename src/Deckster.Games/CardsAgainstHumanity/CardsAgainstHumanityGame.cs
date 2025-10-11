@@ -15,7 +15,7 @@ public class CardsAgainstHumanityGame : GameObject
     public event NotifyAll<GameEndedNotification>? GameEnded; 
     public event NotifyPlayer<YouGotWhiteCardsNotification>? YouGotWhiteCards; 
     
-    public int CzarPlayerIndex { get; set; } 
+    public int CurrentCzarIndex { get; set; } 
     public List<BlackCard> BlackPile { get; init; } = [];
     
     private readonly Lock _whitePileLock = new();
@@ -25,7 +25,7 @@ public class CardsAgainstHumanityGame : GameObject
     public BlackCard BlackCard => BlackPile.Peek();
     
     public List<CardsAgainstHumanityPlayer> Players { get; init; } = [];
-    public CardsAgainstHumanityPlayer CurrentCzar => State == GameState.Finished ? CardsAgainstHumanityPlayer.Null : Players[CzarPlayerIndex];
+    public CardsAgainstHumanityPlayer CurrentCzar => State == GameState.Finished ? CardsAgainstHumanityPlayer.Null : Players[CurrentCzarIndex];
     
     public IEnumerable<CardsAgainstHumanityPlayer> CurrentOpponents() => Players.Where(p => p != CurrentCzar);
     
@@ -41,8 +41,9 @@ public class CardsAgainstHumanityGame : GameObject
                 Id = p.Id,
                 Name = p.Name,
             }).ToList(),
-            BlackPile = created.BlackCards,
-            WhitePile = created.WhiteCards,
+            Seed = created.InitialSeed,
+            BlackPile = created.BlackCards.ToList(),
+            WhitePile = created.WhiteCards.ToList(),
         };
 
         game.Reset();
@@ -58,7 +59,7 @@ public class CardsAgainstHumanityGame : GameObject
                 player.WhiteCards.Add(WhitePile.Pop());
             }
         }
-        CzarPlayerIndex = new Random(Seed).Next(0, Players.Count);
+        CurrentCzarIndex = new Random(Seed).Next(0, Players.Count);
     }
 
     public async Task<EmptyResponse> PickFunniestCards(PickFunniestCardsRequest request)
@@ -67,6 +68,13 @@ public class CardsAgainstHumanityGame : GameObject
         if (request.PlayerId != CurrentCzar.Id)
         {
             response = new EmptyResponse("You are not the Czar.");
+            await RespondAsync(request.PlayerId, response);
+            return response;
+        }
+
+        if (request.BlackCard.Id != BlackCard.Id)
+        {
+            response = new EmptyResponse("That's not the correct black card.");
             await RespondAsync(request.PlayerId, response);
             return response;
         }
@@ -120,7 +128,7 @@ public class CardsAgainstHumanityGame : GameObject
         response = EmptyResponse.Ok;
         await RespondAsync(request.PlayerId, response);
         
-        CzarPlayerIndex = CzarPlayerIndex >= Players.Count - 1 ? 0 : CzarPlayerIndex + 1;
+        CurrentCzarIndex = CurrentCzarIndex >= Players.Count - 1 ? 0 : CurrentCzarIndex + 1;
         await NotifyNewRoundAsync();
         
         return response;
@@ -128,7 +136,6 @@ public class CardsAgainstHumanityGame : GameObject
 
     public async Task<PlayerViewOfGame> PlayWhiteCards(PlayWhiteCardsRequest request)
     {
-        IncrementSeed();
         var playerId = request.PlayerId;
 
         PlayerViewOfGame response;
@@ -186,7 +193,7 @@ public class CardsAgainstHumanityGame : GameObject
         return true;
     }
 
-    protected override GameState GetState() => Players.Any(p => p.BlackCards.Count >= 10) ? GameState.Finished : GameState.Running;
+    protected override GameState GetState() => Players.Any(p => p.BlackCards.Count >= 5) ? GameState.Finished : GameState.Running;
 
     public override async Task StartAsync()
     {

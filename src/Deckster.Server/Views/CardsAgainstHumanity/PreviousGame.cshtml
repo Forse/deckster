@@ -1,0 +1,11 @@
+@model Deckster.Server.Data.Historic<Deckster.Games.CardsAgainstHumanity.CardsAgainstHumanityGame>
+
+<h1>Cards against humanity</h1>
+<b>@Model.Game.Name</b>
+<cards-against-humanity-game id="game"></cards-against-humanity-game>
+<script type="module" src="/js/games/cards-against-humanity/CardsAgainstHumanityGameElement.js"></script>
+<script type="module">
+    (function(){
+        document.getElementById("game").model = @Html.Raw(Json.Serialize(Model));
+    })();
+</script>
