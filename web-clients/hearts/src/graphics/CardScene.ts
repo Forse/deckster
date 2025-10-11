@@ -466,6 +466,11 @@ export class CardScene {
             // Remove from playerCards array (but don't dispose or remove from scene yet)
             this.playerCards.splice(cardIndex, 1);
 
+            // Add to currentTrickCards IMMEDIATELY (before animation)
+            // This prevents race conditions where other players' notifications
+            // think it's a new trick while our animation is running
+            this.currentTrickCards.push(card3D);
+
             // Get target position for the trick
             const trickPositions = [
                 new THREE.Vector3(0, 0.11, 2),      // South (current player)
@@ -477,9 +482,6 @@ export class CardScene {
 
             // Animate the card to the trick position
             await card3D.animateToPosition(targetPosition, 500);
-
-            // Add to currentTrickCards
-            this.currentTrickCards.push(card3D);
 
             // Rearrange remaining player cards
             this.rearrangePlayerCards();
@@ -547,12 +549,7 @@ export class CardScene {
     }
 
     public clearTrick(): void {
-        // Don't clear trick if animation is in progress
-        if (this.isAnimatingTrick) {
-            console.log('Skipping clearTrick - animation in progress');
-            return;
-        }
-
+        console.log(`🗑️ Clearing trick (${this.currentTrickCards.length} cards)`);
         this.currentTrickCards.forEach(card => {
             this.scene.remove(card.mesh);
             card.dispose();

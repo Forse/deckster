@@ -317,7 +317,18 @@ export class HeartsGame {
         });
 
         this.client.onPlayerPlayedCard(async (data) => {
-            console.log('Player played card:', data);
+            console.log('🃏 PlayerPlayedCard notification:', data);
+            console.log('  - Notification playerId:', data.playerId);
+            console.log('  - My playerId:', this.playerId);
+            console.log('  - Are they equal?', data.playerId === this.playerId);
+            console.log('  - Type of notification playerId:', typeof data.playerId);
+            console.log('  - Type of my playerId:', typeof this.playerId);
+
+            // Skip if this is our own card - playCard will handle everything
+            if (data.playerId === this.playerId) {
+                console.log('✅ Skipping notification for our own card - already handled by playCard');
+                return;
+            }
 
             // Detect if this is the start of a new trick (no cards on table)
             if (this.scene.currentTrickCards.length === 0) {
@@ -331,12 +342,6 @@ export class HeartsGame {
 
             // Log to dev console
             this.ui.logCardPlay(playerName, cardStr);
-
-            // Skip if this is our own card - playCard will handle the animation
-            if (data.playerId === this.playerId) {
-                console.log('Skipping notification for our own card - animation handled by playCard');
-                return;
-            }
 
             // Get player's position in the scene
             const playerPosition = this.playerPositions.get(data.playerId) ?? 0;
@@ -452,24 +457,28 @@ export class HeartsGame {
         }
 
         // Update current trick
-        // Only update trick if there are cards to show AND we're not animating
-        // Skip trick update if animation is in progress to avoid duplicates
+        // DON'T clear or rebuild the trick during animations
+        // The onTrickCompleted handler is responsible for clearing tricks
+        // We only need to sync if we're out of sync (shouldn't happen normally)
         if (this.scene.isAnimating()) {
             console.log('Skipping trick update - animation in progress');
             return;
         }
 
-        if (state.currentTrick && state.currentTrick.length > 0) {
-            this.scene.clearTrick();
-            for (const cardPlay of state.currentTrick) {
-                // Use the player's actual position, not the array index
-                const playerPosition = this.playerPositions.get(cardPlay.playerId) ?? 0;
-                console.log(`Adding trick card for player ${cardPlay.playerId} at position ${playerPosition}`);
-                await this.scene.addTrickCard(cardPlay.card, playerPosition);
+        // If there's a mismatch between state and scene, sync it
+        // This handles edge cases like reconnection or state recovery
+        if (state.currentTrick) {
+            const stateTrickCount = state.currentTrick.length;
+            const sceneTrickCount = this.scene.currentTrickCards.length;
+
+            if (stateTrickCount !== sceneTrickCount) {
+                console.log(`Trick count mismatch: state=${stateTrickCount}, scene=${sceneTrickCount}. Resyncing...`);
+                this.scene.clearTrick();
+                for (const cardPlay of state.currentTrick) {
+                    const playerPosition = this.playerPositions.get(cardPlay.playerId) ?? 0;
+                    await this.scene.addTrickCard(cardPlay.card, playerPosition);
+                }
             }
-        } else if (state.currentTrick && state.currentTrick.length === 0) {
-            // Empty trick means we should clear
-            this.scene.clearTrick();
         }
     }
 
