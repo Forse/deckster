@@ -186,7 +186,7 @@ public class CardsAgainstHumanityGame : GameObject
         return true;
     }
 
-    protected override GameState GetState() => Players.Any(p => p.BlackCards.Count >= 10) ? GameState.Finished : GameState.Running;
+    protected override GameState GetState() => Players.Any(p => p.BlackCards.Count >= 5) ? GameState.Finished : GameState.Running;
 
     public override async Task StartAsync()
     {

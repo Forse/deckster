@@ -1,32 +1,5 @@
-export class CardsAgainstHumanityGame {
-  
-  /**
-   * @param {CardsAgainstHumanityGame} o
-   * @returns {CardsAgainstHumanityGame}
-   */
-  static parse(o) {
-    
-  }
-}
-
-export class HistoricCardsAgainstHumanityGame {
-  
-  events = [];
-  /** @type {number} */
-  lastVersion = 0;
-  /** @type {CardsAgainstHumanityGame} */
-  game = undefined;
-
-  /** 
-   * @param {HistoricCardsAgainstHumanityGame} o
-   * @returns {HistoricCardsAgainstHumanityGame}
-   */
-  static parse(o) {
-    const ret = new HistoricCardsAgainstHumanityGame();
-    ret.lastVersion = o.lastVersion;
-    ret.game = CardsAgainstHumanityGame.parse(o.game);
-  }
-}
+import {html} from "../../html.js";
+import {HistoricCardsAgainstHumanityGame} from "./HistoricCardsAgainstHumanityGame.js";
 
 export class CardsAgainstHumanityGameElement extends HTMLElement { 
   
@@ -34,45 +7,61 @@ export class CardsAgainstHumanityGameElement extends HTMLElement {
   #rendered = false;
   /** @type {HistoricCardsAgainstHumanityGame | undefined} */
   #model = undefined;
-  
-  static get observedAttributes() {
-    return ["game"];
-  }
 
   constructor() {
     super();
   }
   
-  attributeChangedCallback(name, oldValue, newValue){
-    if (oldValue === newValue) {
+  set model(value) {
+    if (!value) {
+      this.#model = undefined;
       return;
     }
-
-    switch(name) {
-      case "game":
-        this.#model = newValue;
-        this.#rendered = false;
-        this.#render();
-        break;
-    }
+    
+    this.#model = HistoricCardsAgainstHumanityGame.parse(value);
+    this.#rendered = false;
+    this.#render();
   }
-
-
+  
+  get model() {
+    return this.#model;
+  }
+  
   connectedCallback() {
     this.#render();
   }
   
   #render() {
     const model = this.#model;
-    if (this.#rendered || !this.model) {
+    if (this.#rendered === true || !model) {
       return;
     }
-    this.#rendered = true;
     
-    this.innerHTML = `
-      <h1>Cards Against Humanity</h1>
-      <p>To be replaced</p>
-    `;
+    this.style.display = "flex";
+    this.style.flexDirection = "column";
+    this.style.alignItems = "stretch";
+    this.style.alignItems = "stretch";
+    
+    const current = html`<div style="display:flex; flex-direction: column;">
+        <div>Czar: ${model.game.currentCzar.name}</div>
+        <div>Black card: ${model.game.blackCard.text}</div>
+        <div>${model.lastEventDisplay}</div>
+    </div>`;
+    
+    this.appendChild(current);
+    
+    for (const player of model.game.players) {
+      const container = html`<div><div>${player.name}</div><div>White cards:</div></div>`;
+      const ul = html`<ul></ul>`;
+      container.appendChild(ul);
+      for(const whiteCard of player.whiteCards) {
+        const li = html`<li>${whiteCard.text}</li>`;
+        ul.appendChild(li);
+      }
+      this.appendChild(container);
+    }
+
+    this.#rendered = true;
   }
 }
 
