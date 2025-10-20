@@ -2,6 +2,7 @@ using Deckster.Server.Games.Bullshit;
 using Deckster.Server.Games.ChatRoom;
 using Deckster.Server.Games.CrazyEights;
 using Deckster.Server.Games.Gabong;
+using Deckster.Server.Games.Hearts;
 using Deckster.Server.Games.Idiot;
 using Deckster.Server.Games.TexasHoldEm;
 using Deckster.Server.Games.Uno;
@@ -22,6 +23,7 @@ public static class DecksterServiceExtensions
         services.AddTransient<GabongGameHost>();
         services.AddTransient<IdiotGameHost>();
         services.AddTransient<YanivGameHost>();
+        services.AddTransient<HeartsGameHost>();
         return services;
     }
 }

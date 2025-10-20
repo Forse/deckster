@@ -28,6 +28,13 @@ class Program
                 b.AddJsonFile("appsettings.local.json", true);
                 b.AddEnvironmentVariables();
             });
+            builder.Services.AddLogging(logging =>
+            {
+                logging.AddSimpleConsole(simple =>
+                {
+                    simple.SingleLine = true;
+                });
+            });
             builder.Logging.AddConfiguration();
             
             

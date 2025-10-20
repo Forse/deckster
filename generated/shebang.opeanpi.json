@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.1",
+  "openapi": "3.0.4",
   "info": {
     "title": "Deckster.Server",
     "version": "1.0"
@@ -2574,6 +2574,653 @@
       "get": {
         "tags": [
           "Gabong"
+        ],
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/hearts/description": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/hearts/metadata": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta.GameMeta"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta.GameMeta"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta.GameMeta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameOverviewVm"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameOverviewVm"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameOverviewVm"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts/games": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Controllers.GameVm"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Controllers.GameVm"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Controllers.GameVm"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts/games/{name}": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Hearts"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.GameVm"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts/games/{name}/bot": {
+      "post": {
+        "tags": [
+          "Hearts"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts/previousgames": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Hearts.HeartsGame"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Hearts.HeartsGame"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Hearts.HeartsGame"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts/previousgames/{id}": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricHeartsGame"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricHeartsGame"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricHeartsGame"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts/previousgames/{id}/{version}": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricHeartsGame"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricHeartsGame"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data.HistoricHeartsGame"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts/create/{name}": {
+      "post": {
+        "tags": [
+          "Hearts"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts/create": {
+      "post": {
+        "tags": [
+          "Hearts"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts/games/{name}/start": {
+      "post": {
+        "tags": [
+          "Hearts"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Core.GameInfo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Controllers.ResponseMessage"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hearts/join/{gameName}": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "parameters": [
+          {
+            "name": "gameName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/hearts/join/{connectionId}/finish": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "parameters": [
+          {
+            "name": "connectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/hearts/spectate/{gameName}": {
+      "get": {
+        "tags": [
+          "Hearts"
+        ],
+        "parameters": [
+          {
+            "name": "gameName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/hearts/spectate/{connectionId}/finish": {
+      "get": {
+        "tags": [
+          "Hearts"
         ],
         "parameters": [
           {
@@ -6554,6 +7201,7 @@
             "Uno.UnoGame": "#/components/schemas/Uno.UnoGame",
             "TexasHoldEm.TexasHoldEmGame": "#/components/schemas/TexasHoldEm.TexasHoldEmGame",
             "Idiot.IdiotGame": "#/components/schemas/Idiot.IdiotGame",
+            "Hearts.HeartsGame": "#/components/schemas/Hearts.HeartsGame",
             "Gabong.GabongGame": "#/components/schemas/Gabong.GabongGame",
             "CrazyEights.CrazyEightsGame": "#/components/schemas/CrazyEights.CrazyEightsGame",
             "ChatRoom.ChatRoom": "#/components/schemas/ChatRoom.ChatRoom",
@@ -6593,6 +7241,15 @@
         "properties": {
           "game": {
             "$ref": "#/components/schemas/Gabong.GabongGame"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Data.HistoricHeartsGame": {
+        "type": "object",
+        "properties": {
+          "game": {
+            "$ref": "#/components/schemas/Hearts.HeartsGame"
           }
         },
         "additionalProperties": false
@@ -7347,6 +8004,7 @@
                 "Uno.UnoGame": "#/components/schemas/Uno.UnoGame",
                 "TexasHoldEm.TexasHoldEmGame": "#/components/schemas/TexasHoldEm.TexasHoldEmGame",
                 "Idiot.IdiotGame": "#/components/schemas/Idiot.IdiotGame",
+                "Hearts.HeartsGame": "#/components/schemas/Hearts.HeartsGame",
                 "Gabong.GabongGame": "#/components/schemas/Gabong.GabongGame",
                 "CrazyEights.CrazyEightsGame": "#/components/schemas/CrazyEights.CrazyEightsGame",
                 "ChatRoom.ChatRoom": "#/components/schemas/ChatRoom.ChatRoom",
@@ -7432,6 +8090,444 @@
               "connectionId": {
                 "type": "string",
                 "format": "uuid"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.Direction": {
+        "enum": [
+          "Left",
+          "Above",
+          "Right"
+        ],
+        "type": "string"
+      },
+      "Hearts.ExchangeCardsRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "required": [
+              "cards"
+            ],
+            "type": "object",
+            "properties": {
+              "cards": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.ExchangeCardsResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterResponse"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.GameStartedNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "gameId",
+              "playerViewOfGame"
+            ],
+            "type": "object",
+            "properties": {
+              "gameId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "playerViewOfGame": {
+                "$ref": "#/components/schemas/Hearts.PlayerViewOfGame"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.HeartsGame": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Games.GameObject"
+          },
+          {
+            "required": [
+              "deck",
+              "heartsAreBroken",
+              "players",
+              "playersPassedCards",
+              "roundNumber",
+              "table",
+              "trickNumber"
+            ],
+            "type": "object",
+            "properties": {
+              "players": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Hearts.HeartsGamePlayer"
+                }
+              },
+              "deck": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              },
+              "roundNumber": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "trickNumber": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "currentSuit": {
+                "$ref": "#/components/schemas/Common.Suit"
+              },
+              "heartsAreBroken": {
+                "type": "boolean"
+              },
+              "playersPassedCards": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/System.ValueTupleHeartsGamePlayer,HeartsGamePlayer,Card[]"
+                }
+              },
+              "table": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Hearts.PlayedCard"
+                }
+              },
+              "waitingForPlayerId": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.HeartsGamePlayer": {
+        "required": [
+          "cardsWon",
+          "hand",
+          "id",
+          "name",
+          "points"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "hand": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.Card"
+            }
+          },
+          "cardsWon": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.Card"
+            }
+          },
+          "points": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Hearts.ItsYourTurnNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "playerViewOfGame"
+            ],
+            "type": "object",
+            "properties": {
+              "playerViewOfGame": {
+                "$ref": "#/components/schemas/Hearts.PlayerViewOfGame"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.OtherHeartsPlayer": {
+        "required": [
+          "name",
+          "numberOfCards",
+          "playerId",
+          "points"
+        ],
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "numberOfCards": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "points": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Hearts.PlayedCard": {
+        "required": [
+          "card",
+          "playerId"
+        ],
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "card": {
+            "$ref": "#/components/schemas/Common.Card"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Hearts.PlayerPutCardNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "card",
+              "playerId"
+            ],
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "card": {
+                "$ref": "#/components/schemas/Common.Card"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.PlayerViewOfGame": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterResponse"
+          },
+          {
+            "required": [
+              "above",
+              "hand",
+              "heartsAreBroken",
+              "left",
+              "points",
+              "right",
+              "table",
+              "trickNumber"
+            ],
+            "type": "object",
+            "properties": {
+              "trickNumber": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "currentSuit": {
+                "$ref": "#/components/schemas/Common.Suit"
+              },
+              "table": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Hearts.PlayedCard"
+                }
+              },
+              "hand": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              },
+              "points": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "heartsAreBroken": {
+                "type": "boolean"
+              },
+              "left": {
+                "$ref": "#/components/schemas/Hearts.OtherHeartsPlayer"
+              },
+              "above": {
+                "$ref": "#/components/schemas/Hearts.OtherHeartsPlayer"
+              },
+              "right": {
+                "$ref": "#/components/schemas/Hearts.OtherHeartsPlayer"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.PlayerWonTrickNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "playerId"
+            ],
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.PutCardRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterRequest"
+          },
+          {
+            "required": [
+              "card"
+            ],
+            "type": "object",
+            "properties": {
+              "card": {
+                "$ref": "#/components/schemas/Common.Card"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.PutCardResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerViewOfGame": {
+                "$ref": "#/components/schemas/Hearts.PlayerViewOfGame"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.ReceivedCardsNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "newCards",
+              "playerViewOfGame",
+              "senderId"
+            ],
+            "type": "object",
+            "properties": {
+              "senderId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "newCards": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.Card"
+                }
+              },
+              "playerViewOfGame": {
+                "$ref": "#/components/schemas/Hearts.PlayerViewOfGame"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.TimeToPassCardsNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "required": [
+              "direction",
+              "playerViewOfGame"
+            ],
+            "type": "object",
+            "properties": {
+              "direction": {
+                "$ref": "#/components/schemas/Hearts.Direction"
+              },
+              "playerViewOfGame": {
+                "$ref": "#/components/schemas/Hearts.PlayerViewOfGame"
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Hearts.WaitingForOpponentNotification": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "playerId": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true
               }
             },
             "additionalProperties": false
@@ -8301,6 +9397,18 @@
             "Idiot.GameStartedNotification": "#/components/schemas/Idiot.GameStartedNotification",
             "Idiot.GameEndedNotification": "#/components/schemas/Idiot.GameEndedNotification",
             "Idiot.ItsTimeToSwapCardsNotification": "#/components/schemas/Idiot.ItsTimeToSwapCardsNotification",
+            "Hearts.GameStartedNotification": "#/components/schemas/Hearts.GameStartedNotification",
+            "Hearts.TimeToPassCardsNotification": "#/components/schemas/Hearts.TimeToPassCardsNotification",
+            "Hearts.ReceivedCardsNotification": "#/components/schemas/Hearts.ReceivedCardsNotification",
+            "Hearts.WaitingForOpponentNotification": "#/components/schemas/Hearts.WaitingForOpponentNotification",
+            "Hearts.ItsYourTurnNotification": "#/components/schemas/Hearts.ItsYourTurnNotification",
+            "Hearts.PlayerWonTrickNotification": "#/components/schemas/Hearts.PlayerWonTrickNotification",
+            "Hearts.PlayerPutCardNotification": "#/components/schemas/Hearts.PlayerPutCardNotification",
+            "Hearts.ExchangeCardsRequest": "#/components/schemas/Hearts.ExchangeCardsRequest",
+            "Hearts.ExchangeCardsResponse": "#/components/schemas/Hearts.ExchangeCardsResponse",
+            "Hearts.PutCardRequest": "#/components/schemas/Hearts.PutCardRequest",
+            "Hearts.PutCardResponse": "#/components/schemas/Hearts.PutCardResponse",
+            "Hearts.PlayerViewOfGame": "#/components/schemas/Hearts.PlayerViewOfGame",
             "Gabong.GabongGameNotification": "#/components/schemas/Gabong.GabongGameNotification",
             "Gabong.GabongPlayerNotification": "#/components/schemas/Gabong.GabongPlayerNotification",
             "Gabong.PlayerPutCardNotification": "#/components/schemas/Gabong.PlayerPutCardNotification",
@@ -8418,6 +9526,13 @@
                 "Idiot.GameStartedNotification": "#/components/schemas/Idiot.GameStartedNotification",
                 "Idiot.GameEndedNotification": "#/components/schemas/Idiot.GameEndedNotification",
                 "Idiot.ItsTimeToSwapCardsNotification": "#/components/schemas/Idiot.ItsTimeToSwapCardsNotification",
+                "Hearts.GameStartedNotification": "#/components/schemas/Hearts.GameStartedNotification",
+                "Hearts.TimeToPassCardsNotification": "#/components/schemas/Hearts.TimeToPassCardsNotification",
+                "Hearts.ReceivedCardsNotification": "#/components/schemas/Hearts.ReceivedCardsNotification",
+                "Hearts.WaitingForOpponentNotification": "#/components/schemas/Hearts.WaitingForOpponentNotification",
+                "Hearts.ItsYourTurnNotification": "#/components/schemas/Hearts.ItsYourTurnNotification",
+                "Hearts.PlayerWonTrickNotification": "#/components/schemas/Hearts.PlayerWonTrickNotification",
+                "Hearts.PlayerPutCardNotification": "#/components/schemas/Hearts.PlayerPutCardNotification",
                 "Gabong.GabongGameNotification": "#/components/schemas/Gabong.GabongGameNotification",
                 "Gabong.GabongPlayerNotification": "#/components/schemas/Gabong.GabongPlayerNotification",
                 "Gabong.PlayerPutCardNotification": "#/components/schemas/Gabong.PlayerPutCardNotification",
@@ -8494,6 +9609,8 @@
                 "Idiot.DrawCardsRequest": "#/components/schemas/Idiot.DrawCardsRequest",
                 "Idiot.PullInDiscardPileRequest": "#/components/schemas/Idiot.PullInDiscardPileRequest",
                 "Idiot.PutChanceCardRequest": "#/components/schemas/Idiot.PutChanceCardRequest",
+                "Hearts.ExchangeCardsRequest": "#/components/schemas/Hearts.ExchangeCardsRequest",
+                "Hearts.PutCardRequest": "#/components/schemas/Hearts.PutCardRequest",
                 "Gabong.PenalizePlayerForTakingTooLongRequest": "#/components/schemas/Gabong.PenalizePlayerForTakingTooLongRequest",
                 "Gabong.PenalizePlayerForTooManyCardsRequest": "#/components/schemas/Gabong.PenalizePlayerForTooManyCardsRequest",
                 "Gabong.GabongRequest": "#/components/schemas/Gabong.GabongRequest",
@@ -8548,6 +9665,9 @@
                 "Idiot.PullInResponse": "#/components/schemas/Idiot.PullInResponse",
                 "Idiot.DrawCardsResponse": "#/components/schemas/Idiot.DrawCardsResponse",
                 "Idiot.PutBlindCardResponse": "#/components/schemas/Idiot.PutBlindCardResponse",
+                "Hearts.ExchangeCardsResponse": "#/components/schemas/Hearts.ExchangeCardsResponse",
+                "Hearts.PutCardResponse": "#/components/schemas/Hearts.PutCardResponse",
+                "Hearts.PlayerViewOfGame": "#/components/schemas/Hearts.PlayerViewOfGame",
                 "Gabong.GabongResponse": "#/components/schemas/Gabong.GabongResponse",
                 "Gabong.GabongCardResponse": "#/components/schemas/Gabong.GabongCardResponse",
                 "Gabong.ActionResponse": "#/components/schemas/Gabong.ActionResponse",
@@ -8562,6 +9682,10 @@
             }
           }
         ]
+      },
+      "System.ValueTupleHeartsGamePlayer,HeartsGamePlayer,Card[]": {
+        "type": "object",
+        "additionalProperties": false
       },
       "TexasHoldEm.BetRequest": {
         "allOf": [

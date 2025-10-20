@@ -1,4 +1,4 @@
-openapi: 3.0.1
+openapi: 3.0.4
 info:
   title: Deckster
   description: Deckster
@@ -87,6 +87,18 @@ components:
           Idiot.GameStartedNotification: '#/components/schemas/Idiot.GameStartedNotification'
           Idiot.GameEndedNotification: '#/components/schemas/Idiot.GameEndedNotification'
           Idiot.ItsTimeToSwapCardsNotification: '#/components/schemas/Idiot.ItsTimeToSwapCardsNotification'
+          Hearts.GameStartedNotification: '#/components/schemas/Hearts.GameStartedNotification'
+          Hearts.PlayerViewOfGame: '#/components/schemas/Hearts.PlayerViewOfGame'
+          Hearts.TimeToPassCardsNotification: '#/components/schemas/Hearts.TimeToPassCardsNotification'
+          Hearts.ReceivedCardsNotification: '#/components/schemas/Hearts.ReceivedCardsNotification'
+          Hearts.WaitingForOpponentNotification: '#/components/schemas/Hearts.WaitingForOpponentNotification'
+          Hearts.ItsYourTurnNotification: '#/components/schemas/Hearts.ItsYourTurnNotification'
+          Hearts.PlayerWonTrickNotification: '#/components/schemas/Hearts.PlayerWonTrickNotification'
+          Hearts.PlayerPutCardNotification: '#/components/schemas/Hearts.PlayerPutCardNotification'
+          Hearts.ExchangeCardsRequest: '#/components/schemas/Hearts.ExchangeCardsRequest'
+          Hearts.ExchangeCardsResponse: '#/components/schemas/Hearts.ExchangeCardsResponse'
+          Hearts.PutCardRequest: '#/components/schemas/Hearts.PutCardRequest'
+          Hearts.PutCardResponse: '#/components/schemas/Hearts.PutCardResponse'
           Gabong.PenalizePlayerForTakingTooLongRequest: '#/components/schemas/Gabong.PenalizePlayerForTakingTooLongRequest'
           Gabong.PenalizePlayerForTooManyCardsRequest: '#/components/schemas/Gabong.PenalizePlayerForTooManyCardsRequest'
           Gabong.ActionResponse: '#/components/schemas/Gabong.ActionResponse'
@@ -177,6 +189,8 @@ components:
           Idiot.DrawCardsRequest: '#/components/schemas/Idiot.DrawCardsRequest'
           Idiot.PullInDiscardPileRequest: '#/components/schemas/Idiot.PullInDiscardPileRequest'
           Idiot.PutChanceCardRequest: '#/components/schemas/Idiot.PutChanceCardRequest'
+          Hearts.ExchangeCardsRequest: '#/components/schemas/Hearts.ExchangeCardsRequest'
+          Hearts.PutCardRequest: '#/components/schemas/Hearts.PutCardRequest'
           Gabong.PenalizePlayerForTakingTooLongRequest: '#/components/schemas/Gabong.PenalizePlayerForTakingTooLongRequest'
           Gabong.PenalizePlayerForTooManyCardsRequest: '#/components/schemas/Gabong.PenalizePlayerForTooManyCardsRequest'
           CrazyEights.PutCardRequest: '#/components/schemas/CrazyEights.PutCardRequest'
@@ -242,6 +256,13 @@ components:
           Idiot.GameStartedNotification: '#/components/schemas/Idiot.GameStartedNotification'
           Idiot.GameEndedNotification: '#/components/schemas/Idiot.GameEndedNotification'
           Idiot.ItsTimeToSwapCardsNotification: '#/components/schemas/Idiot.ItsTimeToSwapCardsNotification'
+          Hearts.GameStartedNotification: '#/components/schemas/Hearts.GameStartedNotification'
+          Hearts.TimeToPassCardsNotification: '#/components/schemas/Hearts.TimeToPassCardsNotification'
+          Hearts.ReceivedCardsNotification: '#/components/schemas/Hearts.ReceivedCardsNotification'
+          Hearts.WaitingForOpponentNotification: '#/components/schemas/Hearts.WaitingForOpponentNotification'
+          Hearts.ItsYourTurnNotification: '#/components/schemas/Hearts.ItsYourTurnNotification'
+          Hearts.PlayerWonTrickNotification: '#/components/schemas/Hearts.PlayerWonTrickNotification'
+          Hearts.PlayerPutCardNotification: '#/components/schemas/Hearts.PlayerPutCardNotification'
           CrazyEights.PlayerPutCardNotification: '#/components/schemas/CrazyEights.PlayerPutCardNotification'
           CrazyEights.PlayerPutEightNotification: '#/components/schemas/CrazyEights.PlayerPutEightNotification'
           CrazyEights.PlayerDrewCardNotification: '#/components/schemas/CrazyEights.PlayerDrewCardNotification'
@@ -295,6 +316,9 @@ components:
           Idiot.PullInResponse: '#/components/schemas/Idiot.PullInResponse'
           Idiot.DrawCardsResponse: '#/components/schemas/Idiot.DrawCardsResponse'
           Idiot.PutBlindCardResponse: '#/components/schemas/Idiot.PutBlindCardResponse'
+          Hearts.PlayerViewOfGame: '#/components/schemas/Hearts.PlayerViewOfGame'
+          Hearts.ExchangeCardsResponse: '#/components/schemas/Hearts.ExchangeCardsResponse'
+          Hearts.PutCardResponse: '#/components/schemas/Hearts.PutCardResponse'
           Gabong.ActionResponse: '#/components/schemas/Gabong.ActionResponse'
           CrazyEights.CardResponse: '#/components/schemas/CrazyEights.CardResponse'
           CrazyEights.PlayerViewOfGame: '#/components/schemas/CrazyEights.PlayerViewOfGame'
@@ -1494,6 +1518,537 @@ components:
         cardsFacingDownCount:
           type: integer
           format: int32
+    Hearts.GameStartedNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            gameId:
+              type: string
+              format: uuid
+            playerViewOfGame:
+              type: object
+              allOf:
+                - $ref: '#/components/schemas/Protocol.DecksterResponse'
+                - type: object
+                  properties:
+                    trickNumber:
+                      type: integer
+                      format: int32
+                    currentSuit:
+                      type: string
+                    table:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Hearts.PlayedCard'
+                    hand:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Common.Card'
+                    points:
+                      type: integer
+                      format: int32
+                    heartsAreBroken:
+                      type: boolean
+                    left:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+                    above:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+                    right:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+    Hearts.PlayerViewOfGame:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterResponse'
+        - type: object
+          properties:
+            trickNumber:
+              type: integer
+              format: int32
+            currentSuit:
+              type: string
+            table:
+              type: array
+              items:
+                $ref: '#/components/schemas/Hearts.PlayedCard'
+            hand:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+            points:
+              type: integer
+              format: int32
+            heartsAreBroken:
+              type: boolean
+            left:
+              type: object
+              properties:
+                playerId:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                numberOfCards:
+                  type: integer
+                  format: int32
+                points:
+                  type: integer
+                  format: int32
+            above:
+              type: object
+              properties:
+                playerId:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                numberOfCards:
+                  type: integer
+                  format: int32
+                points:
+                  type: integer
+                  format: int32
+            right:
+              type: object
+              properties:
+                playerId:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                numberOfCards:
+                  type: integer
+                  format: int32
+                points:
+                  type: integer
+                  format: int32
+    Hearts.PlayedCard:
+      type: object
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        card:
+          type: object
+          properties:
+            rank:
+              type: integer
+              format: int32
+            suit:
+              type: string
+    Hearts.OtherHeartsPlayer:
+      type: object
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        numberOfCards:
+          type: integer
+          format: int32
+        points:
+          type: integer
+          format: int32
+    Hearts.TimeToPassCardsNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            direction:
+              type: string
+            playerViewOfGame:
+              type: object
+              allOf:
+                - $ref: '#/components/schemas/Protocol.DecksterResponse'
+                - type: object
+                  properties:
+                    trickNumber:
+                      type: integer
+                      format: int32
+                    currentSuit:
+                      type: string
+                    table:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Hearts.PlayedCard'
+                    hand:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Common.Card'
+                    points:
+                      type: integer
+                      format: int32
+                    heartsAreBroken:
+                      type: boolean
+                    left:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+                    above:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+                    right:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+    Hearts.ReceivedCardsNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            senderId:
+              type: string
+              format: uuid
+            newCards:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+            playerViewOfGame:
+              type: object
+              allOf:
+                - $ref: '#/components/schemas/Protocol.DecksterResponse'
+                - type: object
+                  properties:
+                    trickNumber:
+                      type: integer
+                      format: int32
+                    currentSuit:
+                      type: string
+                    table:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Hearts.PlayedCard'
+                    hand:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Common.Card'
+                    points:
+                      type: integer
+                      format: int32
+                    heartsAreBroken:
+                      type: boolean
+                    left:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+                    above:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+                    right:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+    Hearts.WaitingForOpponentNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+              nullable: true
+    Hearts.ItsYourTurnNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerViewOfGame:
+              type: object
+              allOf:
+                - $ref: '#/components/schemas/Protocol.DecksterResponse'
+                - type: object
+                  properties:
+                    trickNumber:
+                      type: integer
+                      format: int32
+                    currentSuit:
+                      type: string
+                    table:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Hearts.PlayedCard'
+                    hand:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Common.Card'
+                    points:
+                      type: integer
+                      format: int32
+                    heartsAreBroken:
+                      type: boolean
+                    left:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+                    above:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+                    right:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+    Hearts.PlayerWonTrickNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+    Hearts.PlayerPutCardNotification:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+            card:
+              type: object
+              properties:
+                rank:
+                  type: integer
+                  format: int32
+                suit:
+                  type: string
+    Hearts.ExchangeCardsRequest:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - type: object
+          properties:
+            cards:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.Card'
+    Hearts.ExchangeCardsResponse:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterResponse'
+        - type: object
+    Hearts.PutCardRequest:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - type: object
+          properties:
+            card:
+              type: object
+              properties:
+                rank:
+                  type: integer
+                  format: int32
+                suit:
+                  type: string
+    Hearts.PutCardResponse:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterResponse'
+        - type: object
+          properties:
+            playerViewOfGame:
+              type: object
+              allOf:
+                - $ref: '#/components/schemas/Protocol.DecksterResponse'
+                - type: object
+                  properties:
+                    trickNumber:
+                      type: integer
+                      format: int32
+                    currentSuit:
+                      type: string
+                    table:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Hearts.PlayedCard'
+                    hand:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Common.Card'
+                    points:
+                      type: integer
+                      format: int32
+                    heartsAreBroken:
+                      type: boolean
+                    left:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+                    above:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
+                    right:
+                      type: object
+                      properties:
+                        playerId:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        numberOfCards:
+                          type: integer
+                          format: int32
+                        points:
+                          type: integer
+                          format: int32
     Gabong.PenalizePlayerForTakingTooLongRequest:
       type: object
       allOf:
