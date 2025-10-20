@@ -17,18 +17,16 @@ public class HeartsPoorAi
 
     public HeartsPoorAi(HeartsClient client)
     {
-        _client = client;
-        _client.GameStarted += GameStarted;
-        _client.Disconnected += Disconnected;
-        _client.TimeToPassCards += TimeToPassCards;
-        _client.CardsReceived += CardsReceived;
-        _client.ItsYourTurn += ItsYourTurn; 
-        _client.WaitingForOpponent += WaitingForOpponent;
-        _client.PlayerPutCard += PlayerPutCard;
-        _client.PlayerWonTrick += PlayerWonTrick;
+        _client                     =  client;
+        _client.GameStarted         += GameStarted;
+        _client.Disconnected        += Disconnected;
+        _client.TimeToExchangeCards += TimeToExchangeCards;
+        _client.CardsReceived       += CardsReceived;
+        _client.ItsYourTurn         += ItsYourTurn; 
+        _client.WaitingForOpponent  += WaitingForOpponent;
+        _client.PlayerPutCard       += PlayerPutCard;
+        _client.PlayerWonTrick      += PlayerWonTrick;
     }
-
-    
 
     public Task PlayAsync(CancellationToken cancellationToken)
     {
@@ -43,7 +41,7 @@ public class HeartsPoorAi
         _view = notification.PlayerViewOfGame;
     }
     
-    private async void TimeToPassCards(TimeToPassCardsNotification notification)
+    private async void TimeToExchangeCards(TimeToExchangeCardsNotification notification)
     {
         try
         {

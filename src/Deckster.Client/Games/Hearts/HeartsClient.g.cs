@@ -18,7 +18,7 @@ namespace Deckster.Client.Games.Hearts;
 public class HeartsClient(IClientChannel channel) : GameClient(channel)
 {
     public event Action<GameStartedNotification>? GameStarted;
-    public event Action<TimeToPassCardsNotification>? TimeToPassCards;
+    public event Action<TimeToExchangeCardsNotification>? TimeToExchangeCards;
     public event Action<ReceivedCardsNotification>? CardsReceived;
     public event Action<WaitingForOpponentNotification>? WaitingForOpponent;
     public event Action<ItsYourTurnNotification>? ItsYourTurn;
@@ -44,8 +44,8 @@ public class HeartsClient(IClientChannel channel) : GameClient(channel)
                 case GameStartedNotification m:
                     GameStarted?.Invoke(m);
                     return;
-                case TimeToPassCardsNotification m:
-                    TimeToPassCards?.Invoke(m);
+                case TimeToExchangeCardsNotification m:
+                    TimeToExchangeCards?.Invoke(m);
                     return;
                 case ReceivedCardsNotification m:
                     CardsReceived?.Invoke(m);

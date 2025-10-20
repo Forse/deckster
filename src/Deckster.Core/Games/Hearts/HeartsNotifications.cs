@@ -9,7 +9,7 @@ public class GameStartedNotification : DecksterNotification
     public required PlayerViewOfGame PlayerViewOfGame { get; init; } 
 }
 
-public class TimeToPassCardsNotification : DecksterNotification
+public class TimeToExchangeCardsNotification : DecksterNotification
 {
     public Direction Direction { get; init; }
     public required PlayerViewOfGame PlayerViewOfGame { get; init; }

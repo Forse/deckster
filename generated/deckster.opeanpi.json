@@ -93,7 +93,7 @@
             "Idiot.ItsTimeToSwapCardsNotification": "#/components/schemas/Idiot.ItsTimeToSwapCardsNotification",
             "Hearts.GameStartedNotification": "#/components/schemas/Hearts.GameStartedNotification",
             "Hearts.PlayerViewOfGame": "#/components/schemas/Hearts.PlayerViewOfGame",
-            "Hearts.TimeToPassCardsNotification": "#/components/schemas/Hearts.TimeToPassCardsNotification",
+            "Hearts.TimeToExchangeCardsNotification": "#/components/schemas/Hearts.TimeToExchangeCardsNotification",
             "Hearts.ReceivedCardsNotification": "#/components/schemas/Hearts.ReceivedCardsNotification",
             "Hearts.WaitingForOpponentNotification": "#/components/schemas/Hearts.WaitingForOpponentNotification",
             "Hearts.ItsYourTurnNotification": "#/components/schemas/Hearts.ItsYourTurnNotification",
@@ -279,7 +279,7 @@
             "Idiot.GameEndedNotification": "#/components/schemas/Idiot.GameEndedNotification",
             "Idiot.ItsTimeToSwapCardsNotification": "#/components/schemas/Idiot.ItsTimeToSwapCardsNotification",
             "Hearts.GameStartedNotification": "#/components/schemas/Hearts.GameStartedNotification",
-            "Hearts.TimeToPassCardsNotification": "#/components/schemas/Hearts.TimeToPassCardsNotification",
+            "Hearts.TimeToExchangeCardsNotification": "#/components/schemas/Hearts.TimeToExchangeCardsNotification",
             "Hearts.ReceivedCardsNotification": "#/components/schemas/Hearts.ReceivedCardsNotification",
             "Hearts.WaitingForOpponentNotification": "#/components/schemas/Hearts.WaitingForOpponentNotification",
             "Hearts.ItsYourTurnNotification": "#/components/schemas/Hearts.ItsYourTurnNotification",
@@ -2655,7 +2655,7 @@
           }
         }
       },
-      "Hearts.TimeToPassCardsNotification": {
+      "Hearts.TimeToExchangeCardsNotification": {
         "type": "object",
         "allOf": [
           {

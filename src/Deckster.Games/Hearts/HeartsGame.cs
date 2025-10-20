@@ -9,7 +9,7 @@ public class HeartsGame : GameObject
     private readonly SemaphoreSlim _semaphoreSlim = new(1, 1);
     
     public event NotifyPlayer<GameStartedNotification>? GameStarted; 
-    public event NotifyPlayer<TimeToPassCardsNotification>? TimeToPassCards; 
+    public event NotifyPlayer<TimeToExchangeCardsNotification>? TimeToExchangeCards; 
     public event NotifyPlayer<ReceivedCardsNotification>? CardsReceived; 
     public event NotifyAll<WaitingForOpponentNotification>? WaitingForOpponent;
     public event NotifyPlayer<ItsYourTurnNotification>? ItsYourTurn;
@@ -41,7 +41,7 @@ public class HeartsGame : GameObject
 
         foreach (var player in Players)
         {
-            await TimeToPassCards.InvokeOrDefault(player.Id, new TimeToPassCardsNotification
+            await TimeToExchangeCards.InvokeOrDefault(player.Id, new TimeToExchangeCardsNotification
             {
                 Direction = Direction.Left,
                 PlayerViewOfGame = GetPlayerViewOfGame(player)
@@ -236,7 +236,7 @@ public class HeartsGame : GameObject
                 {
                     p.CardsWon.Clear();
                     
-                    await TimeToPassCards.InvokeOrDefault(p.Id, new TimeToPassCardsNotification
+                    await TimeToExchangeCards.InvokeOrDefault(p.Id, new TimeToExchangeCardsNotification
                     {
                         Direction = (Direction)(RoundNumber % 3),
                         PlayerViewOfGame = GetPlayerViewOfGame(p)

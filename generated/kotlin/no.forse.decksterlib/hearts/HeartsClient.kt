@@ -3,7 +3,7 @@
  *
  * Notifications (events) for this game:
  * GameStarted: GameStartedNotification
- * TimeToPassCards: TimeToPassCardsNotification
+ * TimeToExchangeCards: TimeToExchangeCardsNotification
  * CardsReceived: ReceivedCardsNotification
  * WaitingForOpponent: WaitingForOpponentNotification
  * ItsYourTurn: ItsYourTurnNotification
