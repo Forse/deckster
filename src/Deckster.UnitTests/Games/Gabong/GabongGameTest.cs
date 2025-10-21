@@ -358,9 +358,11 @@ public class GabongGameTest
             Players = players,
             Deck = TestDeck
         });
+        game.PickFirstGabongMaster();
+        game.NewRound();
         await game.StartAsync();
         tweakGameAfterStarting(game);
-        
+
         return game;
     }
 

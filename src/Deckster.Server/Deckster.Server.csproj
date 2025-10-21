@@ -10,6 +10,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Deckster.Bullshit.SampleClient\Deckster.Bullshit.SampleClient.csproj" />
+      <ProjectReference Include="..\Deckster.CardsAgainstHumanity.SampleClient\Deckster.CardsAgainstHumanity.SampleClient.csproj" />
       <ProjectReference Include="..\Deckster.ChatRoom.SampleClient\Deckster.ChatRoom.SampleClient.csproj" />
       <ProjectReference Include="..\Deckster.Client\Deckster.Client.csproj" />
       <ProjectReference Include="..\Deckster.Core\Deckster.Core.csproj" />
@@ -57,6 +58,8 @@
 
     <ItemGroup>
       <None Remove="Games\Common\Fakes\testusers.txt" />
+      <EmbeddedResource Include="Games\CardsAgainstHumanity\black_cards.txt" />
+      <EmbeddedResource Include="Games\CardsAgainstHumanity\white_cards.txt" />
       <EmbeddedResource Include="Games\Common\Fakes\testusers.txt" />
       <None Remove="Games\Common\Fakes\nouns.txt" />
       <EmbeddedResource Include="Games\Common\Fakes\nouns.txt" />

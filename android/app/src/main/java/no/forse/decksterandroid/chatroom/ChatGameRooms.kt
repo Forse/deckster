@@ -42,14 +42,7 @@ fun GameRoom(
                             }
                         })
                     }
-                    item {
-                        Text(
-                            "CrazyEights and more coming soon...",
-                            style = Typography.titleMedium
-                        )
-                    }
                 }
-
             }
         }
     }

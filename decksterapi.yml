@@ -193,6 +193,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: version
+          in: query
+          schema:
+            type: integer
+            format: int64
       responses:
         '200':
           description: OK
@@ -379,6 +384,397 @@ paths:
     get:
       tags:
         - Bullshit
+      parameters:
+        - name: connectionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  /cardsagainsthumanity/description:
+    get:
+      tags:
+        - CardsAgainstHumanity
+      responses:
+        '200':
+          description: OK
+  /cardsagainsthumanity/metadata:
+    get:
+      tags:
+        - CardsAgainstHumanity
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Meta.GameMeta'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meta.GameMeta'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Meta.GameMeta'
+  /cardsagainsthumanity:
+    get:
+      tags:
+        - CardsAgainstHumanity
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameOverviewVm'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameOverviewVm'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameOverviewVm'
+  /cardsagainsthumanity/games:
+    get:
+      tags:
+        - CardsAgainstHumanity
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Controllers.GameVm'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Controllers.GameVm'
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Controllers.GameVm'
+  '/cardsagainsthumanity/games/{name}':
+    get:
+      tags:
+        - CardsAgainstHumanity
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+        '404':
+          description: Not Found
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+    delete:
+      tags:
+        - CardsAgainstHumanity
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.GameVm'
+        '404':
+          description: Not Found
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+  '/cardsagainsthumanity/games/{name}/bot':
+    post:
+      tags:
+        - CardsAgainstHumanity
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+  /cardsagainsthumanity/previousgames:
+    get:
+      tags:
+        - CardsAgainstHumanity
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardsAgainstHumanity.CardsAgainstHumanityGame'
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardsAgainstHumanity.CardsAgainstHumanityGame'
+            text/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardsAgainstHumanity.CardsAgainstHumanityGame'
+  '/cardsagainsthumanity/previousgames/{id}':
+    get:
+      tags:
+        - CardsAgainstHumanity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: version
+          in: query
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricCardsAgainstHumanityGame'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricCardsAgainstHumanityGame'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricCardsAgainstHumanityGame'
+  '/cardsagainsthumanity/previousgames/{id}/{version}':
+    get:
+      tags:
+        - CardsAgainstHumanity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricCardsAgainstHumanityGame'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricCardsAgainstHumanityGame'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Data.HistoricCardsAgainstHumanityGame'
+  '/cardsagainsthumanity/create/{name}':
+    post:
+      tags:
+        - CardsAgainstHumanity
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+        '400':
+          description: Bad Request
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+  /cardsagainsthumanity/create:
+    post:
+      tags:
+        - CardsAgainstHumanity
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+        '400':
+          description: Bad Request
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+  '/cardsagainsthumanity/games/{name}/start':
+    post:
+      tags:
+        - CardsAgainstHumanity
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Core.GameInfo'
+        '404':
+          description: Not Found
+          content:
+            text/plain:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+            text/json:
+              schema:
+                $ref: '#/components/schemas/Controllers.ResponseMessage'
+  '/cardsagainsthumanity/join/{gameName}':
+    get:
+      tags:
+        - CardsAgainstHumanity
+      parameters:
+        - name: gameName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+  '/cardsagainsthumanity/join/{connectionId}/finish':
+    get:
+      tags:
+        - CardsAgainstHumanity
+      parameters:
+        - name: connectionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+  '/cardsagainsthumanity/spectate/{gameName}':
+    get:
+      tags:
+        - CardsAgainstHumanity
+      parameters:
+        - name: gameName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+  '/cardsagainsthumanity/spectate/{connectionId}/finish':
+    get:
+      tags:
+        - CardsAgainstHumanity
       parameters:
         - name: connectionId
           in: path
@@ -579,6 +975,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: version
+          in: query
+          schema:
+            type: integer
+            format: int64
       responses:
         '200':
           description: OK
@@ -965,6 +1366,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: version
+          in: query
+          schema:
+            type: integer
+            format: int64
       responses:
         '200':
           description: OK
@@ -1351,6 +1757,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: version
+          in: query
+          schema:
+            type: integer
+            format: int64
       responses:
         '200':
           description: OK
@@ -2154,6 +2565,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: version
+          in: query
+          schema:
+            type: integer
+            format: int64
       responses:
         '200':
           description: OK
@@ -2547,6 +2963,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: version
+          in: query
+          schema:
+            type: integer
+            format: int64
       responses:
         '200':
           description: OK
@@ -2933,6 +3354,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: version
+          in: query
+          schema:
+            type: integer
+            format: int64
       responses:
         '200':
           description: OK
@@ -3326,6 +3752,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: version
+          in: query
+          schema:
+            type: integer
+            format: int64
       responses:
         '200':
           description: OK
@@ -3853,6 +4284,251 @@ components:
             claimedToBeCard:
               $ref: '#/components/schemas/Common.Card'
           additionalProperties: false
+    CardsAgainstHumanity.BlackCard:
+      required:
+        - blankCount
+        - id
+        - text
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        text:
+          type: string
+        blankCount:
+          type: integer
+          format: int32
+          readOnly: true
+      additionalProperties: false
+    CardsAgainstHumanity.CardsAgainstHumanityGame:
+      allOf:
+        - $ref: '#/components/schemas/Games.GameObject'
+        - required:
+            - blackCard
+            - blackPile
+            - currentCzar
+            - currentCzarIndex
+            - players
+            - whiteDiscardPile
+            - whitePile
+          type: object
+          properties:
+            currentCzarIndex:
+              type: integer
+              format: int32
+            blackPile:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.BlackCard'
+            whitePile:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+            whiteDiscardPile:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+            blackCard:
+              $ref: '#/components/schemas/CardsAgainstHumanity.BlackCard'
+            players:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.CardsAgainstHumanityPlayer'
+            currentCzar:
+              $ref: '#/components/schemas/CardsAgainstHumanity.CardsAgainstHumanityPlayer'
+          additionalProperties: false
+    CardsAgainstHumanity.CardsAgainstHumanityPlayer:
+      required:
+        - blackCards
+        - id
+        - name
+        - playedCards
+        - whiteCards
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        whiteCards:
+          type: array
+          items:
+            $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+        blackCards:
+          type: array
+          items:
+            $ref: '#/components/schemas/CardsAgainstHumanity.BlackCard'
+        playedCards:
+          type: array
+          items:
+            $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+      additionalProperties: false
+    CardsAgainstHumanity.GameEndedNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - winnerId
+          type: object
+          properties:
+            winnerId:
+              type: string
+              format: uuid
+          additionalProperties: false
+    CardsAgainstHumanity.GameStartedNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - gameId
+            - playerViewOfGame
+          type: object
+          properties:
+            gameId:
+              type: string
+              format: uuid
+            playerViewOfGame:
+              $ref: '#/components/schemas/CardsAgainstHumanity.PlayerViewOfGame'
+          additionalProperties: false
+    CardsAgainstHumanity.OtherCardsAgainstHumanityPlayer:
+      required:
+        - name
+        - playerId
+      type: object
+      properties:
+        playerId:
+          type: string
+          format: uuid
+        name:
+          type: string
+      additionalProperties: false
+    CardsAgainstHumanity.PickFunniestCardsRequest:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - required:
+            - blackCard
+            - funniestCards
+          type: object
+          properties:
+            blackCard:
+              $ref: '#/components/schemas/CardsAgainstHumanity.BlackCard'
+            funniestCards:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+            reasoning:
+              type: string
+              nullable: true
+          additionalProperties: false
+    CardsAgainstHumanity.PickTheFunniestCardsNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - blackCard
+            - whiteCards
+          type: object
+          properties:
+            blackCard:
+              $ref: '#/components/schemas/CardsAgainstHumanity.BlackCard'
+            whiteCards:
+              type: array
+              items:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+          additionalProperties: false
+    CardsAgainstHumanity.PlayWhiteCardsRequest:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterRequest'
+        - required:
+            - whiteCards
+          type: object
+          properties:
+            whiteCards:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+          additionalProperties: false
+    CardsAgainstHumanity.PlayerPutWhiteCardsNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - playerId
+          type: object
+          properties:
+            playerId:
+              type: string
+              format: uuid
+          additionalProperties: false
+    CardsAgainstHumanity.PlayerViewOfGame:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterResponse'
+        - required:
+            - otherPlayers
+            - whiteCards
+          type: object
+          properties:
+            whiteCards:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+            otherPlayers:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.OtherCardsAgainstHumanityPlayer'
+          additionalProperties: false
+    CardsAgainstHumanity.RoundEndedNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - phrase
+            - winnerId
+          type: object
+          properties:
+            winnerId:
+              type: string
+              format: uuid
+            phrase:
+              type: string
+          additionalProperties: false
+    CardsAgainstHumanity.RoundStartedNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - blackCard
+            - czarPlayerId
+          type: object
+          properties:
+            czarPlayerId:
+              type: string
+              format: uuid
+            blackCard:
+              $ref: '#/components/schemas/CardsAgainstHumanity.BlackCard'
+          additionalProperties: false
+    CardsAgainstHumanity.WhiteCard:
+      required:
+        - id
+        - text
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        text:
+          type: string
+      additionalProperties: false
+    CardsAgainstHumanity.YouGotWhiteCardsNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - whiteCards
+          type: object
+          properties:
+            whiteCards:
+              type: array
+              items:
+                $ref: '#/components/schemas/CardsAgainstHumanity.WhiteCard'
+          additionalProperties: false
     ChatRoom.ChatNotification:
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterNotification'
@@ -4326,12 +5002,19 @@ components:
           Gabong.GabongGame: '#/components/schemas/Gabong.GabongGame'
           CrazyEights.CrazyEightsGame: '#/components/schemas/CrazyEights.CrazyEightsGame'
           ChatRoom.ChatRoom: '#/components/schemas/ChatRoom.ChatRoom'
+          CardsAgainstHumanity.CardsAgainstHumanityGame: '#/components/schemas/CardsAgainstHumanity.CardsAgainstHumanityGame'
           Bullshit.BullshitGame: '#/components/schemas/Bullshit.BullshitGame'
     Data.HistoricBullshitGame:
       type: object
       properties:
         game:
           $ref: '#/components/schemas/Bullshit.BullshitGame'
+      additionalProperties: false
+    Data.HistoricCardsAgainstHumanityGame:
+      type: object
+      properties:
+        game:
+          $ref: '#/components/schemas/CardsAgainstHumanity.CardsAgainstHumanityGame'
       additionalProperties: false
     Data.HistoricChatRoom:
       type: object
@@ -4838,6 +5521,7 @@ components:
               Gabong.GabongGame: '#/components/schemas/Gabong.GabongGame'
               CrazyEights.CrazyEightsGame: '#/components/schemas/CrazyEights.CrazyEightsGame'
               ChatRoom.ChatRoom: '#/components/schemas/ChatRoom.ChatRoom'
+              CardsAgainstHumanity.CardsAgainstHumanityGame: '#/components/schemas/CardsAgainstHumanity.CardsAgainstHumanityGame'
               Bullshit.BullshitGame: '#/components/schemas/Bullshit.BullshitGame'
     Games.GameState:
       enum:
@@ -5781,6 +6465,16 @@ components:
           ChatRoom.SendChatRequest: '#/components/schemas/ChatRoom.SendChatRequest'
           ChatRoom.ChatNotification: '#/components/schemas/ChatRoom.ChatNotification'
           ChatRoom.ChatResponse: '#/components/schemas/ChatRoom.ChatResponse'
+          CardsAgainstHumanity.GameStartedNotification: '#/components/schemas/CardsAgainstHumanity.GameStartedNotification'
+          CardsAgainstHumanity.PlayerPutWhiteCardsNotification: '#/components/schemas/CardsAgainstHumanity.PlayerPutWhiteCardsNotification'
+          CardsAgainstHumanity.PickTheFunniestCardsNotification: '#/components/schemas/CardsAgainstHumanity.PickTheFunniestCardsNotification'
+          CardsAgainstHumanity.RoundStartedNotification: '#/components/schemas/CardsAgainstHumanity.RoundStartedNotification'
+          CardsAgainstHumanity.RoundEndedNotification: '#/components/schemas/CardsAgainstHumanity.RoundEndedNotification'
+          CardsAgainstHumanity.GameEndedNotification: '#/components/schemas/CardsAgainstHumanity.GameEndedNotification'
+          CardsAgainstHumanity.YouGotWhiteCardsNotification: '#/components/schemas/CardsAgainstHumanity.YouGotWhiteCardsNotification'
+          CardsAgainstHumanity.PickFunniestCardsRequest: '#/components/schemas/CardsAgainstHumanity.PickFunniestCardsRequest'
+          CardsAgainstHumanity.PlayWhiteCardsRequest: '#/components/schemas/CardsAgainstHumanity.PlayWhiteCardsRequest'
+          CardsAgainstHumanity.PlayerViewOfGame: '#/components/schemas/CardsAgainstHumanity.PlayerViewOfGame'
           Bullshit.PutCardRequest: '#/components/schemas/Bullshit.PutCardRequest'
           Bullshit.PlayerPutCardNotification: '#/components/schemas/Bullshit.PlayerPutCardNotification'
           Bullshit.BullshitRequest: '#/components/schemas/Bullshit.BullshitRequest'
@@ -5879,6 +6573,13 @@ components:
               CrazyEights.PlayerIsDoneNotification: '#/components/schemas/CrazyEights.PlayerIsDoneNotification'
               CrazyEights.DiscardPileShuffledNotification: '#/components/schemas/CrazyEights.DiscardPileShuffledNotification'
               ChatRoom.ChatNotification: '#/components/schemas/ChatRoom.ChatNotification'
+              CardsAgainstHumanity.GameStartedNotification: '#/components/schemas/CardsAgainstHumanity.GameStartedNotification'
+              CardsAgainstHumanity.PlayerPutWhiteCardsNotification: '#/components/schemas/CardsAgainstHumanity.PlayerPutWhiteCardsNotification'
+              CardsAgainstHumanity.PickTheFunniestCardsNotification: '#/components/schemas/CardsAgainstHumanity.PickTheFunniestCardsNotification'
+              CardsAgainstHumanity.RoundStartedNotification: '#/components/schemas/CardsAgainstHumanity.RoundStartedNotification'
+              CardsAgainstHumanity.RoundEndedNotification: '#/components/schemas/CardsAgainstHumanity.RoundEndedNotification'
+              CardsAgainstHumanity.GameEndedNotification: '#/components/schemas/CardsAgainstHumanity.GameEndedNotification'
+              CardsAgainstHumanity.YouGotWhiteCardsNotification: '#/components/schemas/CardsAgainstHumanity.YouGotWhiteCardsNotification'
               Bullshit.PlayerPutCardNotification: '#/components/schemas/Bullshit.PlayerPutCardNotification'
               Bullshit.PlayerDrewCardNotification: '#/components/schemas/Bullshit.PlayerDrewCardNotification'
               Bullshit.PlayerPassedNotification: '#/components/schemas/Bullshit.PlayerPassedNotification'
@@ -5938,6 +6639,8 @@ components:
               CrazyEights.DrawCardRequest: '#/components/schemas/CrazyEights.DrawCardRequest'
               CrazyEights.PassRequest: '#/components/schemas/CrazyEights.PassRequest'
               ChatRoom.SendChatRequest: '#/components/schemas/ChatRoom.SendChatRequest'
+              CardsAgainstHumanity.PickFunniestCardsRequest: '#/components/schemas/CardsAgainstHumanity.PickFunniestCardsRequest'
+              CardsAgainstHumanity.PlayWhiteCardsRequest: '#/components/schemas/CardsAgainstHumanity.PlayWhiteCardsRequest'
               Bullshit.PutCardRequest: '#/components/schemas/Bullshit.PutCardRequest'
               Bullshit.BullshitRequest: '#/components/schemas/Bullshit.BullshitRequest'
               Bullshit.DrawCardRequest: '#/components/schemas/Bullshit.DrawCardRequest'
@@ -5978,6 +6681,7 @@ components:
               CrazyEights.PlayerViewOfGame: '#/components/schemas/CrazyEights.PlayerViewOfGame'
               Common.EmptyResponse: '#/components/schemas/Common.EmptyResponse'
               ChatRoom.ChatResponse: '#/components/schemas/ChatRoom.ChatResponse'
+              CardsAgainstHumanity.PlayerViewOfGame: '#/components/schemas/CardsAgainstHumanity.PlayerViewOfGame'
               Bullshit.BullshitResponse: '#/components/schemas/Bullshit.BullshitResponse'
               Bullshit.CardResponse: '#/components/schemas/Bullshit.CardResponse'
     'System.ValueTupleHeartsGamePlayer,HeartsGamePlayer,Card[]':

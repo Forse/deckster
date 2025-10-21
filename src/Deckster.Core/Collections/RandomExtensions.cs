@@ -1,10 +1,21 @@
-namespace Deckster.Games;
+namespace Deckster.Core.Collections;
 
 public static class RandomExtensions
 {
+    public static List<T> KnuthShuffle<T>(this List<T> cards)
+    {
+        var random = new Random();
+        return cards.KnuthShuffle(random);
+    }
+    
     public static List<T> KnuthShuffle<T>(this List<T> cards, int seed)
     {
         var random = new Random(seed);
+        return cards.KnuthShuffle(random);
+    }
+
+    private static List<T> KnuthShuffle<T>(this List<T> cards, Random random)
+    {
         var ii = cards.Count;
         while (ii > 1)
         {
