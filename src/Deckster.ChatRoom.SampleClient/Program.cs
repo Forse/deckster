@@ -14,24 +14,27 @@ class Program
             using var cts = new CancellationTokenSource();
             var deckster = await DecksterClient.LogInOrRegisterAsync("http://localhost:13992", "Kamuf Larsen", "hest");
             await using var chatRoom = await deckster.ChatRoom().CreateAndJoinAsync("my-room", cts.Token);
-
+            
             Console.WriteLine("Connected");
             chatRoom.PlayerSaid += m => Console.WriteLine($"Got message {m.Pretty()}");
-
-            Console.CancelKeyPress += (s, e) => { cts.Cancel(); };
-
+            
+            Console.CancelKeyPress += (s, e) =>
+            {
+                cts.Cancel();
+            };
+          
             chatRoom.Disconnected += s =>
             {
                 Console.WriteLine($"Disconnected: '{s}'");
                 cts.Cancel();
             };
-
+            
             while (!cts.IsCancellationRequested)
             {
                 Console.WriteLine("Write message:");
                 var message = await Console.In.ReadLineAsync(cts.Token);
-
-
+                
+                
                 switch (message)
                 {
                     case "quit":
@@ -42,13 +45,13 @@ class Program
                         {
                             Message = message ?? ""
                         }, cts.Token);
-
+                
                         Console.WriteLine("Response:");
                         Console.WriteLine(response.Pretty());
                         break;
                 }
             }
-
+            
             return 0;
         }
         catch (Exception e)
