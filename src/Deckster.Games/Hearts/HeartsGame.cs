@@ -101,7 +101,7 @@ public class HeartsGame : GameObject
     {
         if (WaitingForPlayerId.HasValue && request.PlayerId != WaitingForPlayerId.Value)
         {
-            var error = new PutCardResponse { Error = $"Can't play card. Waiting for a opponent"};
+            var error = new PutCardResponse { Error = $"Can't play card. Waiting for an opponent"};
             await RespondAsync(request.PlayerId, error);
             return error;
         }
@@ -116,7 +116,7 @@ public class HeartsGame : GameObject
         var isFirstCardOnTable = Table.Count == 0;
         if (TrickNumber == 0 && isFirstCardOnTable && request.Card is not { Rank: 2, Suit: Suit.Clubs })
         {
-            var error = new PutCardResponse { Error = "First trick needs to be opened with two of clubs"};
+            var error = new PutCardResponse { Error = "The first trick has to start with the two of clubs"};
             await RespondAsync(request.PlayerId, error);
             return error;    
         }
@@ -199,12 +199,12 @@ public class HeartsGame : GameObject
 
             await PlayerWonTrick.InvokeOrDefault(new PlayerWonTrickNotification
             {
-                Player = GetOtherPlayer(winner),
+                Player = ToOtherPlayer(winner),
                 PointsAdded = points
             });
             
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"Winner Round#{RoundNumber},Trick#{TrickNumber}: {winner.Name}, +{points} points, total {winner.Points}");
+            Console.WriteLine($"Trick winner Round#{RoundNumber},Trick#{TrickNumber}: {winner.Name}, +{points} points, total {winner.Points}");
             Console.ResetColor();
             
             Table.Clear();
@@ -219,17 +219,11 @@ public class HeartsGame : GameObject
                 TrickNumber = 0;
                 RoundNumber++;
 
-                var standings = Players.OrderByDescending(x => x.Points).ToArray(); 
-                var looser    = standings.FirstOrDefault(x => x.Points > 100);
-                if (looser != null)
+                if (Players.Any(x => x.Points > 100))
                 {
-                    Console.WriteLine("Results:");
-                    foreach (var p in standings)
-                        Console.WriteLine("Player: {0} {1} {2}", p.Name, p.Points, p == looser ? "[looser]" : "");
-
                     await GameOver.InvokeOrDefault(new GameOverNotification 
                     {
-                        Results = Players.Select(GetOtherPlayer).ToList() 
+                        Results = Players.Select(ToOtherPlayer).ToList() 
                     });
                     
                     return response;
@@ -311,15 +305,15 @@ public class HeartsGame : GameObject
             HeartsAreBroken = HeartsAreBroken,
             Points          = player.Points,
             Hand            = player.Hand,
-            Left            = GetOtherPlayer(left),
-            Above           = GetOtherPlayer(above),
-            Right           = GetOtherPlayer(right)
+            Left            = ToOtherPlayer(left),
+            Above           = ToOtherPlayer(above),
+            Right           = ToOtherPlayer(right)
         };
     }
     
     private HeartsGamePlayer GetPlayer(Guid id) => Players.First(x => x.Id == id);
 
-    private static OtherHeartsPlayer GetOtherPlayer(HeartsGamePlayer player)
+    private static OtherHeartsPlayer ToOtherPlayer(HeartsGamePlayer player)
     {
         return new OtherHeartsPlayer
         {
