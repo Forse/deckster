@@ -33,7 +33,7 @@ public abstract class GameClient : IGameClient
     {
         //Logger.LogTrace($"Sending {request.Pretty()}");
         var response = await Channel.SendAsync<DecksterResponse>(request, DecksterJson.Options, cancellationToken);
-        //Logger.LogTrace($"Got response {response.Pretty()}");
+        // Logger.LogTrace($"Got response {response.Pretty()}");
         
         if (response is {HasError: true})
         {

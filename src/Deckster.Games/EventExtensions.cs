@@ -4,6 +4,11 @@ namespace Deckster.Games;
 
 public static class EventExtensions
 {
+    public static Task InvokeOrDefault<T>(this NotifyAll<T>? handler) where T : DecksterNotification, new()
+    {
+        return handler?.Invoke(new T()) ?? Task.CompletedTask;
+    }
+    
     public static Task InvokeOrDefault<T>(this NotifyAll<T>? handler, T notification) where T : DecksterNotification
     {
         return handler?.Invoke(notification) ?? Task.CompletedTask;
