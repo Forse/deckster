@@ -6,17 +6,14 @@ namespace Deckster.Games.Hearts;
 
 public class HeartsGame : GameObject
 {
-    private readonly SemaphoreSlim _semaphoreSlim = new(1, 1);
-    
     public event NotifyPlayer<GameStartedNotification>? GameStarted; 
     public event NotifyPlayer<TimeToExchangeCardsNotification>? TimeToExchangeCards; 
     public event NotifyPlayer<ReceivedCardsNotification>? CardsReceived; 
     public event NotifyAll<WaitingForOpponentNotification>? WaitingForOpponent;
     public event NotifyPlayer<ItsYourTurnNotification>? ItsYourTurn;
     public event NotifyAll<PlayerPutCardNotification>? PlayerPutCard; 
-    public event NotifyAll<PlayerWonTrickNotification>? PlayerWonTrick; 
-    
-    protected override GameState GetState() => GameState.Running;
+    public event NotifyAll<PlayerWonTrickNotification>? PlayerWonTrick;
+    public event NotifyAll<GameOverNotification>? GameOver; 
 
     public List<HeartsGamePlayer> Players { get; init; } = [];
     public Stack<Card> Deck { get; set; } = [];
@@ -24,9 +21,12 @@ public class HeartsGame : GameObject
     public int TrickNumber { get; set; } = 0;
     public Suit? CurrentSuit { get; set; }
     public bool HeartsAreBroken { get; set; } = false;
-    public List<(HeartsGamePlayer sender, HeartsGamePlayer receiver, Card[] cards)> PlayersPassedCards { get; init; } = [];
+    public List<(HeartsGamePlayer sender, HeartsGamePlayer receiver, Card[] cards)> CardsForExchange { get; init; } = [];
     public List<PlayedCard> Table { get; init; } = [];
     public Guid? WaitingForPlayerId { get; set; }
+    
+    
+    protected override GameState GetState() => GameState.Running;
     
     public override async Task StartAsync()
     {
@@ -66,7 +66,7 @@ public class HeartsGame : GameObject
             return response;
         }
 
-        if (PlayersPassedCards.Any(x => x.sender.Id == request.PlayerId))
+        if (CardsForExchange.Any(x => x.sender.Id == request.PlayerId))
         {
             var response = new ExchangeCardsResponse { Error = "Hey! Enough now!" };
             await RespondAsync(request.PlayerId, response);
@@ -84,7 +84,7 @@ public class HeartsGame : GameObject
         
         var receiver = Players[(senderIndex + 1 + RoundNumber % 3) % 4];
         
-        PlayersPassedCards.Add((sender, receiver, request.Cards.ToArray()));
+        CardsForExchange.Add((sender, receiver, request.Cards.ToArray()));
 
         if (await ExchangeCardsIfReadyAsync()) 
         {
@@ -199,7 +199,8 @@ public class HeartsGame : GameObject
 
             await PlayerWonTrick.InvokeOrDefault(new PlayerWonTrickNotification
             {
-                PlayerId = winner.Id
+                Player = GetOtherPlayer(winner),
+                PointsAdded = points
             });
             
             Console.ForegroundColor = ConsoleColor.Green;
@@ -225,6 +226,11 @@ public class HeartsGame : GameObject
                     Console.WriteLine("Results:");
                     foreach (var p in standings)
                         Console.WriteLine("Player: {0} {1} {2}", p.Name, p.Points, p == looser ? "[looser]" : "");
+
+                    await GameOver.InvokeOrDefault(new GameOverNotification 
+                    {
+                        Results = Players.Select(GetOtherPlayer).ToList() 
+                    });
                     
                     return response;
                 }
@@ -265,16 +271,16 @@ public class HeartsGame : GameObject
     
     private async ValueTask<bool> ExchangeCardsIfReadyAsync()
     {
-        if (PlayersPassedCards.Count != 4)
+        if (CardsForExchange.Count != 4)
             return false; // not ready
         
-        foreach (var playersPassedCard in PlayersPassedCards)
+        foreach (var playersPassedCard in CardsForExchange)
         {
             playersPassedCard.sender.Hand.RemoveAll(playersPassedCard.cards);
             playersPassedCard.receiver.Hand.AddRange(playersPassedCard.cards);    
         }
         
-        foreach (var playersPassedCard in PlayersPassedCards)
+        foreach (var playersPassedCard in CardsForExchange)
         {
             var notification = new ReceivedCardsNotification
             {
@@ -286,7 +292,7 @@ public class HeartsGame : GameObject
             await CardsReceived.InvokeOrDefault(playersPassedCard.receiver.Id, notification);
         }
         
-        PlayersPassedCards.Clear();
+        CardsForExchange.Clear();
         return true;
     }
     

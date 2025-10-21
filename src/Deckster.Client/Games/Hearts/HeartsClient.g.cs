@@ -24,6 +24,7 @@ public class HeartsClient(IClientChannel channel) : GameClient(channel)
     public event Action<ItsYourTurnNotification>? ItsYourTurn;
     public event Action<PlayerPutCardNotification>? PlayerPutCard;
     public event Action<PlayerWonTrickNotification>? PlayerWonTrick;
+    public event Action<GameOverNotification>? GameOver;
 
     public Task<ExchangeCardsResponse> ExchangeCardsAsync(ExchangeCardsRequest request, CancellationToken cancellationToken = default)
     {
@@ -61,6 +62,9 @@ public class HeartsClient(IClientChannel channel) : GameClient(channel)
                     return;
                 case PlayerWonTrickNotification m:
                     PlayerWonTrick?.Invoke(m);
+                    return;
+                case GameOverNotification m:
+                    GameOver?.Invoke(m);
                     return;
                 default:
                     return;

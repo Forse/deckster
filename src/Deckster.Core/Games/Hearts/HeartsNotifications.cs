@@ -34,11 +34,17 @@ public class ItsYourTurnNotification : DecksterNotification
 
 public class PlayerWonTrickNotification : DecksterNotification
 {
-    public required Guid PlayerId { get; init; }
+    public required OtherHeartsPlayer Player { get; init; }
+    public int PointsAdded { get; set; }
 }
 
 public class PlayerPutCardNotification : DecksterNotification
 {
     public Guid PlayerId { get; init; }
     public Card Card { get; init; }
+}
+
+public class GameOverNotification : DecksterNotification
+{
+    public List<OtherHeartsPlayer> Results { get; set; } = [];
 }

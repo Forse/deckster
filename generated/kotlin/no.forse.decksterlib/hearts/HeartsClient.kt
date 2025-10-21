@@ -9,6 +9,7 @@
  * ItsYourTurn: ItsYourTurnNotification
  * PlayerPutCard: PlayerPutCardNotification
  * PlayerWonTrick: PlayerWonTrickNotification
+ * GameOver: GameOverNotification
  *
 */
 package no.forse.decksterlib.hearts

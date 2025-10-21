@@ -99,6 +99,7 @@
             "Hearts.ItsYourTurnNotification": "#/components/schemas/Hearts.ItsYourTurnNotification",
             "Hearts.PlayerWonTrickNotification": "#/components/schemas/Hearts.PlayerWonTrickNotification",
             "Hearts.PlayerPutCardNotification": "#/components/schemas/Hearts.PlayerPutCardNotification",
+            "Hearts.GameOverNotification": "#/components/schemas/Hearts.GameOverNotification",
             "Hearts.ExchangeCardsRequest": "#/components/schemas/Hearts.ExchangeCardsRequest",
             "Hearts.ExchangeCardsResponse": "#/components/schemas/Hearts.ExchangeCardsResponse",
             "Hearts.PutCardRequest": "#/components/schemas/Hearts.PutCardRequest",
@@ -285,6 +286,7 @@
             "Hearts.ItsYourTurnNotification": "#/components/schemas/Hearts.ItsYourTurnNotification",
             "Hearts.PlayerWonTrickNotification": "#/components/schemas/Hearts.PlayerWonTrickNotification",
             "Hearts.PlayerPutCardNotification": "#/components/schemas/Hearts.PlayerPutCardNotification",
+            "Hearts.GameOverNotification": "#/components/schemas/Hearts.GameOverNotification",
             "CrazyEights.PlayerPutCardNotification": "#/components/schemas/CrazyEights.PlayerPutCardNotification",
             "CrazyEights.PlayerPutEightNotification": "#/components/schemas/CrazyEights.PlayerPutEightNotification",
             "CrazyEights.PlayerDrewCardNotification": "#/components/schemas/CrazyEights.PlayerDrewCardNotification",
@@ -3062,6 +3064,25 @@
                   "suit": {
                     "type": "string"
                   }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Hearts.GameOverNotification": {
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Protocol.DecksterNotification"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "results": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Hearts.OtherHeartsPlayer"
                 }
               }
             }

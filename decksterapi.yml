@@ -4909,6 +4909,18 @@ components:
         - $ref: '#/components/schemas/Protocol.DecksterResponse'
         - type: object
           additionalProperties: false
+    Hearts.GameOverNotification:
+      allOf:
+        - $ref: '#/components/schemas/Protocol.DecksterNotification'
+        - required:
+            - results
+          type: object
+          properties:
+            results:
+              type: array
+              items:
+                $ref: '#/components/schemas/Hearts.OtherHeartsPlayer'
+          additionalProperties: false
     Hearts.GameStartedNotification:
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterNotification'
@@ -4927,10 +4939,10 @@ components:
       allOf:
         - $ref: '#/components/schemas/Games.GameObject'
         - required:
+            - cardsForExchange
             - deck
             - heartsAreBroken
             - players
-            - playersPassedCards
             - roundNumber
             - table
             - trickNumber
@@ -4954,7 +4966,7 @@ components:
               $ref: '#/components/schemas/Common.Suit'
             heartsAreBroken:
               type: boolean
-            playersPassedCards:
+            cardsForExchange:
               type: array
               items:
                 $ref: '#/components/schemas/System.ValueTupleHeartsGamePlayer,HeartsGamePlayer,Card[]'
@@ -5721,6 +5733,7 @@ components:
           Hearts.ItsYourTurnNotification: '#/components/schemas/Hearts.ItsYourTurnNotification'
           Hearts.PlayerWonTrickNotification: '#/components/schemas/Hearts.PlayerWonTrickNotification'
           Hearts.PlayerPutCardNotification: '#/components/schemas/Hearts.PlayerPutCardNotification'
+          Hearts.GameOverNotification: '#/components/schemas/Hearts.GameOverNotification'
           Hearts.ExchangeCardsRequest: '#/components/schemas/Hearts.ExchangeCardsRequest'
           Hearts.ExchangeCardsResponse: '#/components/schemas/Hearts.ExchangeCardsResponse'
           Hearts.PutCardRequest: '#/components/schemas/Hearts.PutCardRequest'
@@ -5844,6 +5857,7 @@ components:
               Hearts.ItsYourTurnNotification: '#/components/schemas/Hearts.ItsYourTurnNotification'
               Hearts.PlayerWonTrickNotification: '#/components/schemas/Hearts.PlayerWonTrickNotification'
               Hearts.PlayerPutCardNotification: '#/components/schemas/Hearts.PlayerPutCardNotification'
+              Hearts.GameOverNotification: '#/components/schemas/Hearts.GameOverNotification'
               Gabong.GabongGameNotification: '#/components/schemas/Gabong.GabongGameNotification'
               Gabong.GabongPlayerNotification: '#/components/schemas/Gabong.GabongPlayerNotification'
               Gabong.PlayerPutCardNotification: '#/components/schemas/Gabong.PlayerPutCardNotification'

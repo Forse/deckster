@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Text;
+using System.Text.Json;
 using Deckster.Client.Games.Hearts;
 using Deckster.Client.Logging;
 using Deckster.Core.Games.Common;
@@ -26,6 +27,26 @@ public class HeartsPoorAi
         _client.WaitingForOpponent  += WaitingForOpponent;
         _client.PlayerPutCard       += PlayerPutCard;
         _client.PlayerWonTrick      += PlayerWonTrick;
+        _client.GameOver            += GameOver;
+    }
+
+    private void GameOver(GameOverNotification notification)
+    {
+        var results = notification.Results.OrderBy(x => x.Points).ToList();
+        var sb = new StringBuilder();
+        sb.AppendLine("Game over!");
+        sb.AppendLine("Results: ");
+        
+        for (var i = 0; i < results.Count; i++)
+        {
+            sb.Append($"#{i + 1} {results[i].Name}, {results[i].Points} points");
+            if (i == 0)
+                sb.Append(" [WINNER]");
+            sb.Append(" | ");
+            sb.AppendLine();
+        }
+
+        _logger.LogInformation(sb.ToString());
     }
 
     public Task PlayAsync(CancellationToken cancellationToken)
@@ -176,14 +197,15 @@ public class HeartsPoorAi
     
     private void PlayerWonTrick(PlayerWonTrickNotification notification)
     {
-        var who = notification.PlayerId == _client.PlayerData.Id 
+        var who = notification.Player.PlayerId == _client.PlayerData.Id 
             ? $"{_client.PlayerData.Name} (me)" 
-            : _view?.GetOtherPlayer(notification.PlayerId)?.Name ?? "Unknown";
+            : notification.Player.Name;
         
         _logger.LogInformation(
-            "[{PlayerDataName}] Player {Player} won trick",
+            "[{PlayerDataName}] Player {Player} won trick and received {Points} points",
             _client.PlayerData.Name,
-            who);
+            who,
+            notification.PointsAdded);
     }
 
     
