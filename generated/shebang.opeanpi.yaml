@@ -2148,6 +2148,11 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: version
+          in: query
+          schema:
+            type: integer
+            format: int64
       responses:
         '200':
           description: OK
@@ -5788,12 +5793,15 @@ components:
       allOf:
         - $ref: '#/components/schemas/Protocol.DecksterNotification'
         - required:
-            - playerId
+            - player
+            - pointsAdded
           type: object
           properties:
-            playerId:
-              type: string
-              format: uuid
+            player:
+              $ref: '#/components/schemas/Hearts.OtherHeartsPlayer'
+            pointsAdded:
+              type: integer
+              format: int32
           additionalProperties: false
     Hearts.PutCardRequest:
       allOf:

@@ -3595,6 +3595,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
           }
         ],
         "responses": {
@@ -9561,13 +9569,17 @@
           },
           {
             "required": [
-              "playerId"
+              "player",
+              "pointsAdded"
             ],
             "type": "object",
             "properties": {
-              "playerId": {
-                "type": "string",
-                "format": "uuid"
+              "player": {
+                "$ref": "#/components/schemas/Hearts.OtherHeartsPlayer"
+              },
+              "pointsAdded": {
+                "type": "integer",
+                "format": "int32"
               }
             },
             "additionalProperties": false

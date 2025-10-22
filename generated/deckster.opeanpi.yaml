@@ -1950,9 +1950,23 @@ components:
         - $ref: '#/components/schemas/Protocol.DecksterNotification'
         - type: object
           properties:
-            playerId:
-              type: string
-              format: uuid
+            player:
+              type: object
+              properties:
+                playerId:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                numberOfCards:
+                  type: integer
+                  format: int32
+                points:
+                  type: integer
+                  format: int32
+            pointsAdded:
+              type: integer
+              format: int32
     Hearts.PlayerPutCardNotification:
       type: object
       allOf:

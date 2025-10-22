@@ -5,6 +5,12 @@ namespace Deckster.CodeGenerator.Generators;
 public abstract class ClientGenerator
 {
     protected readonly SourceWriter Source = new();
+    
+    protected ClientGenerator() {}
+    protected ClientGenerator(SourceWriterOptions writerOptions)
+    {
+        Source = new SourceWriter(writerOptions);
+    }
 
     public async Task WriteToAsync(FileInfo file)
     {

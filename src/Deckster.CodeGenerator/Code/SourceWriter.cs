@@ -5,6 +5,13 @@ namespace Deckster.CodeGenerator.Code;
 public class SourceWriterOptions
 {
     public int IndentationWidth { get; init; } = 4;
+    public IndentationMode IndentationMode { get; init; } = IndentationMode.Spaces;
+}
+
+public enum IndentationMode
+{
+    Spaces = 0,
+    Tabs = 1,
 }
 
 public class SourceWriter
@@ -22,7 +29,12 @@ public class SourceWriter
 
     public SourceWriter(SourceWriterOptions options)
     {
-        _indent = string.Join("", Enumerable.Range(0, options.IndentationWidth).Select(_ => ' '));
+        _indent = string.Join("", Enumerable.Range(0, options.IndentationWidth).Select(_ => options.IndentationMode switch
+        {
+            IndentationMode.Spaces => ' ',
+            IndentationMode.Tabs => '\t',
+            _ => throw new ArgumentOutOfRangeException()
+        }));
     }
 
     public Indenter Indent()
