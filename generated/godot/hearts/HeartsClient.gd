@@ -18,14 +18,14 @@ class_name HeartsClient
 extends RefCounted
 
 ## Signals for game notifications
-signal gameStarted(data: Dictionary)
-signal timeToExchangeCards(data: Dictionary)
-signal cardsReceived(data: Dictionary)
-signal waitingForOpponent(data: Dictionary)
-signal itsYourTurn(data: Dictionary)
-signal playerPutCard(data: Dictionary)
-signal playerWonTrick(data: Dictionary)
-signal gameOver(data: Dictionary)
+signal game_started(data: GameStartedNotification)
+signal time_to_exchange_cards(data: TimeToExchangeCardsNotification)
+signal cards_received(data: ReceivedCardsNotification)
+signal waiting_for_opponent(data: WaitingForOpponentNotification)
+signal its_your_turn(data: ItsYourTurnNotification)
+signal player_put_card(data: PlayerPutCardNotification)
+signal player_won_trick(data: PlayerWonTrickNotification)
+signal game_over(data: GameOverNotification)
 
 ## WebSocket connections
 var _action_socket: WebSocketPeer
@@ -75,21 +75,21 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"Hearts.GameStartedNotification":
-			gameStarted.emit(event)
+			game_started.emit(event)
 		"Hearts.TimeToExchangeCardsNotification":
-			timeToExchangeCards.emit(event)
+			time_to_exchange_cards.emit(event)
 		"Hearts.ReceivedCardsNotification":
-			cardsReceived.emit(event)
+			cards_received.emit(event)
 		"Hearts.WaitingForOpponentNotification":
-			waitingForOpponent.emit(event)
+			waiting_for_opponent.emit(event)
 		"Hearts.ItsYourTurnNotification":
-			itsYourTurn.emit(event)
+			its_your_turn.emit(event)
 		"Hearts.PlayerPutCardNotification":
-			playerPutCard.emit(event)
+			player_put_card.emit(event)
 		"Hearts.PlayerWonTrickNotification":
-			playerWonTrick.emit(event)
+			player_won_trick.emit(event)
 		"Hearts.GameOverNotification":
-			gameOver.emit(event)
+			game_over.emit(event)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
@@ -132,15 +132,17 @@ func _send_request(request_data: Dictionary) -> Dictionary:
 ## ============================================
 
 ## ExchangeCardsAsync
-func exchangeCardsAsync(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func exchange_cards(request: ExchangeCardsRequest) -> ExchangeCardsResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Hearts.ExchangeCardsRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as ExchangeCardsResponse
 
 ## PutCardAsync
-func putCardAsync(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_card(request: PutCardRequest) -> PutCardResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Hearts.PutCardRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PutCardResponse
 
 ## End of generated client

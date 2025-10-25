@@ -20,16 +20,16 @@ class_name CrazyEightsClient
 extends RefCounted
 
 ## Signals for game notifications
-signal gameStarted(data: Dictionary)
-signal playerDrewCard(data: Dictionary)
-signal itsYourTurn(data: Dictionary)
-signal itsPlayersTurn(data: Dictionary)
-signal playerPassed(data: Dictionary)
-signal playerPutCard(data: Dictionary)
-signal playerPutEight(data: Dictionary)
-signal gameEnded(data: Dictionary)
-signal playerIsDone(data: Dictionary)
-signal discardPileShuffled(data: Dictionary)
+signal game_started(data: GameStartedNotification)
+signal player_drew_card(data: PlayerDrewCardNotification)
+signal its_your_turn(data: ItsYourTurnNotification)
+signal its_players_turn(data: ItsPlayersTurnNotification)
+signal player_passed(data: PlayerPassedNotification)
+signal player_put_card(data: PlayerPutCardNotification)
+signal player_put_eight(data: PlayerPutEightNotification)
+signal game_ended(data: GameEndedNotification)
+signal player_is_done(data: PlayerIsDoneNotification)
+signal discard_pile_shuffled(data: DiscardPileShuffledNotification)
 
 ## WebSocket connections
 var _action_socket: WebSocketPeer
@@ -79,25 +79,25 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"CrazyEights.GameStartedNotification":
-			gameStarted.emit(event)
+			game_started.emit(event)
 		"CrazyEights.PlayerDrewCardNotification":
-			playerDrewCard.emit(event)
+			player_drew_card.emit(event)
 		"CrazyEights.ItsYourTurnNotification":
-			itsYourTurn.emit(event)
+			its_your_turn.emit(event)
 		"CrazyEights.ItsPlayersTurnNotification":
-			itsPlayersTurn.emit(event)
+			its_players_turn.emit(event)
 		"CrazyEights.PlayerPassedNotification":
-			playerPassed.emit(event)
+			player_passed.emit(event)
 		"CrazyEights.PlayerPutCardNotification":
-			playerPutCard.emit(event)
+			player_put_card.emit(event)
 		"CrazyEights.PlayerPutEightNotification":
-			playerPutEight.emit(event)
+			player_put_eight.emit(event)
 		"CrazyEights.GameEndedNotification":
-			gameEnded.emit(event)
+			game_ended.emit(event)
 		"CrazyEights.PlayerIsDoneNotification":
-			playerIsDone.emit(event)
+			player_is_done.emit(event)
 		"CrazyEights.DiscardPileShuffledNotification":
-			discardPileShuffled.emit(event)
+			discard_pile_shuffled.emit(event)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
@@ -140,27 +140,31 @@ func _send_request(request_data: Dictionary) -> Dictionary:
 ## ============================================
 
 ## PutCard
-func putCard(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_card(request: PutCardRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "CrazyEights.PutCardRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## PutEight
-func putEight(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_eight(request: PutEightRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "CrazyEights.PutEightRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## DrawCard
-func drawCard(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func draw_card(request: DrawCardRequest) -> CardResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "CrazyEights.DrawCardRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as CardResponse
 
 ## Pass
-func pass(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func pass(request: PassRequest) -> EmptyResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "CrazyEights.PassRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as EmptyResponse
 
 ## End of generated client

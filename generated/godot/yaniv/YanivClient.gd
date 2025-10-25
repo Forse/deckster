@@ -16,12 +16,12 @@ class_name YanivClient
 extends RefCounted
 
 ## Signals for game notifications
-signal playerPutCards(data: Dictionary)
-signal itsYourTurn(data: Dictionary)
-signal roundStarted(data: Dictionary)
-signal roundEnded(data: Dictionary)
-signal gameEnded(data: Dictionary)
-signal discardPileShuffled(data: Dictionary)
+signal player_put_cards(data: PlayerPutCardsNotification)
+signal its_your_turn(data: ItsYourTurnNotification)
+signal round_started(data: RoundStartedNotification)
+signal round_ended(data: RoundEndedNotification)
+signal game_ended(data: GameEndedNotification)
+signal discard_pile_shuffled(data: DiscardPileShuffledNotification)
 
 ## WebSocket connections
 var _action_socket: WebSocketPeer
@@ -71,17 +71,17 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"Yaniv.PlayerPutCardsNotification":
-			playerPutCards.emit(event)
+			player_put_cards.emit(event)
 		"Yaniv.ItsYourTurnNotification":
-			itsYourTurn.emit(event)
+			its_your_turn.emit(event)
 		"Yaniv.RoundStartedNotification":
-			roundStarted.emit(event)
+			round_started.emit(event)
 		"Yaniv.RoundEndedNotification":
-			roundEnded.emit(event)
+			round_ended.emit(event)
 		"Yaniv.GameEndedNotification":
-			gameEnded.emit(event)
+			game_ended.emit(event)
 		"Yaniv.DiscardPileShuffledNotification":
-			discardPileShuffled.emit(event)
+			discard_pile_shuffled.emit(event)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
@@ -124,15 +124,17 @@ func _send_request(request_data: Dictionary) -> Dictionary:
 ## ============================================
 
 ## CallYaniv
-func callYaniv(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func call_yaniv(request: CallYanivRequest) -> EmptyResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Yaniv.CallYanivRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as EmptyResponse
 
 ## PutCards
-func putCards(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_cards(request: PutCardsRequest) -> PutCardsResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Yaniv.PutCardsRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PutCardsResponse
 
 ## End of generated client

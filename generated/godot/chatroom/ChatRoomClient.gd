@@ -11,7 +11,7 @@ class_name ChatRoomClient
 extends RefCounted
 
 ## Signals for game notifications
-signal playerSaid(data: Dictionary)
+signal player_said(data: ChatNotification)
 
 ## WebSocket connections
 var _action_socket: WebSocketPeer
@@ -61,7 +61,7 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"ChatRoom.ChatNotification":
-			playerSaid.emit(event)
+			player_said.emit(event)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
@@ -104,9 +104,10 @@ func _send_request(request_data: Dictionary) -> Dictionary:
 ## ============================================
 
 ## ChatAsync
-func chatAsync(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func chat(request: SendChatRequest) -> ChatResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "ChatRoom.SendChatRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as ChatResponse
 
 ## End of generated client

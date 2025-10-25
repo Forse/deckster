@@ -22,18 +22,18 @@ class_name IdiotClient
 extends RefCounted
 
 ## Signals for game notifications
-signal itsTimeToSwapCards(data: Dictionary)
-signal playerIsReady(data: Dictionary)
-signal gameHasStarted(data: Dictionary)
-signal gameEnded(data: Dictionary)
-signal itsYourTurn(data: Dictionary)
-signal playerDrewCards(data: Dictionary)
-signal playerPutCards(data: Dictionary)
-signal discardPileFlushed(data: Dictionary)
-signal playerIsDone(data: Dictionary)
-signal playerSwappedCards(data: Dictionary)
-signal playerAttemptedPuttingCard(data: Dictionary)
-signal playerPulledInDiscardPile(data: Dictionary)
+signal its_time_to_swap_cards(data: ItsTimeToSwapCardsNotification)
+signal player_is_ready(data: PlayerIsReadyNotification)
+signal game_has_started(data: GameStartedNotification)
+signal game_ended(data: GameEndedNotification)
+signal its_your_turn(data: ItsYourTurnNotification)
+signal player_drew_cards(data: PlayerDrewCardsNotification)
+signal player_put_cards(data: PlayerPutCardsNotification)
+signal discard_pile_flushed(data: DiscardPileFlushedNotification)
+signal player_is_done(data: PlayerIsDoneNotification)
+signal player_swapped_cards(data: PlayerSwappedCardsNotification)
+signal player_attempted_putting_card(data: PlayerAttemptedPuttingCardNotification)
+signal player_pulled_in_discard_pile(data: PlayerPulledInDiscardPileNotification)
 
 ## WebSocket connections
 var _action_socket: WebSocketPeer
@@ -83,29 +83,29 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"Idiot.ItsTimeToSwapCardsNotification":
-			itsTimeToSwapCards.emit(event)
+			its_time_to_swap_cards.emit(event)
 		"Idiot.PlayerIsReadyNotification":
-			playerIsReady.emit(event)
+			player_is_ready.emit(event)
 		"Idiot.GameStartedNotification":
-			gameHasStarted.emit(event)
+			game_has_started.emit(event)
 		"Idiot.GameEndedNotification":
-			gameEnded.emit(event)
+			game_ended.emit(event)
 		"Idiot.ItsYourTurnNotification":
-			itsYourTurn.emit(event)
+			its_your_turn.emit(event)
 		"Idiot.PlayerDrewCardsNotification":
-			playerDrewCards.emit(event)
+			player_drew_cards.emit(event)
 		"Idiot.PlayerPutCardsNotification":
-			playerPutCards.emit(event)
+			player_put_cards.emit(event)
 		"Idiot.DiscardPileFlushedNotification":
-			discardPileFlushed.emit(event)
+			discard_pile_flushed.emit(event)
 		"Idiot.PlayerIsDoneNotification":
-			playerIsDone.emit(event)
+			player_is_done.emit(event)
 		"Idiot.PlayerSwappedCardsNotification":
-			playerSwappedCards.emit(event)
+			player_swapped_cards.emit(event)
 		"Idiot.PlayerAttemptedPuttingCardNotification":
-			playerAttemptedPuttingCard.emit(event)
+			player_attempted_putting_card.emit(event)
 		"Idiot.PlayerPulledInDiscardPileNotification":
-			playerPulledInDiscardPile.emit(event)
+			player_pulled_in_discard_pile.emit(event)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
@@ -148,45 +148,52 @@ func _send_request(request_data: Dictionary) -> Dictionary:
 ## ============================================
 
 ## IamReady
-func iamReady(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func iam_ready(request: IamReadyRequest) -> EmptyResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Idiot.IamReadyRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as EmptyResponse
 
 ## SwapCards
-func swapCards(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func swap_cards(request: SwapCardsRequest) -> SwapCardsResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Idiot.SwapCardsRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as SwapCardsResponse
 
 ## PutCardsFromHand
-func putCardsFromHand(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_cards_from_hand(request: PutCardsFromHandRequest) -> DrawCardsResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Idiot.PutCardsFromHandRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as DrawCardsResponse
 
 ## PutCardsFacingUp
-func putCardsFacingUp(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_cards_facing_up(request: PutCardsFacingUpRequest) -> EmptyResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Idiot.PutCardsFacingUpRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as EmptyResponse
 
 ## PutCardFacingDown
-func putCardFacingDown(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_card_facing_down(request: PutCardFacingDownRequest) -> PutBlindCardResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Idiot.PutCardFacingDownRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PutBlindCardResponse
 
 ## PutChanceCard
-func putChanceCard(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_chance_card(request: PutChanceCardRequest) -> PutBlindCardResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Idiot.PutChanceCardRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PutBlindCardResponse
 
 ## PullInDiscardPile
-func pullInDiscardPile(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func pull_in_discard_pile(request: PullInDiscardPileRequest) -> PullInResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Idiot.PullInDiscardPileRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PullInResponse
 
 ## End of generated client

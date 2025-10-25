@@ -21,17 +21,17 @@ class_name TexasHoldEmClient
 extends RefCounted
 
 ## Signals for game notifications
-signal gameStarted(data: Dictionary)
-signal itsYourTurn(data: Dictionary)
-signal roundStarted(data: Dictionary)
-signal roundEnded(data: Dictionary)
-signal playerBetted(data: Dictionary)
-signal playerAllIn(data: Dictionary)
-signal playerChecked(data: Dictionary)
-signal playerFolded(data: Dictionary)
-signal playerCalled(data: Dictionary)
-signal newCardsRevealed(data: Dictionary)
-signal gameEnded(data: Dictionary)
+signal game_started(data: GameStartedNotification)
+signal its_your_turn(data: ItsYourTurnNotification)
+signal round_started(data: NewRoundStartedNotification)
+signal round_ended(data: RoundEndedNotification)
+signal player_betted(data: PlayerBettedNotification)
+signal player_all_in(data: PlayerAllInNotification)
+signal player_checked(data: PlayerCheckedNotification)
+signal player_folded(data: PlayerFoldedNotification)
+signal player_called(data: PlayerCalledNotification)
+signal new_cards_revealed(data: NewCardsRevealed)
+signal game_ended(data: GameEndedNotification)
 
 ## WebSocket connections
 var _action_socket: WebSocketPeer
@@ -81,27 +81,27 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"TexasHoldEm.GameStartedNotification":
-			gameStarted.emit(event)
+			game_started.emit(event)
 		"TexasHoldEm.ItsYourTurnNotification":
-			itsYourTurn.emit(event)
+			its_your_turn.emit(event)
 		"TexasHoldEm.NewRoundStartedNotification":
-			roundStarted.emit(event)
+			round_started.emit(event)
 		"TexasHoldEm.RoundEndedNotification":
-			roundEnded.emit(event)
+			round_ended.emit(event)
 		"TexasHoldEm.PlayerBettedNotification":
-			playerBetted.emit(event)
+			player_betted.emit(event)
 		"TexasHoldEm.PlayerAllInNotification":
-			playerAllIn.emit(event)
+			player_all_in.emit(event)
 		"TexasHoldEm.PlayerCheckedNotification":
-			playerChecked.emit(event)
+			player_checked.emit(event)
 		"TexasHoldEm.PlayerFoldedNotification":
-			playerFolded.emit(event)
+			player_folded.emit(event)
 		"TexasHoldEm.PlayerCalledNotification":
-			playerCalled.emit(event)
+			player_called.emit(event)
 		"TexasHoldEm.NewCardsRevealed":
-			newCardsRevealed.emit(event)
+			new_cards_revealed.emit(event)
 		"TexasHoldEm.GameEndedNotification":
-			gameEnded.emit(event)
+			game_ended.emit(event)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
@@ -144,27 +144,31 @@ func _send_request(request_data: Dictionary) -> Dictionary:
 ## ============================================
 
 ## PlayerBetRequest
-func playerBetRequest(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func player_bet_request(request: BetRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "TexasHoldEm.BetRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## PlayerFoldRequest
-func playerFoldRequest(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func player_fold_request(request: FoldRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "TexasHoldEm.FoldRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## PlayerCheckRequest
-func playerCheckRequest(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func player_check_request(request: CheckRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "TexasHoldEm.CheckRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## PlayerCallRequest
-func playerCallRequest(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func player_call_request(request: CallRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "TexasHoldEm.CallRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## End of generated client

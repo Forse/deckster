@@ -128,10 +128,15 @@ public class Program
     private static async Task GenerateGodotAsync(DirectoryInfo godotDirectory, Type type, GameMeta game)
     {
         var ns = type.Namespace?.Split('.').LastOrDefault()?.ToLowerInvariant() ?? throw new Exception($"OMG CANT HAZ NAEMSPAZE OF ITZ TAYP '{type.Name}'");
-        var file = godotDirectory.GetFile(ns, $"{game.Name}Client.gd");
+        var gameDirectory = godotDirectory.GetSubDirectory(ns);
+        var clientFile = gameDirectory.GetFile($"{game.Name}Client.gd");
 
-        Console.WriteLine(file);
-        var godot = new GodotClientGenerator(game, $"{game.Name}Client");
-        await godot.WriteToAsync(file);
+        Console.WriteLine("Generating godot");
+        Console.WriteLine(clientFile);
+        await GodotClientGenerator.GenerateAsync(game, $"{game.Name}Client", clientFile);
+        
+        var notificationsDirectory = gameDirectory.GetSubDirectory("messages");
+        await GodotMessageGenerator.GenerateAsync(game, notificationsDirectory);
+        Console.WriteLine();
     }
 }

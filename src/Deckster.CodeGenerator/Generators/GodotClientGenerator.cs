@@ -34,7 +34,7 @@ public class GodotClientGenerator : ClientGenerator
             Source.AppendLine("## Signals for game notifications");
             foreach (var notification in meta.Notifications)
             {
-                Source.AppendLine($"signal {notification.Name.ToCamelCase()}(data: Dictionary)");
+                Source.AppendLine($"signal {notification.Name.ToSnakeCase()}(data: {notification.Message.Name})");
             }
             Source.AppendLine();
         }
@@ -136,7 +136,7 @@ public class GodotClientGenerator : ClientGenerator
                     Source.AppendLine($"\"{notification.Message.Type}\":");
                     using (Source.Indent())
                     {
-                        Source.AppendLine($"{notification.Name.ToCamelCase()}.emit(event)");
+                        Source.AppendLine($"{notification.Name.ToSnakeCase()}.emit(event)");
                     }
                 }
                 Source.AppendLine("_:");
@@ -213,11 +213,11 @@ public class GodotClientGenerator : ClientGenerator
 
             foreach (var method in meta.Methods)
             {
-                var parameters = string.Join(", ", method.Parameters.Select(p => $"{p.Name}: Dictionary"));
-                var methodName = method.Name.ToCamelCase();
+                var parameters = string.Join(", ", method.Parameters.Select(p => $"{p.Name}: {p.Type}"));
+                var methodName = method.Name.Replace("async", "", StringComparison.OrdinalIgnoreCase).ToSnakeCase();
 
                 Source.AppendLine($"## {method.Name}");
-                Source.AppendLine($"func {methodName}({parameters}) -> Dictionary:");
+                Source.AppendLine($"func {methodName}({parameters}) -> {method.ReturnType.Name}:");
                 using (Source.Indent())
                 {
                     // Build request payload
@@ -225,7 +225,7 @@ public class GodotClientGenerator : ClientGenerator
                     {
                         var param = method.Parameters.First();
                         Source
-                            .AppendLine($"var request_data := {param.Name}.duplicate()")
+                            .AppendLine($"var request_data = {param.Name}.duplicate()")
                             .AppendLine($"request_data[\"type\"] = \"{param.Type.Type}\"");
                     }
                     else if (method.Parameters.Any())
@@ -247,7 +247,8 @@ public class GodotClientGenerator : ClientGenerator
                     }
 
                     Source
-                        .AppendLine("return await _send_request(request_data)");
+                        .AppendLine("var response = await _send_request(request_data)")
+                        .AppendLine($"return response as {method.ReturnType.Name}");
                 }
                 Source.AppendLine();
             }
@@ -256,4 +257,8 @@ public class GodotClientGenerator : ClientGenerator
         // Close class (implicit in GDScript, just add comment)
         Source.AppendLine("## End of generated client");
     }
+
+
+    public static Task GenerateAsync(GameMeta meta, string className, FileInfo fileInfo) => 
+        new GodotClientGenerator(meta, className).WriteToAsync(fileInfo);
 }

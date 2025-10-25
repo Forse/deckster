@@ -17,13 +17,13 @@ class_name UnoClient
 extends RefCounted
 
 ## Signals for game notifications
-signal gameStarted(data: Dictionary)
-signal playerPutCard(data: Dictionary)
-signal playerPutWild(data: Dictionary)
-signal playerDrewCard(data: Dictionary)
-signal playerPassed(data: Dictionary)
-signal gameEnded(data: Dictionary)
-signal itsYourTurn(data: Dictionary)
+signal game_started(data: GameStartedNotification)
+signal player_put_card(data: PlayerPutCardNotification)
+signal player_put_wild(data: PlayerPutWildNotification)
+signal player_drew_card(data: PlayerDrewCardNotification)
+signal player_passed(data: PlayerPassedNotification)
+signal game_ended(data: GameEndedNotification)
+signal its_your_turn(data: ItsYourTurnNotification)
 
 ## WebSocket connections
 var _action_socket: WebSocketPeer
@@ -73,19 +73,19 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"Uno.GameStartedNotification":
-			gameStarted.emit(event)
+			game_started.emit(event)
 		"Uno.PlayerPutCardNotification":
-			playerPutCard.emit(event)
+			player_put_card.emit(event)
 		"Uno.PlayerPutWildNotification":
-			playerPutWild.emit(event)
+			player_put_wild.emit(event)
 		"Uno.PlayerDrewCardNotification":
-			playerDrewCard.emit(event)
+			player_drew_card.emit(event)
 		"Uno.PlayerPassedNotification":
-			playerPassed.emit(event)
+			player_passed.emit(event)
 		"Uno.GameEndedNotification":
-			gameEnded.emit(event)
+			game_ended.emit(event)
 		"Uno.ItsYourTurnNotification":
-			itsYourTurn.emit(event)
+			its_your_turn.emit(event)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
@@ -128,27 +128,31 @@ func _send_request(request_data: Dictionary) -> Dictionary:
 ## ============================================
 
 ## PutCard
-func putCard(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_card(request: PutCardRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "Uno.PutCardRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## PutWild
-func putWild(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_wild(request: PutWildRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "Uno.PutWildRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## DrawCard
-func drawCard(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func draw_card(request: DrawCardRequest) -> UnoCardResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Uno.DrawCardRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as UnoCardResponse
 
 ## Pass
-func pass(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func pass(request: PassRequest) -> EmptyResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Uno.PassRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as EmptyResponse
 
 ## End of generated client

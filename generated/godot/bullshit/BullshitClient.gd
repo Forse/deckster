@@ -22,18 +22,18 @@ class_name BullshitClient
 extends RefCounted
 
 ## Signals for game notifications
-signal gameStarted(data: Dictionary)
-signal playerDrewCard(data: Dictionary)
-signal itsYourTurn(data: Dictionary)
-signal itsPlayersTurn(data: Dictionary)
-signal playerPassed(data: Dictionary)
-signal playerPutCard(data: Dictionary)
-signal gameEnded(data: Dictionary)
-signal playerIsDone(data: Dictionary)
-signal discardPileShuffled(data: Dictionary)
-signal playersBullshitHasBeenCalled(data: Dictionary)
-signal yourBullshitHasBeenCalled(data: Dictionary)
-signal playerAccusedFalseBullshit(data: Dictionary)
+signal game_started(data: GameStartedNotification)
+signal player_drew_card(data: PlayerDrewCardNotification)
+signal its_your_turn(data: ItsYourTurnNotification)
+signal its_players_turn(data: ItsPlayersTurnNotification)
+signal player_passed(data: PlayerPassedNotification)
+signal player_put_card(data: PlayerPutCardNotification)
+signal game_ended(data: GameEndedNotification)
+signal player_is_done(data: PlayerIsDoneNotification)
+signal discard_pile_shuffled(data: DiscardPileShuffledNotification)
+signal players_bullshit_has_been_called(data: BullshitBroadcastNotification)
+signal your_bullshit_has_been_called(data: BullshitPlayerNotification)
+signal player_accused_false_bullshit(data: FalseBullshitCallNotification)
 
 ## WebSocket connections
 var _action_socket: WebSocketPeer
@@ -83,29 +83,29 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"Bullshit.GameStartedNotification":
-			gameStarted.emit(event)
+			game_started.emit(event)
 		"Bullshit.PlayerDrewCardNotification":
-			playerDrewCard.emit(event)
+			player_drew_card.emit(event)
 		"Bullshit.ItsYourTurnNotification":
-			itsYourTurn.emit(event)
+			its_your_turn.emit(event)
 		"Bullshit.ItsPlayersTurnNotification":
-			itsPlayersTurn.emit(event)
+			its_players_turn.emit(event)
 		"Bullshit.PlayerPassedNotification":
-			playerPassed.emit(event)
+			player_passed.emit(event)
 		"Bullshit.PlayerPutCardNotification":
-			playerPutCard.emit(event)
+			player_put_card.emit(event)
 		"Bullshit.GameEndedNotification":
-			gameEnded.emit(event)
+			game_ended.emit(event)
 		"Bullshit.PlayerIsDoneNotification":
-			playerIsDone.emit(event)
+			player_is_done.emit(event)
 		"Bullshit.DiscardPileShuffledNotification":
-			discardPileShuffled.emit(event)
+			discard_pile_shuffled.emit(event)
 		"Bullshit.BullshitBroadcastNotification":
-			playersBullshitHasBeenCalled.emit(event)
+			players_bullshit_has_been_called.emit(event)
 		"Bullshit.BullshitPlayerNotification":
-			yourBullshitHasBeenCalled.emit(event)
+			your_bullshit_has_been_called.emit(event)
 		"Bullshit.FalseBullshitCallNotification":
-			playerAccusedFalseBullshit.emit(event)
+			player_accused_false_bullshit.emit(event)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
@@ -148,27 +148,31 @@ func _send_request(request_data: Dictionary) -> Dictionary:
 ## ============================================
 
 ## PutCard
-func putCard(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_card(request: PutCardRequest) -> EmptyResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Bullshit.PutCardRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as EmptyResponse
 
 ## DrawCard
-func drawCard(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func draw_card(request: DrawCardRequest) -> CardResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Bullshit.DrawCardRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as CardResponse
 
 ## Pass
-func pass(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func pass(request: PassRequest) -> EmptyResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Bullshit.PassRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as EmptyResponse
 
 ## CallBullshit
-func callBullshit(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func call_bullshit(request: BullshitRequest) -> BullshitResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "Bullshit.BullshitRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as BullshitResponse
 
 ## End of generated client

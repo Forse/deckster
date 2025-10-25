@@ -18,14 +18,14 @@ class_name GabongClient
 extends RefCounted
 
 ## Signals for game notifications
-signal gameStarted(data: Dictionary)
-signal playerPutCard(data: Dictionary)
-signal playerDrewCard(data: Dictionary)
-signal playerDrewPenaltyCard(data: Dictionary)
-signal gameEnded(data: Dictionary)
-signal roundStarted(data: Dictionary)
-signal roundEnded(data: Dictionary)
-signal playerLostTheirTurn(data: Dictionary)
+signal game_started(data: GameStartedNotification)
+signal player_put_card(data: PlayerPutCardNotification)
+signal player_drew_card(data: PlayerDrewCardNotification)
+signal player_drew_penalty_card(data: PlayerDrewPenaltyCardNotification)
+signal game_ended(data: GameEndedNotification)
+signal round_started(data: RoundStartedNotification)
+signal round_ended(data: RoundEndedNotification)
+signal player_lost_their_turn(data: PlayerLostTheirTurnNotification)
 
 ## WebSocket connections
 var _action_socket: WebSocketPeer
@@ -75,21 +75,21 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"Gabong.GameStartedNotification":
-			gameStarted.emit(event)
+			game_started.emit(event)
 		"Gabong.PlayerPutCardNotification":
-			playerPutCard.emit(event)
+			player_put_card.emit(event)
 		"Gabong.PlayerDrewCardNotification":
-			playerDrewCard.emit(event)
+			player_drew_card.emit(event)
 		"Gabong.PlayerDrewPenaltyCardNotification":
-			playerDrewPenaltyCard.emit(event)
+			player_drew_penalty_card.emit(event)
 		"Gabong.GameEndedNotification":
-			gameEnded.emit(event)
+			game_ended.emit(event)
 		"Gabong.RoundStartedNotification":
-			roundStarted.emit(event)
+			round_started.emit(event)
 		"Gabong.RoundEndedNotification":
-			roundEnded.emit(event)
+			round_ended.emit(event)
 		"Gabong.PlayerLostTheirTurnNotification":
-			playerLostTheirTurn.emit(event)
+			player_lost_their_turn.emit(event)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
@@ -132,33 +132,38 @@ func _send_request(request_data: Dictionary) -> Dictionary:
 ## ============================================
 
 ## DrawCard
-func drawCard(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func draw_card(request: DrawCardRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "Gabong.DrawCardRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## PlayGabong
-func playGabong(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func play_gabong(request: PlayGabongRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "Gabong.PlayGabongRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## PlayBonga
-func playBonga(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func play_bonga(request: PlayBongaRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "Gabong.PlayBongaRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## Pass
-func pass(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func pass(request: PassRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "Gabong.PassRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## PutCard
-func putCard(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func put_card(request: PutCardRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "Gabong.PutCardRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## End of generated client

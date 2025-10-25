@@ -8,6 +8,14 @@ public class GameMeta
     public required string Name { get; init; }
     public required List<NotificationMeta> Notifications { get; init; }
     public required List<MethodMeta> Methods { get; init; }
+
+    public IEnumerable<MessageMeta> AllMessages =>
+    [
+        ..Notifications.Select(x => x.Message),
+        ..Methods.Select(x => x.ReturnType),
+        ..Methods.SelectMany(x => x.Parameters).Select(x => x.Type)
+    ];
+    
     
     public static bool TryGetFor(Type type, [MaybeNullWhen(false)] out GameMeta meta)
     {

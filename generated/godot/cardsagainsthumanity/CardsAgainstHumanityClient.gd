@@ -17,13 +17,13 @@ class_name CardsAgainstHumanityClient
 extends RefCounted
 
 ## Signals for game notifications
-signal gameStarted(data: Dictionary)
-signal playerPutCard(data: Dictionary)
-signal pickTheFunniestCards(data: Dictionary)
-signal roundStarted(data: Dictionary)
-signal roundEnded(data: Dictionary)
-signal gameEnded(data: Dictionary)
-signal youGotWhiteCards(data: Dictionary)
+signal game_started(data: GameStartedNotification)
+signal player_put_card(data: PlayerPutWhiteCardsNotification)
+signal pick_the_funniest_cards(data: PickTheFunniestCardsNotification)
+signal round_started(data: RoundStartedNotification)
+signal round_ended(data: RoundEndedNotification)
+signal game_ended(data: GameEndedNotification)
+signal you_got_white_cards(data: YouGotWhiteCardsNotification)
 
 ## WebSocket connections
 var _action_socket: WebSocketPeer
@@ -73,19 +73,19 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"CardsAgainstHumanity.GameStartedNotification":
-			gameStarted.emit(event)
+			game_started.emit(event)
 		"CardsAgainstHumanity.PlayerPutWhiteCardsNotification":
-			playerPutCard.emit(event)
+			player_put_card.emit(event)
 		"CardsAgainstHumanity.PickTheFunniestCardsNotification":
-			pickTheFunniestCards.emit(event)
+			pick_the_funniest_cards.emit(event)
 		"CardsAgainstHumanity.RoundStartedNotification":
-			roundStarted.emit(event)
+			round_started.emit(event)
 		"CardsAgainstHumanity.RoundEndedNotification":
-			roundEnded.emit(event)
+			round_ended.emit(event)
 		"CardsAgainstHumanity.GameEndedNotification":
-			gameEnded.emit(event)
+			game_ended.emit(event)
 		"CardsAgainstHumanity.YouGotWhiteCardsNotification":
-			youGotWhiteCards.emit(event)
+			you_got_white_cards.emit(event)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
@@ -128,15 +128,17 @@ func _send_request(request_data: Dictionary) -> Dictionary:
 ## ============================================
 
 ## PickFunniestCards
-func pickFunniestCards(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func pick_funniest_cards(request: PickFunniestCardsRequest) -> EmptyResponse:
+	var request_data = request.duplicate()
 	request_data["type"] = "CardsAgainstHumanity.PickFunniestCardsRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as EmptyResponse
 
 ## PlayWhiteCards
-func playWhiteCards(request: Dictionary) -> Dictionary:
-	var request_data := request.duplicate()
+func play_white_cards(request: PlayWhiteCardsRequest) -> PlayerViewOfGame:
+	var request_data = request.duplicate()
 	request_data["type"] = "CardsAgainstHumanity.PlayWhiteCardsRequest"
-	return await _send_request(request_data)
+	var response = await _send_request(request_data)
+	return response as PlayerViewOfGame
 
 ## End of generated client
