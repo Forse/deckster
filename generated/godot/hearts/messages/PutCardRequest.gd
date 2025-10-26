@@ -7,6 +7,26 @@
 class_name PutCardRequest
 extends RefCounted
 
-var Card: Variant
-var PlayerId: Variant
-var Type: Variant
+var card: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PutCardRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PutCardRequest:
+	if dict["Type"] != "Hearts.PutCardRequest":
+		print("Cannot map type %s to Hearts.PutCardRequest" % dict["Type"])
+		return null
+	var message = PutCardRequest.new()
+	message.card = dict["Card"]
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Card"] = card
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

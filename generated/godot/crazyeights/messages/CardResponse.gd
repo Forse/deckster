@@ -7,7 +7,29 @@
 class_name CardResponse
 extends RefCounted
 
-var Card: Variant
-var HasError: Variant
-var Error: Variant
-var Type: Variant
+var card: Variant
+var has_error: Variant
+var error: String
+var type: String
+
+static func deserialize(jsonString: String) -> CardResponse:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> CardResponse:
+	if dict["Type"] != "CrazyEights.CardResponse":
+		print("Cannot map type %s to CrazyEights.CardResponse" % dict["Type"])
+		return null
+	var message = CardResponse.new()
+	message.card = dict["Card"]
+	message.has_error = dict["HasError"]
+	message.error = dict["Error"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Card"] = card
+	dict["HasError"] = has_error
+	dict["Error"] = error
+	dict["Type"] = type
+	return JSON.stringify(dict)

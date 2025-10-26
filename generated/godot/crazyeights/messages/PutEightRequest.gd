@@ -7,7 +7,29 @@
 class_name PutEightRequest
 extends RefCounted
 
-var Card: Variant
-var NewSuit: Variant
-var PlayerId: Variant
-var Type: Variant
+var card: Variant
+var new_suit: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PutEightRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PutEightRequest:
+	if dict["Type"] != "CrazyEights.PutEightRequest":
+		print("Cannot map type %s to CrazyEights.PutEightRequest" % dict["Type"])
+		return null
+	var message = PutEightRequest.new()
+	message.card = dict["Card"]
+	message.new_suit = dict["NewSuit"]
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Card"] = card
+	dict["NewSuit"] = new_suit
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

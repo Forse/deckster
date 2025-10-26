@@ -81,32 +81,43 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"TexasHoldEm.GameStartedNotification":
-			game_started.emit(event)
+			var msg := GameStartedNotification.map(event)
+			game_started.emit(msg)
 		"TexasHoldEm.ItsYourTurnNotification":
-			its_your_turn.emit(event)
+			var msg := ItsYourTurnNotification.map(event)
+			its_your_turn.emit(msg)
 		"TexasHoldEm.NewRoundStartedNotification":
-			round_started.emit(event)
+			var msg := NewRoundStartedNotification.map(event)
+			round_started.emit(msg)
 		"TexasHoldEm.RoundEndedNotification":
-			round_ended.emit(event)
+			var msg := RoundEndedNotification.map(event)
+			round_ended.emit(msg)
 		"TexasHoldEm.PlayerBettedNotification":
-			player_betted.emit(event)
+			var msg := PlayerBettedNotification.map(event)
+			player_betted.emit(msg)
 		"TexasHoldEm.PlayerAllInNotification":
-			player_all_in.emit(event)
+			var msg := PlayerAllInNotification.map(event)
+			player_all_in.emit(msg)
 		"TexasHoldEm.PlayerCheckedNotification":
-			player_checked.emit(event)
+			var msg := PlayerCheckedNotification.map(event)
+			player_checked.emit(msg)
 		"TexasHoldEm.PlayerFoldedNotification":
-			player_folded.emit(event)
+			var msg := PlayerFoldedNotification.map(event)
+			player_folded.emit(msg)
 		"TexasHoldEm.PlayerCalledNotification":
-			player_called.emit(event)
+			var msg := PlayerCalledNotification.map(event)
+			player_called.emit(msg)
 		"TexasHoldEm.NewCardsRevealed":
-			new_cards_revealed.emit(event)
+			var msg := NewCardsRevealed.map(event)
+			new_cards_revealed.emit(msg)
 		"TexasHoldEm.GameEndedNotification":
-			game_ended.emit(event)
+			var msg := GameEndedNotification.map(event)
+			game_ended.emit(msg)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
 ## Internal: Send a request and wait for response
-func _send_request(request_data: Dictionary) -> Dictionary:
+func _send_request(request_data: DecksterRequest) -> DecksterResponse:
 	var request_id := _request_id_counter
 	_request_id_counter += 1
 	request_data["_request_id"] = request_id

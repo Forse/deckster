@@ -7,6 +7,26 @@
 class_name NewRoundStartedNotification
 extends RefCounted
 
-var GameId: Variant
-var PlayerViewOfGame: Variant
-var Type: Variant
+var game_id: String
+var player_view_of_game: Dictionary
+var type: String
+
+static func deserialize(jsonString: String) -> NewRoundStartedNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> NewRoundStartedNotification:
+	if dict["Type"] != "TexasHoldEm.NewRoundStartedNotification":
+		print("Cannot map type %s to TexasHoldEm.NewRoundStartedNotification" % dict["Type"])
+		return null
+	var message = NewRoundStartedNotification.new()
+	message.game_id = dict["GameId"]
+	message.player_view_of_game = dict["PlayerViewOfGame"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["GameId"] = game_id
+	dict["PlayerViewOfGame"] = player_view_of_game
+	dict["Type"] = type
+	return JSON.stringify(dict)

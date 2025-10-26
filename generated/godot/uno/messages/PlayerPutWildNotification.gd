@@ -7,7 +7,29 @@
 class_name PlayerPutWildNotification
 extends RefCounted
 
-var PlayerId: Variant
-var Card: Variant
-var NewColor: Variant
-var Type: Variant
+var player_id: String
+var card: Dictionary
+var new_color: Variant
+var type: String
+
+static func deserialize(jsonString: String) -> PlayerPutWildNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PlayerPutWildNotification:
+	if dict["Type"] != "Uno.PlayerPutWildNotification":
+		print("Cannot map type %s to Uno.PlayerPutWildNotification" % dict["Type"])
+		return null
+	var message = PlayerPutWildNotification.new()
+	message.player_id = dict["PlayerId"]
+	message.card = dict["Card"]
+	message.new_color = dict["NewColor"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerId"] = player_id
+	dict["Card"] = card
+	dict["NewColor"] = new_color
+	dict["Type"] = type
+	return JSON.stringify(dict)

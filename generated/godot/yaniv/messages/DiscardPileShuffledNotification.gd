@@ -7,6 +7,26 @@
 class_name DiscardPileShuffledNotification
 extends RefCounted
 
-var StockPileSize: Variant
-var DiscardPileSize: Variant
-var Type: Variant
+var stock_pile_size: Variant
+var discard_pile_size: Variant
+var type: String
+
+static func deserialize(jsonString: String) -> DiscardPileShuffledNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> DiscardPileShuffledNotification:
+	if dict["Type"] != "Yaniv.DiscardPileShuffledNotification":
+		print("Cannot map type %s to Yaniv.DiscardPileShuffledNotification" % dict["Type"])
+		return null
+	var message = DiscardPileShuffledNotification.new()
+	message.stock_pile_size = dict["StockPileSize"]
+	message.discard_pile_size = dict["DiscardPileSize"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["StockPileSize"] = stock_pile_size
+	dict["DiscardPileSize"] = discard_pile_size
+	dict["Type"] = type
+	return JSON.stringify(dict)

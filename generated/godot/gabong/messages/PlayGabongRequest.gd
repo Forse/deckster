@@ -7,5 +7,23 @@
 class_name PlayGabongRequest
 extends RefCounted
 
-var PlayerId: Variant
-var Type: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PlayGabongRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PlayGabongRequest:
+	if dict["Type"] != "Gabong.PlayGabongRequest":
+		print("Cannot map type %s to Gabong.PlayGabongRequest" % dict["Type"])
+		return null
+	var message = PlayGabongRequest.new()
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

@@ -7,5 +7,23 @@
 class_name IamReadyRequest
 extends RefCounted
 
-var PlayerId: Variant
-var Type: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> IamReadyRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> IamReadyRequest:
+	if dict["Type"] != "Idiot.IamReadyRequest":
+		print("Cannot map type %s to Idiot.IamReadyRequest" % dict["Type"])
+		return null
+	var message = IamReadyRequest.new()
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

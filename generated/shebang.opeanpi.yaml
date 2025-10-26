@@ -6313,6 +6313,10 @@ components:
       additionalProperties: false
     Meta.MessageProperty:
       required:
+        - isComplex
+        - isDictionary
+        - isEnumerable
+        - isPrimitive
         - name
         - type
       type: object
@@ -6321,6 +6325,14 @@ components:
           type: string
         type:
           type: string
+        isComplex:
+          type: boolean
+        isEnumerable:
+          type: boolean
+        isDictionary:
+          type: boolean
+        isPrimitive:
+          type: boolean
       additionalProperties: false
     Meta.MethodMeta:
       required:

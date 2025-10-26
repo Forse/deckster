@@ -83,34 +83,46 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"Idiot.ItsTimeToSwapCardsNotification":
-			its_time_to_swap_cards.emit(event)
+			var msg := ItsTimeToSwapCardsNotification.map(event)
+			its_time_to_swap_cards.emit(msg)
 		"Idiot.PlayerIsReadyNotification":
-			player_is_ready.emit(event)
+			var msg := PlayerIsReadyNotification.map(event)
+			player_is_ready.emit(msg)
 		"Idiot.GameStartedNotification":
-			game_has_started.emit(event)
+			var msg := GameStartedNotification.map(event)
+			game_has_started.emit(msg)
 		"Idiot.GameEndedNotification":
-			game_ended.emit(event)
+			var msg := GameEndedNotification.map(event)
+			game_ended.emit(msg)
 		"Idiot.ItsYourTurnNotification":
-			its_your_turn.emit(event)
+			var msg := ItsYourTurnNotification.map(event)
+			its_your_turn.emit(msg)
 		"Idiot.PlayerDrewCardsNotification":
-			player_drew_cards.emit(event)
+			var msg := PlayerDrewCardsNotification.map(event)
+			player_drew_cards.emit(msg)
 		"Idiot.PlayerPutCardsNotification":
-			player_put_cards.emit(event)
+			var msg := PlayerPutCardsNotification.map(event)
+			player_put_cards.emit(msg)
 		"Idiot.DiscardPileFlushedNotification":
-			discard_pile_flushed.emit(event)
+			var msg := DiscardPileFlushedNotification.map(event)
+			discard_pile_flushed.emit(msg)
 		"Idiot.PlayerIsDoneNotification":
-			player_is_done.emit(event)
+			var msg := PlayerIsDoneNotification.map(event)
+			player_is_done.emit(msg)
 		"Idiot.PlayerSwappedCardsNotification":
-			player_swapped_cards.emit(event)
+			var msg := PlayerSwappedCardsNotification.map(event)
+			player_swapped_cards.emit(msg)
 		"Idiot.PlayerAttemptedPuttingCardNotification":
-			player_attempted_putting_card.emit(event)
+			var msg := PlayerAttemptedPuttingCardNotification.map(event)
+			player_attempted_putting_card.emit(msg)
 		"Idiot.PlayerPulledInDiscardPileNotification":
-			player_pulled_in_discard_pile.emit(event)
+			var msg := PlayerPulledInDiscardPileNotification.map(event)
+			player_pulled_in_discard_pile.emit(msg)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
 ## Internal: Send a request and wait for response
-func _send_request(request_data: Dictionary) -> Dictionary:
+func _send_request(request_data: DecksterRequest) -> DecksterResponse:
 	var request_id := _request_id_counter
 	_request_id_counter += 1
 	request_data["_request_id"] = request_id

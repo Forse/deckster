@@ -7,5 +7,23 @@
 class_name GameOverNotification
 extends RefCounted
 
-var Results: Variant
-var Type: Variant
+var results: Array
+var type: String
+
+static func deserialize(jsonString: String) -> GameOverNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> GameOverNotification:
+	if dict["Type"] != "Hearts.GameOverNotification":
+		print("Cannot map type %s to Hearts.GameOverNotification" % dict["Type"])
+		return null
+	var message = GameOverNotification.new()
+	message.results = dict["Results"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Results"] = results
+	dict["Type"] = type
+	return JSON.stringify(dict)

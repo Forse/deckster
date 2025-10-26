@@ -7,5 +7,23 @@
 class_name PullInDiscardPileRequest
 extends RefCounted
 
-var PlayerId: Variant
-var Type: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PullInDiscardPileRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PullInDiscardPileRequest:
+	if dict["Type"] != "Idiot.PullInDiscardPileRequest":
+		print("Cannot map type %s to Idiot.PullInDiscardPileRequest" % dict["Type"])
+		return null
+	var message = PullInDiscardPileRequest.new()
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

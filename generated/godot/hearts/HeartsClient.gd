@@ -75,26 +75,34 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"Hearts.GameStartedNotification":
-			game_started.emit(event)
+			var msg := GameStartedNotification.map(event)
+			game_started.emit(msg)
 		"Hearts.TimeToExchangeCardsNotification":
-			time_to_exchange_cards.emit(event)
+			var msg := TimeToExchangeCardsNotification.map(event)
+			time_to_exchange_cards.emit(msg)
 		"Hearts.ReceivedCardsNotification":
-			cards_received.emit(event)
+			var msg := ReceivedCardsNotification.map(event)
+			cards_received.emit(msg)
 		"Hearts.WaitingForOpponentNotification":
-			waiting_for_opponent.emit(event)
+			var msg := WaitingForOpponentNotification.map(event)
+			waiting_for_opponent.emit(msg)
 		"Hearts.ItsYourTurnNotification":
-			its_your_turn.emit(event)
+			var msg := ItsYourTurnNotification.map(event)
+			its_your_turn.emit(msg)
 		"Hearts.PlayerPutCardNotification":
-			player_put_card.emit(event)
+			var msg := PlayerPutCardNotification.map(event)
+			player_put_card.emit(msg)
 		"Hearts.PlayerWonTrickNotification":
-			player_won_trick.emit(event)
+			var msg := PlayerWonTrickNotification.map(event)
+			player_won_trick.emit(msg)
 		"Hearts.GameOverNotification":
-			game_over.emit(event)
+			var msg := GameOverNotification.map(event)
+			game_over.emit(msg)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
 ## Internal: Send a request and wait for response
-func _send_request(request_data: Dictionary) -> Dictionary:
+func _send_request(request_data: DecksterRequest) -> DecksterResponse:
 	var request_id := _request_id_counter
 	_request_id_counter += 1
 	request_data["_request_id"] = request_id

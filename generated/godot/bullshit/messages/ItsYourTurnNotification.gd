@@ -7,4 +7,20 @@
 class_name ItsYourTurnNotification
 extends RefCounted
 
-var Type: Variant
+var type: String
+
+static func deserialize(jsonString: String) -> ItsYourTurnNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> ItsYourTurnNotification:
+	if dict["Type"] != "Bullshit.ItsYourTurnNotification":
+		print("Cannot map type %s to Bullshit.ItsYourTurnNotification" % dict["Type"])
+		return null
+	var message = ItsYourTurnNotification.new()
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Type"] = type
+	return JSON.stringify(dict)

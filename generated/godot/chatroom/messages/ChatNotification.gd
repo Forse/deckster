@@ -7,6 +7,26 @@
 class_name ChatNotification
 extends RefCounted
 
-var Sender: Variant
-var Message: Variant
-var Type: Variant
+var sender: String
+var message: String
+var type: String
+
+static func deserialize(jsonString: String) -> ChatNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> ChatNotification:
+	if dict["Type"] != "ChatRoom.ChatNotification":
+		print("Cannot map type %s to ChatRoom.ChatNotification" % dict["Type"])
+		return null
+	var message = ChatNotification.new()
+	message.sender = dict["Sender"]
+	message.message = dict["Message"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Sender"] = sender
+	dict["Message"] = message
+	dict["Type"] = type
+	return JSON.stringify(dict)

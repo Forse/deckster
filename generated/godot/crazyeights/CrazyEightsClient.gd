@@ -79,30 +79,40 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"CrazyEights.GameStartedNotification":
-			game_started.emit(event)
+			var msg := GameStartedNotification.map(event)
+			game_started.emit(msg)
 		"CrazyEights.PlayerDrewCardNotification":
-			player_drew_card.emit(event)
+			var msg := PlayerDrewCardNotification.map(event)
+			player_drew_card.emit(msg)
 		"CrazyEights.ItsYourTurnNotification":
-			its_your_turn.emit(event)
+			var msg := ItsYourTurnNotification.map(event)
+			its_your_turn.emit(msg)
 		"CrazyEights.ItsPlayersTurnNotification":
-			its_players_turn.emit(event)
+			var msg := ItsPlayersTurnNotification.map(event)
+			its_players_turn.emit(msg)
 		"CrazyEights.PlayerPassedNotification":
-			player_passed.emit(event)
+			var msg := PlayerPassedNotification.map(event)
+			player_passed.emit(msg)
 		"CrazyEights.PlayerPutCardNotification":
-			player_put_card.emit(event)
+			var msg := PlayerPutCardNotification.map(event)
+			player_put_card.emit(msg)
 		"CrazyEights.PlayerPutEightNotification":
-			player_put_eight.emit(event)
+			var msg := PlayerPutEightNotification.map(event)
+			player_put_eight.emit(msg)
 		"CrazyEights.GameEndedNotification":
-			game_ended.emit(event)
+			var msg := GameEndedNotification.map(event)
+			game_ended.emit(msg)
 		"CrazyEights.PlayerIsDoneNotification":
-			player_is_done.emit(event)
+			var msg := PlayerIsDoneNotification.map(event)
+			player_is_done.emit(msg)
 		"CrazyEights.DiscardPileShuffledNotification":
-			discard_pile_shuffled.emit(event)
+			var msg := DiscardPileShuffledNotification.map(event)
+			discard_pile_shuffled.emit(msg)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
 ## Internal: Send a request and wait for response
-func _send_request(request_data: Dictionary) -> Dictionary:
+func _send_request(request_data: DecksterRequest) -> DecksterResponse:
 	var request_id := _request_id_counter
 	_request_id_counter += 1
 	request_data["_request_id"] = request_id

@@ -136,7 +136,8 @@ public class GodotClientGenerator : ClientGenerator
                     Source.AppendLine($"\"{notification.Message.Type}\":");
                     using (Source.Indent())
                     {
-                        Source.AppendLine($"{notification.Name.ToSnakeCase()}.emit(event)");
+                        Source.AppendLine($"var msg := {notification.Message.Name}.map(event)");
+                        Source.AppendLine($"{notification.Name.ToSnakeCase()}.emit(msg)");
                     }
                 }
                 Source.AppendLine("_:");
@@ -150,7 +151,7 @@ public class GodotClientGenerator : ClientGenerator
 
         // Send request helper
         Source.AppendLine("## Internal: Send a request and wait for response");
-        Source.AppendLine("func _send_request(request_data: Dictionary) -> Dictionary:");
+        Source.AppendLine("func _send_request(request_data: DecksterRequest) -> DecksterResponse:");
         using (Source.Indent())
         {
             Source

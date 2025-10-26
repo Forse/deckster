@@ -7,8 +7,32 @@
 class_name PutBlindCardResponse
 extends RefCounted
 
-var AttemptedCard: Variant
-var PullInCards: Variant
-var HasError: Variant
-var Error: Variant
-var Type: Variant
+var attempted_card: Variant
+var pull_in_cards: Array
+var has_error: Variant
+var error: String
+var type: String
+
+static func deserialize(jsonString: String) -> PutBlindCardResponse:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PutBlindCardResponse:
+	if dict["Type"] != "Idiot.PutBlindCardResponse":
+		print("Cannot map type %s to Idiot.PutBlindCardResponse" % dict["Type"])
+		return null
+	var message = PutBlindCardResponse.new()
+	message.attempted_card = dict["AttemptedCard"]
+	message.pull_in_cards = dict["PullInCards"]
+	message.has_error = dict["HasError"]
+	message.error = dict["Error"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["AttemptedCard"] = attempted_card
+	dict["PullInCards"] = pull_in_cards
+	dict["HasError"] = has_error
+	dict["Error"] = error
+	dict["Type"] = type
+	return JSON.stringify(dict)

@@ -7,12 +7,44 @@
 class_name PlayerViewOfGame
 extends RefCounted
 
-var Cards: Variant
-var TopOfPile: Variant
-var CurrentColor: Variant
-var StockPileCount: Variant
-var DiscardPileCount: Variant
-var OtherPlayers: Variant
-var HasError: Variant
-var Error: Variant
-var Type: Variant
+var cards: Array
+var top_of_pile: Dictionary
+var current_color: Variant
+var stock_pile_count: Variant
+var discard_pile_count: Variant
+var other_players: Array
+var has_error: Variant
+var error: String
+var type: String
+
+static func deserialize(jsonString: String) -> PlayerViewOfGame:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PlayerViewOfGame:
+	if dict["Type"] != "Uno.PlayerViewOfGame":
+		print("Cannot map type %s to Uno.PlayerViewOfGame" % dict["Type"])
+		return null
+	var message = PlayerViewOfGame.new()
+	message.cards = dict["Cards"]
+	message.top_of_pile = dict["TopOfPile"]
+	message.current_color = dict["CurrentColor"]
+	message.stock_pile_count = dict["StockPileCount"]
+	message.discard_pile_count = dict["DiscardPileCount"]
+	message.other_players = dict["OtherPlayers"]
+	message.has_error = dict["HasError"]
+	message.error = dict["Error"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Cards"] = cards
+	dict["TopOfPile"] = top_of_pile
+	dict["CurrentColor"] = current_color
+	dict["StockPileCount"] = stock_pile_count
+	dict["DiscardPileCount"] = discard_pile_count
+	dict["OtherPlayers"] = other_players
+	dict["HasError"] = has_error
+	dict["Error"] = error
+	dict["Type"] = type
+	return JSON.stringify(dict)

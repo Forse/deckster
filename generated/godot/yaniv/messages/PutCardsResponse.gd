@@ -7,7 +7,29 @@
 class_name PutCardsResponse
 extends RefCounted
 
-var DrawnCard: Variant
-var HasError: Variant
-var Error: Variant
-var Type: Variant
+var drawn_card: Variant
+var has_error: Variant
+var error: String
+var type: String
+
+static func deserialize(jsonString: String) -> PutCardsResponse:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PutCardsResponse:
+	if dict["Type"] != "Yaniv.PutCardsResponse":
+		print("Cannot map type %s to Yaniv.PutCardsResponse" % dict["Type"])
+		return null
+	var message = PutCardsResponse.new()
+	message.drawn_card = dict["DrawnCard"]
+	message.has_error = dict["HasError"]
+	message.error = dict["Error"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["DrawnCard"] = drawn_card
+	dict["HasError"] = has_error
+	dict["Error"] = error
+	dict["Type"] = type
+	return JSON.stringify(dict)

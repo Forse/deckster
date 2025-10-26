@@ -7,6 +7,26 @@
 class_name SendChatRequest
 extends RefCounted
 
-var Message: Variant
-var PlayerId: Variant
-var Type: Variant
+var message: String
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> SendChatRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> SendChatRequest:
+	if dict["Type"] != "ChatRoom.SendChatRequest":
+		print("Cannot map type %s to ChatRoom.SendChatRequest" % dict["Type"])
+		return null
+	var message = SendChatRequest.new()
+	message.message = dict["Message"]
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Message"] = message
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

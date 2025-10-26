@@ -7,6 +7,26 @@
 class_name GameEndedNotification
 extends RefCounted
 
-var WinnerPlayerId: Variant
-var PlayerScores: Variant
-var Type: Variant
+var winner_player_id: String
+var player_scores: Array
+var type: String
+
+static func deserialize(jsonString: String) -> GameEndedNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> GameEndedNotification:
+	if dict["Type"] != "Yaniv.GameEndedNotification":
+		print("Cannot map type %s to Yaniv.GameEndedNotification" % dict["Type"])
+		return null
+	var message = GameEndedNotification.new()
+	message.winner_player_id = dict["WinnerPlayerId"]
+	message.player_scores = dict["PlayerScores"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["WinnerPlayerId"] = winner_player_id
+	dict["PlayerScores"] = player_scores
+	dict["Type"] = type
+	return JSON.stringify(dict)

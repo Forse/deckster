@@ -7,5 +7,23 @@
 class_name PlayerCheckedNotification
 extends RefCounted
 
-var PlayerId: Variant
-var Type: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PlayerCheckedNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PlayerCheckedNotification:
+	if dict["Type"] != "TexasHoldEm.PlayerCheckedNotification":
+		print("Cannot map type %s to TexasHoldEm.PlayerCheckedNotification" % dict["Type"])
+		return null
+	var message = PlayerCheckedNotification.new()
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

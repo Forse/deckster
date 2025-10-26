@@ -7,5 +7,23 @@
 class_name GameStartedNotification
 extends RefCounted
 
-var GameId: Variant
-var Type: Variant
+var game_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> GameStartedNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> GameStartedNotification:
+	if dict["Type"] != "Gabong.GameStartedNotification":
+		print("Cannot map type %s to Gabong.GameStartedNotification" % dict["Type"])
+		return null
+	var message = GameStartedNotification.new()
+	message.game_id = dict["GameId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["GameId"] = game_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

@@ -7,5 +7,23 @@
 class_name NewCardsRevealed
 extends RefCounted
 
-var Cards: Variant
-var Type: Variant
+var cards: Array
+var type: String
+
+static func deserialize(jsonString: String) -> NewCardsRevealed:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> NewCardsRevealed:
+	if dict["Type"] != "TexasHoldEm.NewCardsRevealed":
+		print("Cannot map type %s to TexasHoldEm.NewCardsRevealed" % dict["Type"])
+		return null
+	var message = NewCardsRevealed.new()
+	message.cards = dict["Cards"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Cards"] = cards
+	dict["Type"] = type
+	return JSON.stringify(dict)

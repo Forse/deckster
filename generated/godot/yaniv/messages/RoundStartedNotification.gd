@@ -7,5 +7,23 @@
 class_name RoundStartedNotification
 extends RefCounted
 
-var PlayerViewOfGame: Variant
-var Type: Variant
+var player_view_of_game: Dictionary
+var type: String
+
+static func deserialize(jsonString: String) -> RoundStartedNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> RoundStartedNotification:
+	if dict["Type"] != "Yaniv.RoundStartedNotification":
+		print("Cannot map type %s to Yaniv.RoundStartedNotification" % dict["Type"])
+		return null
+	var message = RoundStartedNotification.new()
+	message.player_view_of_game = dict["PlayerViewOfGame"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerViewOfGame"] = player_view_of_game
+	dict["Type"] = type
+	return JSON.stringify(dict)

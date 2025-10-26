@@ -7,7 +7,29 @@
 class_name PutCardsRequest
 extends RefCounted
 
-var Cards: Variant
-var DrawCardFrom: Variant
-var PlayerId: Variant
-var Type: Variant
+var cards: Array
+var draw_card_from: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PutCardsRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PutCardsRequest:
+	if dict["Type"] != "Yaniv.PutCardsRequest":
+		print("Cannot map type %s to Yaniv.PutCardsRequest" % dict["Type"])
+		return null
+	var message = PutCardsRequest.new()
+	message.cards = dict["Cards"]
+	message.draw_card_from = dict["DrawCardFrom"]
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Cards"] = cards
+	dict["DrawCardFrom"] = draw_card_from
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

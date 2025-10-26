@@ -7,8 +7,32 @@
 class_name PickFunniestCardsRequest
 extends RefCounted
 
-var BlackCard: Variant
-var FunniestCards: Variant
-var Reasoning: Variant
-var PlayerId: Variant
-var Type: Variant
+var black_card: Dictionary
+var funniest_cards: Array
+var reasoning: String
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PickFunniestCardsRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PickFunniestCardsRequest:
+	if dict["Type"] != "CardsAgainstHumanity.PickFunniestCardsRequest":
+		print("Cannot map type %s to CardsAgainstHumanity.PickFunniestCardsRequest" % dict["Type"])
+		return null
+	var message = PickFunniestCardsRequest.new()
+	message.black_card = dict["BlackCard"]
+	message.funniest_cards = dict["FunniestCards"]
+	message.reasoning = dict["Reasoning"]
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["BlackCard"] = black_card
+	dict["FunniestCards"] = funniest_cards
+	dict["Reasoning"] = reasoning
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

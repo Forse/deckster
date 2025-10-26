@@ -73,24 +73,31 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"Uno.GameStartedNotification":
-			game_started.emit(event)
+			var msg := GameStartedNotification.map(event)
+			game_started.emit(msg)
 		"Uno.PlayerPutCardNotification":
-			player_put_card.emit(event)
+			var msg := PlayerPutCardNotification.map(event)
+			player_put_card.emit(msg)
 		"Uno.PlayerPutWildNotification":
-			player_put_wild.emit(event)
+			var msg := PlayerPutWildNotification.map(event)
+			player_put_wild.emit(msg)
 		"Uno.PlayerDrewCardNotification":
-			player_drew_card.emit(event)
+			var msg := PlayerDrewCardNotification.map(event)
+			player_drew_card.emit(msg)
 		"Uno.PlayerPassedNotification":
-			player_passed.emit(event)
+			var msg := PlayerPassedNotification.map(event)
+			player_passed.emit(msg)
 		"Uno.GameEndedNotification":
-			game_ended.emit(event)
+			var msg := GameEndedNotification.map(event)
+			game_ended.emit(msg)
 		"Uno.ItsYourTurnNotification":
-			its_your_turn.emit(event)
+			var msg := ItsYourTurnNotification.map(event)
+			its_your_turn.emit(msg)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
 ## Internal: Send a request and wait for response
-func _send_request(request_data: Dictionary) -> Dictionary:
+func _send_request(request_data: DecksterRequest) -> DecksterResponse:
 	var request_id := _request_id_counter
 	_request_id_counter += 1
 	request_data["_request_id"] = request_id

@@ -7,6 +7,26 @@
 class_name RoundStartedNotification
 extends RefCounted
 
-var CzarPlayerId: Variant
-var BlackCard: Variant
-var Type: Variant
+var czar_player_id: String
+var black_card: Dictionary
+var type: String
+
+static func deserialize(jsonString: String) -> RoundStartedNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> RoundStartedNotification:
+	if dict["Type"] != "CardsAgainstHumanity.RoundStartedNotification":
+		print("Cannot map type %s to CardsAgainstHumanity.RoundStartedNotification" % dict["Type"])
+		return null
+	var message = RoundStartedNotification.new()
+	message.czar_player_id = dict["CzarPlayerId"]
+	message.black_card = dict["BlackCard"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["CzarPlayerId"] = czar_player_id
+	dict["BlackCard"] = black_card
+	dict["Type"] = type
+	return JSON.stringify(dict)

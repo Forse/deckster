@@ -7,5 +7,23 @@
 class_name WaitingForOpponentNotification
 extends RefCounted
 
-var PlayerId: Variant
-var Type: Variant
+var player_id: Variant
+var type: String
+
+static func deserialize(jsonString: String) -> WaitingForOpponentNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> WaitingForOpponentNotification:
+	if dict["Type"] != "Hearts.WaitingForOpponentNotification":
+		print("Cannot map type %s to Hearts.WaitingForOpponentNotification" % dict["Type"])
+		return null
+	var message = WaitingForOpponentNotification.new()
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

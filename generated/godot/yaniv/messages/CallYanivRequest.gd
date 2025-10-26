@@ -7,5 +7,23 @@
 class_name CallYanivRequest
 extends RefCounted
 
-var PlayerId: Variant
-var Type: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> CallYanivRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> CallYanivRequest:
+	if dict["Type"] != "Yaniv.CallYanivRequest":
+		print("Cannot map type %s to Yaniv.CallYanivRequest" % dict["Type"])
+		return null
+	var message = CallYanivRequest.new()
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

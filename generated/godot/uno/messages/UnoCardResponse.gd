@@ -7,7 +7,29 @@
 class_name UnoCardResponse
 extends RefCounted
 
-var Card: Variant
-var HasError: Variant
-var Error: Variant
-var Type: Variant
+var card: Dictionary
+var has_error: Variant
+var error: String
+var type: String
+
+static func deserialize(jsonString: String) -> UnoCardResponse:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> UnoCardResponse:
+	if dict["Type"] != "Uno.UnoCardResponse":
+		print("Cannot map type %s to Uno.UnoCardResponse" % dict["Type"])
+		return null
+	var message = UnoCardResponse.new()
+	message.card = dict["Card"]
+	message.has_error = dict["HasError"]
+	message.error = dict["Error"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Card"] = card
+	dict["HasError"] = has_error
+	dict["Error"] = error
+	dict["Type"] = type
+	return JSON.stringify(dict)

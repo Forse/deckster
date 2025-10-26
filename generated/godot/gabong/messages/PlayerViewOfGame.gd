@@ -7,18 +7,62 @@
 class_name PlayerViewOfGame
 extends RefCounted
 
-var Cards: Variant
-var TopOfPile: Variant
-var CurrentSuit: Variant
-var StockPileCount: Variant
-var DiscardPileCount: Variant
-var RoundStarted: Variant
-var LastPlayMadeByPlayerId: Variant
-var LastPlay: Variant
-var Players: Variant
-var PlayersOrder: Variant
-var CardDebtToDraw: Variant
-var CardsAdded: Variant
-var HasError: Variant
-var Error: Variant
-var Type: Variant
+var cards: Array
+var top_of_pile: Variant
+var current_suit: Variant
+var stock_pile_count: Variant
+var discard_pile_count: Variant
+var round_started: Variant
+var last_play_made_by_player_id: String
+var last_play: Variant
+var players: Array
+var players_order: Array
+var card_debt_to_draw: Variant
+var cards_added: Array
+var has_error: Variant
+var error: String
+var type: String
+
+static func deserialize(jsonString: String) -> PlayerViewOfGame:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PlayerViewOfGame:
+	if dict["Type"] != "Gabong.PlayerViewOfGame":
+		print("Cannot map type %s to Gabong.PlayerViewOfGame" % dict["Type"])
+		return null
+	var message = PlayerViewOfGame.new()
+	message.cards = dict["Cards"]
+	message.top_of_pile = dict["TopOfPile"]
+	message.current_suit = dict["CurrentSuit"]
+	message.stock_pile_count = dict["StockPileCount"]
+	message.discard_pile_count = dict["DiscardPileCount"]
+	message.round_started = dict["RoundStarted"]
+	message.last_play_made_by_player_id = dict["LastPlayMadeByPlayerId"]
+	message.last_play = dict["LastPlay"]
+	message.players = dict["Players"]
+	message.players_order = dict["PlayersOrder"]
+	message.card_debt_to_draw = dict["CardDebtToDraw"]
+	message.cards_added = dict["CardsAdded"]
+	message.has_error = dict["HasError"]
+	message.error = dict["Error"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Cards"] = cards
+	dict["TopOfPile"] = top_of_pile
+	dict["CurrentSuit"] = current_suit
+	dict["StockPileCount"] = stock_pile_count
+	dict["DiscardPileCount"] = discard_pile_count
+	dict["RoundStarted"] = round_started
+	dict["LastPlayMadeByPlayerId"] = last_play_made_by_player_id
+	dict["LastPlay"] = last_play
+	dict["Players"] = players
+	dict["PlayersOrder"] = players_order
+	dict["CardDebtToDraw"] = card_debt_to_draw
+	dict["CardsAdded"] = cards_added
+	dict["HasError"] = has_error
+	dict["Error"] = error
+	dict["Type"] = type
+	return JSON.stringify(dict)

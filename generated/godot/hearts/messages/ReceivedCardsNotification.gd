@@ -7,7 +7,29 @@
 class_name ReceivedCardsNotification
 extends RefCounted
 
-var SenderId: Variant
-var NewCards: Variant
-var PlayerViewOfGame: Variant
-var Type: Variant
+var sender_id: String
+var new_cards: Array
+var player_view_of_game: Dictionary
+var type: String
+
+static func deserialize(jsonString: String) -> ReceivedCardsNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> ReceivedCardsNotification:
+	if dict["Type"] != "Hearts.ReceivedCardsNotification":
+		print("Cannot map type %s to Hearts.ReceivedCardsNotification" % dict["Type"])
+		return null
+	var message = ReceivedCardsNotification.new()
+	message.sender_id = dict["SenderId"]
+	message.new_cards = dict["NewCards"]
+	message.player_view_of_game = dict["PlayerViewOfGame"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["SenderId"] = sender_id
+	dict["NewCards"] = new_cards
+	dict["PlayerViewOfGame"] = player_view_of_game
+	dict["Type"] = type
+	return JSON.stringify(dict)

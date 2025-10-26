@@ -7,5 +7,23 @@
 class_name PlayerAllInNotification
 extends RefCounted
 
-var PlayerId: Variant
-var Type: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PlayerAllInNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PlayerAllInNotification:
+	if dict["Type"] != "TexasHoldEm.PlayerAllInNotification":
+		print("Cannot map type %s to TexasHoldEm.PlayerAllInNotification" % dict["Type"])
+		return null
+	var message = PlayerAllInNotification.new()
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

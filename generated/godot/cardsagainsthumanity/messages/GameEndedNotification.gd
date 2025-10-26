@@ -7,5 +7,23 @@
 class_name GameEndedNotification
 extends RefCounted
 
-var WinnerId: Variant
-var Type: Variant
+var winner_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> GameEndedNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> GameEndedNotification:
+	if dict["Type"] != "CardsAgainstHumanity.GameEndedNotification":
+		print("Cannot map type %s to CardsAgainstHumanity.GameEndedNotification" % dict["Type"])
+		return null
+	var message = GameEndedNotification.new()
+	message.winner_id = dict["WinnerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["WinnerId"] = winner_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

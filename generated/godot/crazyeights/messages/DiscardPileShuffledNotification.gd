@@ -7,4 +7,20 @@
 class_name DiscardPileShuffledNotification
 extends RefCounted
 
-var Type: Variant
+var type: String
+
+static func deserialize(jsonString: String) -> DiscardPileShuffledNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> DiscardPileShuffledNotification:
+	if dict["Type"] != "CrazyEights.DiscardPileShuffledNotification":
+		print("Cannot map type %s to CrazyEights.DiscardPileShuffledNotification" % dict["Type"])
+		return null
+	var message = DiscardPileShuffledNotification.new()
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Type"] = type
+	return JSON.stringify(dict)

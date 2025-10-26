@@ -7,5 +7,23 @@
 class_name FoldRequest
 extends RefCounted
 
-var PlayerId: Variant
-var Type: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> FoldRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> FoldRequest:
+	if dict["Type"] != "TexasHoldEm.FoldRequest":
+		print("Cannot map type %s to TexasHoldEm.FoldRequest" % dict["Type"])
+		return null
+	var message = FoldRequest.new()
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

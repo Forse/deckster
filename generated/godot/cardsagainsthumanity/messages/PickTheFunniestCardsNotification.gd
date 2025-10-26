@@ -7,6 +7,26 @@
 class_name PickTheFunniestCardsNotification
 extends RefCounted
 
-var BlackCard: Variant
-var WhiteCards: Variant
-var Type: Variant
+var black_card: Dictionary
+var white_cards: Array
+var type: String
+
+static func deserialize(jsonString: String) -> PickTheFunniestCardsNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PickTheFunniestCardsNotification:
+	if dict["Type"] != "CardsAgainstHumanity.PickTheFunniestCardsNotification":
+		print("Cannot map type %s to CardsAgainstHumanity.PickTheFunniestCardsNotification" % dict["Type"])
+		return null
+	var message = PickTheFunniestCardsNotification.new()
+	message.black_card = dict["BlackCard"]
+	message.white_cards = dict["WhiteCards"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["BlackCard"] = black_card
+	dict["WhiteCards"] = white_cards
+	dict["Type"] = type
+	return JSON.stringify(dict)

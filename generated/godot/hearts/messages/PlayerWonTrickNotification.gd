@@ -7,6 +7,26 @@
 class_name PlayerWonTrickNotification
 extends RefCounted
 
-var Player: Variant
-var PointsAdded: Variant
-var Type: Variant
+var player: Dictionary
+var points_added: Variant
+var type: String
+
+static func deserialize(jsonString: String) -> PlayerWonTrickNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PlayerWonTrickNotification:
+	if dict["Type"] != "Hearts.PlayerWonTrickNotification":
+		print("Cannot map type %s to Hearts.PlayerWonTrickNotification" % dict["Type"])
+		return null
+	var message = PlayerWonTrickNotification.new()
+	message.player = dict["Player"]
+	message.points_added = dict["PointsAdded"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Player"] = player
+	dict["PointsAdded"] = points_added
+	dict["Type"] = type
+	return JSON.stringify(dict)

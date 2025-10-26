@@ -1,5 +1,6 @@
 ﻿using Deckster.CodeGenerator.Code;
 using Deckster.CodeGenerator.IO;
+using Deckster.Core.Extensions;
 using Deckster.Games.CodeGeneration.Meta;
 
 namespace Deckster.CodeGenerator.Generators;
@@ -11,8 +12,8 @@ public class GodotMessageGenerator : ClientGenerator
         IndentationMode  = IndentationMode.Tabs,
         IndentationWidth = 1
     };
-    
-    public GodotMessageGenerator(GameMeta meta, MessageMeta notification) : base(WriterOptions)
+
+    public GodotMessageGenerator(GameMeta meta, MessageMeta message) : base(WriterOptions)
     {
         Source
             .AppendLine("##")
@@ -21,16 +22,76 @@ public class GodotMessageGenerator : ClientGenerator
             .AppendLine($"## Message for the {meta.Name} Game")
             .AppendLine("##")
             .AppendLine()
-            .AppendLine($"class_name {notification.Name}")
+            .AppendLine($"class_name {message.Name}")
             .AppendLine("extends RefCounted")
             .AppendLine();
-            
-        foreach (var property in notification.Properties)
+
+        foreach (var property in message.Properties)
         {
-            Source.AppendLine($"var {property.Name}: Variant");
+            Source.AppendLine($"var {property.Name.ToSnakeCase()}: {ToGodotType(property)}");
+        }
+
+        Source.AppendLine();
+        Source.AppendLine($"static func deserialize(jsonString: String) -> {message.Name}:");
+        using (Source.Indent())
+        {
+            Source.AppendLine("return map(JSON.parse_string(jsonString))");
+        }
+
+        Source.AppendLine();
+        Source.AppendLine($"static func map(dict: Dictionary) -> {message.Name}:");
+        using (Source.Indent())
+        {
+            Source.AppendLine($"""if dict["Type"] != "{message.Type}":""");
+            using (Source.Indent())
+            {
+                Source.AppendLine($"print(\"Cannot map type %s to {message.Type}\" % dict[\"Type\"])");
+                Source.AppendLine("return null");
+            }
+            
+            Source.AppendLine($"var message = {message.Name}.new()");
+            
+            foreach (var property in message.Properties)
+                Source.AppendLine($"message.{property.Name.ToSnakeCase()} = dict[\"{property.Name}\"]");
+            
+            Source.AppendLine("return message");
+        }
+
+        Source.AppendLine();
+        Source.AppendLine("func serialize() -> String:");
+        using (Source.Indent())
+        {
+            Source.AppendLine("var dict := {}");
+            foreach (var property in message.Properties)
+            {
+                Source.AppendLine($"dict[\"{property.Name}\"] = {property.Name.ToSnakeCase()}");
+            }
+            Source.AppendLine("return JSON.stringify(dict)");
         }
     }
 
+    private static string ToGodotType(MessageProperty property)
+    {
+        if (property.IsPrimitive)
+        {
+            return property.Type switch
+            {
+                "String" => "String",
+                "Guid" => "String",
+                "int" => "int",
+                "long" => "int",
+                "bool" => "bool",
+                "float" => "float",
+                "double" => "float",
+                _ => "Variant"
+            };        
+        }
+        if (property.IsEnumerable)
+            return "Array";
+        
+        return "Dictionary";
+    }
+    
     public static async Task GenerateAsync(GameMeta meta, DirectoryInfo notificationDirectory)
     {
         foreach (var gameNotification in meta.AllMessages)

@@ -75,26 +75,34 @@ func _handle_notification(event: Dictionary) -> void:
 	var msg_type = event["type"]
 	match msg_type:
 		"Gabong.GameStartedNotification":
-			game_started.emit(event)
+			var msg := GameStartedNotification.map(event)
+			game_started.emit(msg)
 		"Gabong.PlayerPutCardNotification":
-			player_put_card.emit(event)
+			var msg := PlayerPutCardNotification.map(event)
+			player_put_card.emit(msg)
 		"Gabong.PlayerDrewCardNotification":
-			player_drew_card.emit(event)
+			var msg := PlayerDrewCardNotification.map(event)
+			player_drew_card.emit(msg)
 		"Gabong.PlayerDrewPenaltyCardNotification":
-			player_drew_penalty_card.emit(event)
+			var msg := PlayerDrewPenaltyCardNotification.map(event)
+			player_drew_penalty_card.emit(msg)
 		"Gabong.GameEndedNotification":
-			game_ended.emit(event)
+			var msg := GameEndedNotification.map(event)
+			game_ended.emit(msg)
 		"Gabong.RoundStartedNotification":
-			round_started.emit(event)
+			var msg := RoundStartedNotification.map(event)
+			round_started.emit(msg)
 		"Gabong.RoundEndedNotification":
-			round_ended.emit(event)
+			var msg := RoundEndedNotification.map(event)
+			round_ended.emit(msg)
 		"Gabong.PlayerLostTheirTurnNotification":
-			player_lost_their_turn.emit(event)
+			var msg := PlayerLostTheirTurnNotification.map(event)
+			player_lost_their_turn.emit(msg)
 		_:
 			push_warning("Unknown notification type: " + msg_type)
 
 ## Internal: Send a request and wait for response
-func _send_request(request_data: Dictionary) -> Dictionary:
+func _send_request(request_data: DecksterRequest) -> DecksterResponse:
 	var request_id := _request_id_counter
 	_request_id_counter += 1
 	request_data["_request_id"] = request_id

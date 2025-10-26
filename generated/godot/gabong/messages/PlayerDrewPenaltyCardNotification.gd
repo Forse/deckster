@@ -7,6 +7,26 @@
 class_name PlayerDrewPenaltyCardNotification
 extends RefCounted
 
-var PenaltyReason: Variant
-var PlayerId: Variant
-var Type: Variant
+var penalty_reason: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PlayerDrewPenaltyCardNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PlayerDrewPenaltyCardNotification:
+	if dict["Type"] != "Gabong.PlayerDrewPenaltyCardNotification":
+		print("Cannot map type %s to Gabong.PlayerDrewPenaltyCardNotification" % dict["Type"])
+		return null
+	var message = PlayerDrewPenaltyCardNotification.new()
+	message.penalty_reason = dict["PenaltyReason"]
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PenaltyReason"] = penalty_reason
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

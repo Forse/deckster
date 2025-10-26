@@ -7,6 +7,26 @@
 class_name TimeToExchangeCardsNotification
 extends RefCounted
 
-var Direction: Variant
-var PlayerViewOfGame: Variant
-var Type: Variant
+var direction: Variant
+var player_view_of_game: Dictionary
+var type: String
+
+static func deserialize(jsonString: String) -> TimeToExchangeCardsNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> TimeToExchangeCardsNotification:
+	if dict["Type"] != "Hearts.TimeToExchangeCardsNotification":
+		print("Cannot map type %s to Hearts.TimeToExchangeCardsNotification" % dict["Type"])
+		return null
+	var message = TimeToExchangeCardsNotification.new()
+	message.direction = dict["Direction"]
+	message.player_view_of_game = dict["PlayerViewOfGame"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Direction"] = direction
+	dict["PlayerViewOfGame"] = player_view_of_game
+	dict["Type"] = type
+	return JSON.stringify(dict)

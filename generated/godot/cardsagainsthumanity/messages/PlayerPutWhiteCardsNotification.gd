@@ -7,5 +7,23 @@
 class_name PlayerPutWhiteCardsNotification
 extends RefCounted
 
-var PlayerId: Variant
-var Type: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PlayerPutWhiteCardsNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PlayerPutWhiteCardsNotification:
+	if dict["Type"] != "CardsAgainstHumanity.PlayerPutWhiteCardsNotification":
+		print("Cannot map type %s to CardsAgainstHumanity.PlayerPutWhiteCardsNotification" % dict["Type"])
+		return null
+	var message = PlayerPutWhiteCardsNotification.new()
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

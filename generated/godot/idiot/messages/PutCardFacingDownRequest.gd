@@ -7,6 +7,26 @@
 class_name PutCardFacingDownRequest
 extends RefCounted
 
-var Index: Variant
-var PlayerId: Variant
-var Type: Variant
+var index: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PutCardFacingDownRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PutCardFacingDownRequest:
+	if dict["Type"] != "Idiot.PutCardFacingDownRequest":
+		print("Cannot map type %s to Idiot.PutCardFacingDownRequest" % dict["Type"])
+		return null
+	var message = PutCardFacingDownRequest.new()
+	message.index = dict["Index"]
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Index"] = index
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Reflection;
 using Deckster.Core.Serialization;
 
@@ -29,13 +30,22 @@ public class MessageProperty
 {
     public required string Name { get; init; }
     public required string Type { get; init; }
+    
+    public bool IsComplex { get; init; }
+    public bool IsEnumerable { get; init; }
+    public bool IsDictionary { get; init; }
+    public bool IsPrimitive { get; init; }
 
     public static MessageProperty ForPropertyInfo(PropertyInfo info)
     {
         return new MessageProperty
         {
-            Name = info.Name,
-            Type = info.PropertyType.Name
+            Name      = info.Name,
+            Type      = info.PropertyType.Name,
+            IsComplex = info.PropertyType is { IsClass: true, IsArray: false, IsPrimitive: false } && info.PropertyType != typeof(string),
+            IsEnumerable = typeof(IEnumerable).IsAssignableFrom(info.PropertyType) && info.PropertyType != typeof(string),
+            IsDictionary = typeof(IDictionary).IsAssignableFrom(info.PropertyType),
+            IsPrimitive = info.PropertyType is { IsPrimitive: true } or { IsValueType: true } || info.PropertyType == typeof(string)
         };
     }
 }

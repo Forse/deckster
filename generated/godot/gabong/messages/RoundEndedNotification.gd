@@ -7,5 +7,23 @@
 class_name RoundEndedNotification
 extends RefCounted
 
-var Players: Variant
-var Type: Variant
+var players: Array
+var type: String
+
+static func deserialize(jsonString: String) -> RoundEndedNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> RoundEndedNotification:
+	if dict["Type"] != "Gabong.RoundEndedNotification":
+		print("Cannot map type %s to Gabong.RoundEndedNotification" % dict["Type"])
+		return null
+	var message = RoundEndedNotification.new()
+	message.players = dict["Players"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["Players"] = players
+	dict["Type"] = type
+	return JSON.stringify(dict)

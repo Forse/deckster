@@ -7,6 +7,26 @@
 class_name PlayerLostTheirTurnNotification
 extends RefCounted
 
-var LostTurnReason: Variant
-var PlayerId: Variant
-var Type: Variant
+var lost_turn_reason: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> PlayerLostTheirTurnNotification:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> PlayerLostTheirTurnNotification:
+	if dict["Type"] != "Gabong.PlayerLostTheirTurnNotification":
+		print("Cannot map type %s to Gabong.PlayerLostTheirTurnNotification" % dict["Type"])
+		return null
+	var message = PlayerLostTheirTurnNotification.new()
+	message.lost_turn_reason = dict["LostTurnReason"]
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["LostTurnReason"] = lost_turn_reason
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)

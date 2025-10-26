@@ -7,7 +7,29 @@
 class_name SwapCardsRequest
 extends RefCounted
 
-var CardOnHand: Variant
-var CardFacingUp: Variant
-var PlayerId: Variant
-var Type: Variant
+var card_on_hand: Variant
+var card_facing_up: Variant
+var player_id: String
+var type: String
+
+static func deserialize(jsonString: String) -> SwapCardsRequest:
+	return map(JSON.parse_string(jsonString))
+
+static func map(dict: Dictionary) -> SwapCardsRequest:
+	if dict["Type"] != "Idiot.SwapCardsRequest":
+		print("Cannot map type %s to Idiot.SwapCardsRequest" % dict["Type"])
+		return null
+	var message = SwapCardsRequest.new()
+	message.card_on_hand = dict["CardOnHand"]
+	message.card_facing_up = dict["CardFacingUp"]
+	message.player_id = dict["PlayerId"]
+	message.type = dict["Type"]
+	return message
+
+func serialize() -> String:
+	var dict := {}
+	dict["CardOnHand"] = card_on_hand
+	dict["CardFacingUp"] = card_facing_up
+	dict["PlayerId"] = player_id
+	dict["Type"] = type
+	return JSON.stringify(dict)
